@@ -107,30 +107,32 @@ Any Framer URL that is being retired needs a 301 to its replacement, in
 Draftr template posts are the exception: they were never ours, and they go to
 `/blog` with a 301 rather than being recreated.
 
-## 9. Branch protection is not on yet
+## 9. Branch protection
 
-`main` is not protected. GitHub refuses branch protection on a private
-repository outside a paid plan, and this org is on the free one:
+On, as a repository ruleset, verified by a push that was refused:
 
 ```
-Upgrade to GitHub Pro or make this repository public to enable this feature.
+remote: - Changes must be made through a pull request.
+ ! [remote rejected] main -> main (push declined due to repository rule violations)
 ```
 
-So "no direct pushes to `main`" is currently a rule people follow, not a rule
-the platform enforces. Three ways out, in the order they are worth considering:
+Three rules on `main`: a pull request is required, the branch cannot be
+deleted, and it cannot be force-pushed. Zero approving reviews are required,
+so a one-person change is still one click; what the rule removes is the
+accidental push that skips CI entirely.
 
-1. **Make this repository public.** A marketing site's source is not a secret:
-   every page it builds is already served to anyone. It also removes the
-   Actions-minutes ceiling. Check first that nothing unpublished sits in
-   `src/content` with `draft: true`, because a draft in a public repo is
-   public. Campaign pages before a launch are the real case against it.
-2. **GitHub Team**, about $4 per user per month, which keeps the repo private.
-3. **Leave it.** The CI gate still runs on every PR; what is missing is
-   anything stopping someone pushing straight to `main` and skipping it.
+**This is why the repository is public.** GitHub refuses both branch
+protection and rulesets on a private repository outside a paid plan. A
+marketing site's source is not a secret, since every page it builds is
+already served to anyone, and going public also removes the Actions-minutes
+ceiling. What could not be public moved to the private
+`structed-ai/structed-content`: the capture of the old site, which is an
+inventory of our own live defects, and the brand comparison.
 
-The `preview` and `production` environments exist either way, which is what
-CI needs to reach the Cloudflare token. Required reviewers on `production`
-also need a paid plan.
+The consequence to remember: **a page with `draft: true` in this repository
+is visible to anyone**, because the source is. A campaign landing that must
+stay unannounced until its launch date is drafted in the content repository,
+not here.
 
 ## 10. The Switzer licence
 
