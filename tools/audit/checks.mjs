@@ -80,13 +80,28 @@ export const pageChecks = [
     },
   },
   {
+    // Counts inline scripts as well as external ones. Counting only `src` was
+    // the obvious version and the wrong one: a bundler that inlines a small
+    // script under its threshold moves the page from zero to not-zero without
+    // changing the number the gate reads.
     id: 'budget.js-bytes',
-    run: ({ doc, bytesOf, cfg }) => {
-      const total = [...doc.querySelectorAll('script[src]')]
-        .map((s) => bytesOf(s.getAttribute('src')))
-        .reduce((a, b) => a + b, 0);
-      if (total > cfg.audit.budgets.jsBytes)
-        return fail(`${total} bytes of JS, budget is ${cfg.audit.budgets.jsBytes}`);
+    run: ({ doc, bytesOf, cfg, route }) => {
+      let total = 0;
+      for (const s of doc.querySelectorAll('script')) {
+        const src = s.getAttribute('src');
+        if (src) total += bytesOf(src);
+        else if ((s.getAttribute('type') ?? '').includes('json')) continue;
+        else total += (s.textContent ?? '').length;
+      }
+      const exception = cfg.audit.jsExceptions.find((e) => e.route === route);
+      const budget = exception ? exception.bytes : cfg.audit.budgets.jsBytes;
+      if (total > budget) {
+        return fail(
+          exception
+            ? `${total} bytes of JS, over this page's allowance of ${budget} (${exception.why})`
+            : `${total} bytes of JS, budget is ${budget}. An island needs an entry in audit.jsExceptions saying why.`,
+        );
+      }
     },
   },
   {

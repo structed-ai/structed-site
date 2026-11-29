@@ -72,9 +72,13 @@ The checks that are not obvious:
 - `content.placeholder` fails on wording from the purchased template
   (`Draftr`, `Lorem ipsum`, `webestica`). The list is `audit.forbiddenWords` in
   `site.config.ts`.
-- `budget.js-bytes` is **0**. A marketing page needs no JavaScript to render.
-  Anything above zero is an island someone decided is worth the bytes, and the
-  commit says why.
+- `budget.js-bytes` counts inline scripts as well as `src` ones, because a
+  bundler that inlines a small script moves a page off the budget without the
+  number changing. The site-wide allowance is sized to one thing: the
+  consent-gated analytics loader, which is on every page and is JavaScript. A
+  second site-wide script trips it. A page that genuinely needs an island adds
+  an entry to `audit.jsExceptions` with the reason in writing, and `/contact`
+  is the only one today.
 
 Adding a check means adding a test in `tools/audit/test/checks.test.mjs` that
 asserts it catches the real defect.
@@ -109,8 +113,10 @@ coming back one page at a time.
 1. **`main` is production.** No direct pushes; a branch and a PR, always.
 2. **No page ships without a unique title, a unique description and an
    `og:image`.** The gate enforces it; do not add an exception.
-3. **Zero JavaScript on a marketing page** unless an island earns it in the
-   commit message.
+3. **No page needs JavaScript to render.** The only site-wide script is the
+   analytics loader. Anything more is an island with a written reason in
+   `audit.jsExceptions`, and the form on `/contact` still works with scripts
+   off, which is the standard an island is held to.
 4. **Copy is never paraphrased when it is migrated.** The Framer site's exact
    wording is the record; improving a sentence during a move hides whether the
    move broke something.

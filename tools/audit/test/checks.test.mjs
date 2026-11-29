@@ -43,3 +43,18 @@ assert.equal(broken.level, 'fail');
 assert.match(broken.message, /\/a -> \/gone/);
 
 console.log('audit checks: ok');
+
+// Inline JS counts. Counting only script[src] let a bundler that inlines small
+// scripts move a page off the zero budget without the number changing.
+const jsCfg = { audit: { budgets: { jsBytes: 0, pageBytes: 600_000 }, forbiddenWords: [], ignore: [], jsExceptions: [{ route: '/contact', bytes: 50, why: 'form' }] } };
+const jsPage = (route, inner) => {
+  const { document } = parseHTML(`<html><head></head><body>${inner}</body></html>`);
+  return { route, html: inner, doc: document, bytesOf: () => 0, cfg: jsCfg };
+};
+assert.equal(run('budget.js-bytes', jsPage('/a', '<script>alert(1)</script>')).level, 'fail');
+assert.equal(run('budget.js-bytes', jsPage('/a', '<script type="application/ld+json">{"a":1}</script>')), undefined);
+assert.equal(run('budget.js-bytes', jsPage('/contact', '<script>ok()</script>')), undefined);
+// Over its own stated allowance, a listed exception still fails.
+assert.equal(run('budget.js-bytes', jsPage('/contact', `<script>${'x'.repeat(80)}</script>`)).level, 'fail');
+
+console.log('js budget: ok');

@@ -28,6 +28,8 @@ const schema = z.object({
     budgets: z.object({ jsBytes: z.number(), pageBytes: z.number() }),
     /** Routes that are not public pages, so the SEO checks do not apply. */
     ignore: z.array(z.string()),
+    /** Pages allowed past the zero-JS budget, each with the reason in writing. */
+    jsExceptions: z.array(z.object({ route: z.string(), bytes: z.number(), why: z.string() })),
     /** Words that prove the purchased template was never cleaned out of a page. */
     forbiddenWords: z.array(z.string()),
   }),
@@ -55,12 +57,22 @@ export default schema.parse({
   },
   sitemap: { exclude: ['/admin', '/404'] },
   audit: {
-    // A marketing page needs no JavaScript to render. Anything above zero is an
-    // island that someone decided is worth the bytes, and the commit says why.
-    budgets: { jsBytes: 0, pageBytes: 600_000 },
+    // No page needs JavaScript to render. The allowance is not zero because
+    // the consent-gated analytics loader is on every page and is JavaScript;
+    // pretending otherwise would mean a budget nobody can meet, which gets
+    // raised silently the first time it blocks someone. It is sized to that
+    // loader and nothing else, so a second site-wide script trips it.
+    budgets: { jsBytes: 1_200, pageBytes: 600_000 },
     // The CMS is an application shell, not a page. It has no title worth
     // checking and must never be indexed, which `_headers` enforces.
     ignore: ['/admin'],
+    jsExceptions: [
+      {
+        route: '/contact',
+        bytes: 4_500,
+        why: 'Submits the form without navigating away. The form posts and works with scripts off; this only upgrades it.',
+      },
+    ],
     forbiddenWords: ['Draftr', 'Lorem ipsum', 'lorem ipsum', 'Your Company', 'webestica'],
   },
 });
