@@ -33,6 +33,9 @@
   --color-cta-border: #fac020;
   --color-cta-ink: #101011;
   --color-yellow-deep: #f7b602;
+  /* The homepage's own deep-violet CTA, on the Pro plan button. It is NOT the
+     violet the subpages use; the two systems each have their own. */
+  --color-cta-deep: #581fcc;
 
   /* --- /use-cases and /for --- */
   --color-sub-page: #faf9f7;
