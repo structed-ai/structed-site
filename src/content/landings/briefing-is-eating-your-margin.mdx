@@ -1,0 +1,180 @@
+---
+seo:
+  title: "Make your clients brief themselves | Structed"
+  description: "Structed interviews your client before the call, captures the details they forget to mention, and turns the answers into a clear project brief."
+eyebrow: "Built for people doing marketing work for other people"
+headline: "Make your clients brief themselves"
+subhead: "Walk into the call already briefed. Structed interviews your client beforehand, captures the missing details, and turns their answers into a clear project brief."
+cta:
+  label: "Try Structed for free"
+  href: "https://app.structed.ai/sign-up"
+heroVideo:
+  src: "/demo/client-demo.mp4"
+  poster: "/demo/client-demo-poster.jpg"
+  width: 720
+  height: 900
+  label: "What the client sees: a short question on screen and a box to answer in, on a phone."
+group: "lp"
+updated: 2026-11-29
+---
+
+import Section from "../../components/sections/Section.astro";
+import Steps from "../../components/sections/Steps.astro";
+import CostLadder from "../../components/sections/CostLadder.astro";
+import PainList from "../../components/sections/PainList.astro";
+import Payoff from "../../components/sections/Payoff.astro";
+import Quote from "../../components/sections/Quote.astro";
+import Plans from "../../components/sections/Plans.astro";
+import Faq from "../../components/sections/Faq.astro";
+import { pricing } from "../../data/home.ts";
+
+export const rungs = [
+  { time: "30+ min", label: "Take notes", quote: "“Let me write that down.”" },
+  { time: "60+ min", label: "Chase details", quote: "“Just one more thing…”" },
+  { time: "90+ min", label: "Rework", quote: "“That’s not what we meant.”" },
+];
+
+export const steps = [
+  {
+    title: "Your client gets a 20-minute interview",
+    body: "Not another form, and not a generic chatbot. Your client explains the project, Structed asks the follow-up questions and keeps the conversation on the details you need.",
+    points: [
+      "Presented as your discovery agent",
+      "No call to schedule",
+      "Voice or text",
+      "Pause and return any time",
+    ],
+    media: {
+      src: "/demo/interview.mp4",
+      poster: "/demo/interview-poster.jpg",
+      width: 1920,
+      height: 1080,
+      label:
+        "The interview screen: a question, a text box, and a progress bar showing how much is left.",
+    },
+  },
+  {
+    title: "See the full picture before the work starts",
+    body: "Structed turns the interview into a structured project brief. You review it, clarify what is left, and start with everyone agreed on the same thing.",
+    points: [
+      "Up to 3 hours saved",
+      "A final call for alignment, not discovery",
+      "You control what the client sees",
+      "Interview and brief in one place",
+    ],
+  },
+];
+
+export const faq = [
+  {
+    q: "What exactly does Structed do, and how is it different from a questionnaire?",
+    a: [
+      "A questionnaire is a static list of boxes to tick. Structed is an AI interviewer that listens to your client, asks follow-up questions to dig deeper, and suggests ideas.",
+      "It does not just collect data. It gets at the reason behind the request, so you end up with a position to work from rather than a filled-in form.",
+    ],
+  },
+  {
+    q: "Will my clients understand how to use it?",
+    a: [
+      "No instructions needed. If they can talk or type, they can use Structed. It reads as a conversation, not a form.",
+    ],
+  },
+  {
+    q: "How long does the interview take?",
+    a: [
+      "Usually 15 to 30 minutes, depending on how complex the project is. You spend none of that time in the room.",
+    ],
+  },
+  {
+    q: "Does my client need an account?",
+    a: ["No. They click your link and start talking."],
+  },
+  {
+    q: "How many clients and projects can I run?",
+    a: [
+      "There is no limit on how many clients or projects you use Structed for. What the plan sets is how many interviews you run each month: 3 on Free, 15 on Pro.",
+    ],
+  },
+  {
+    q: "What languages does Structed support?",
+    a: [
+      "Your client can speak in their own language, and the brief comes back in the language you need.",
+    ],
+  },
+  {
+    q: "How does Structed protect my client’s data?",
+    a: [
+      "Conversations and project data are encrypted, and we do not use your client’s confidential information to train public AI models.",
+    ],
+  },
+  {
+    q: "What if my client gets interrupted?",
+    a: [
+      "They can close the tab and come back the next day. Progress is saved, and they resume where they stopped.",
+    ],
+  },
+];
+
+<Section
+  badge="02 / The briefing trap"
+  title="A good brief takes work. Yours."
+  lede="Notes, follow-ups and missing context quietly eat into your project time."
+>
+  <CostLadder
+    rungs={rungs}
+    total="6 clients → 18 unpaid hours lost every month*"
+    totalNote="Time you can’t bill. Projects you can’t take."
+    footnote="*Based on interviews with 24 beta testers."
+  />
+</Section>
+
+<Section
+  badge="03 / How Structed works"
+  title="The agent handles the briefing legwork"
+  tone="wash"
+>
+  <Steps steps={steps} />
+</Section>
+
+<Section badge="04 / Is this you?" title="Built for marketers tired of:">
+  <PainList
+    items={[
+      "“I don’t know yet” briefs that leave you guessing the scope",
+      "Discovery calls that turn into hours of free consulting",
+      "Digging through chats and voice notes for one missing detail",
+      "Getting blamed for what clients never explained",
+    ]}
+  />
+</Section>
+
+<Section
+  badge="05 / What changes"
+  title="Done with calls, chasing and guesswork?"
+  tone="wash"
+>
+  <Payoff
+    items={[
+      "The client briefs themselves",
+      "Missing details get caught early",
+      "You get to the paid work faster",
+    ]}
+    aside={{
+      headline: "3 hours back per client",
+      note: "Spend them on work you can bill for.",
+    }}
+  />
+</Section>
+
+<Section width="prose">
+  <Quote
+    quote="It’s not just about me getting a brief. It helps the client figure out what they really want. That’s powerful."
+    name="Philipp"
+    role="e-commerce manager"
+  />
+</Section>
+
+<Plans title={pricing.title} lede={pricing.lede} plans={pricing.plans} />
+
+<Section width="prose">
+  <Faq items={faq} />
+</Section>
