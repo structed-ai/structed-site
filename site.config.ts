@@ -40,7 +40,7 @@ export default schema.parse({
     'Structed runs in-depth AI interviews with customers, users, stakeholders and teams, so anyone can get research-quality answers without a research background.',
   app: {
     signIn: 'https://app.structed.ai/sign-in',
-    signUp: 'https://app.structed.ai/onboarding/impression',
+    signUp: 'https://app.structed.ai/sign-up',
   },
   social: {
     linkedin: 'https://www.linkedin.com/company/structed-ai',
