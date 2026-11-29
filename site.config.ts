@@ -26,6 +26,8 @@ const schema = z.object({
   sitemap: z.object({ exclude: z.array(z.string()) }),
   audit: z.object({
     budgets: z.object({ jsBytes: z.number(), pageBytes: z.number() }),
+    /** Routes that are not public pages, so the SEO checks do not apply. */
+    ignore: z.array(z.string()),
     /** Words that prove the purchased template was never cleaned out of a page. */
     forbiddenWords: z.array(z.string()),
   }),
@@ -56,6 +58,9 @@ export default schema.parse({
     // A marketing page needs no JavaScript to render. Anything above zero is an
     // island that someone decided is worth the bytes, and the commit says why.
     budgets: { jsBytes: 0, pageBytes: 600_000 },
+    // The CMS is an application shell, not a page. It has no title worth
+    // checking and must never be indexed, which `_headers` enforces.
+    ignore: ['/admin'],
     forbiddenWords: ['Draftr', 'Lorem ipsum', 'lorem ipsum', 'Your Company', 'webestica'],
   },
 });

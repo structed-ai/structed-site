@@ -1,0 +1,28 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { seo, title, published, updated, author } = post.data;
+---
+<Base title={seo.title} description={seo.description} ogImage={seo.ogImage} noindex={seo.noindex}>
+  <Header slot="header" />
+  <Footer slot="footer" />
+  <article class="prose">
+    <h1>{title}</h1>
+    <p class="meta">
+      <time datetime={published.toISOString()}>{published.toISOString().slice(0, 10)}</time>
+      {updated && <> · updated <time datetime={updated.toISOString()}>{updated.toISOString().slice(0, 10)}</time></>}
+      · {author}
+    </p>
+    <Content />
+  </article>
+</Base>

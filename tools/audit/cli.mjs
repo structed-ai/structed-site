@@ -19,7 +19,12 @@ if (!['artifact', 'live'].includes(mode) || !target) {
 
 const cfg = (await import(path.resolve('site.config.ts'))).default;
 
-const pages = mode === 'artifact' ? readArtifact(target) : await readLive(target);
+const all = mode === 'artifact' ? readArtifact(target) : await readLive(target);
+// A route that is not a public page is not held to the page checks, and its
+// links are not a promise to anyone. Excluding it here rather than in each
+// check keeps the reason in one place.
+const ignored = (route) => cfg.audit.ignore.some((p) => route === p || route.startsWith(p + '/'));
+const pages = all.filter((p) => !ignored(p.route));
 if (!pages.length) {
   console.error(`no pages found at ${target}`);
   process.exit(2);

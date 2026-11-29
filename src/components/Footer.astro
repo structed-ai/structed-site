@@ -1,0 +1,18 @@
+---
+import site from '../../site.config.ts';
+const year = new Date().getUTCFullYear();
+---
+<footer class="site-footer">
+  <nav aria-label="Footer">
+    <a href="/blog">Blog</a>
+    <a href="/legal-pages/privacy-policy">Privacy policy</a>
+    <a href="/legal-pages/terms-of-service">Terms of service</a>
+    <a href="/legal-pages/cookie-policy">Cookie policy</a>
+  </nav>
+  <nav aria-label="Social">
+    {Object.entries(site.social).map(([name, href]) => (
+      <a href={href} rel="me noopener">{name}</a>
+    ))}
+  </nav>
+  <p>© {year} {site.name}</p>
+</footer>

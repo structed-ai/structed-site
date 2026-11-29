@@ -1,0 +1,20 @@
+# Cloudflare Pages reads this at deploy time. The artifact gate cannot see a
+# header file Cloudflare ignored, which is why ship.mjs smoke-tests the live
+# origin after deploying.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+
+# Hashed filenames, so the content at a given URL never changes.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The editor is not a page, and an indexed /admin is an invitation.
+/admin/*
+  X-Robots-Tag: noindex, nofollow

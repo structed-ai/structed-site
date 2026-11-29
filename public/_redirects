@@ -1,0 +1,21 @@
+# 301s from the Framer site. A URL that earned anything keeps it only if it
+# redirects; a 404 throws that away.
+#
+# The eight posts under /blog/ came with the purchased Draftr template, were
+# never ours, and are not recreated. They go to the blog index rather than
+# being rebuilt.
+/blog/visual-storytelling-for-complex-products     /blog  301
+/blog/how-microinteractions-boost-user-experience  /blog  301
+/blog/best-practices-for-showcasing-features       /blog  301
+/blog/why-performance-and-accessibility-matter     /blog  301
+/blog/from-idea-to-launch-saas-ui-ux-guide         /blog  301
+/blog/simplifying-user-journeys-for-more-signups   /blog  301
+/blog/7-must-have-sections-for-saas-websites       /blog  301
+/blog/building-trust-through-smart-design          /blog  301
+
+# Removed from the Framer site in October: template pages with a fictional
+# team and a changelog for a product called Draftr.
+/about        /   301
+/changelog    /   301
+/power-ups    /   301
+/early-birds  /   301

@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.published.valueOf() - a.data.published.valueOf(),
+);
+---
+<Base
+  title="Blog | Structed"
+  description="What we learn running AI discovery interviews at scale: what the agent gets wrong, what the numbers say, and what we changed because of it."
+>
+  <Header slot="header" />
+  <Footer slot="footer" />
+  <section class="prose">
+    <h1>Blog</h1>
+    {posts.length === 0 && <p>Nothing published yet.</p>}
+    <ul>
+      {posts.map((post) => (
+        <li>
+          <a href={`/blog/${post.id}`}>{post.data.title}</a>
+          <p>{post.data.excerpt}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

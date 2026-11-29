@@ -1,0 +1,13 @@
+---
+import { getCollection, render } from 'astro:content';
+import Landing from '../../layouts/Landing.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('landings', (p) => p.data.group === 'lp' && !p.data.draft);
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+<Landing page={page}><Content /></Landing>

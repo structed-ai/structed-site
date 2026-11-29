@@ -1,0 +1,25 @@
+---
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { page: CollectionEntry<'landings'> }
+const { page } = Astro.props;
+const { seo, eyebrow, headline, subhead, cta } = page.data;
+---
+<Base title={seo.title} description={seo.description} ogImage={seo.ogImage} noindex={seo.noindex}>
+  <Header slot="header" />
+  <Footer slot="footer" />
+
+  <section class="hero">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{headline}</h1>
+    <p class="subhead">{subhead}</p>
+    <a class="cta" href={cta.href}>{cta.label}</a>
+  </section>
+
+  <div class="prose">
+    <slot />
+  </div>
+</Base>
