@@ -4,8 +4,12 @@ const { gtm, ga4, cloudflareToken } = site.analytics;
 
 // Cloudflare Web Analytics sets no cookie and collects no personal data, so it
 // runs for everyone and keeps reporting the numbers that matter even when a
-// visitor declines the rest. GTM and GA4 wait for consent, which `consent.ts`
-// grants by writing the signal GTM's own trigger reads.
+// visitor declines the rest.
+//
+// GTM and GA4 start denied. Consent.astro is what moves them: it reads the
+// stored answer, honours Global Privacy Control, and otherwise asks. Without
+// that component nothing ever grants consent, which is the state this site
+// shipped in while both policies described a banner that did not exist.
 ---
 {cloudflareToken && (
   <script

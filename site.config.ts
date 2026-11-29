@@ -58,11 +58,11 @@ export default schema.parse({
   sitemap: { exclude: ['/admin', '/404'] },
   audit: {
     // No page needs JavaScript to render. The allowance is not zero because
-    // the consent-gated analytics loader is on every page and is JavaScript;
-    // pretending otherwise would mean a budget nobody can meet, which gets
-    // raised silently the first time it blocks someone. It is sized to that
-    // loader and nothing else, so a second site-wide script trips it.
-    budgets: { jsBytes: 1_200, pageBytes: 600_000 },
+    // two things on every page are JavaScript and have to be: the analytics
+    // loader, and the consent banner that decides whether it may run. The
+    // number is sized to those two and nothing else, so a third site-wide
+    // script trips the gate and has to argue for itself here.
+    budgets: { jsBytes: 2_800, pageBytes: 600_000 },
     // The CMS is an application shell, not a page. It has no title worth
     // checking and must never be indexed, which `_headers` enforces.
     ignore: ['/admin'],

@@ -1,0 +1,115 @@
+---
+import site from '../../site.config.ts';
+const { gtm, ga4 } = site.analytics;
+const needed = Boolean(gtm || ga4);
+
+/**
+ * The consent banner the policies already promise.
+ *
+ * The cookie policy describes "Accept all / Reject non-essential / Manage
+ * preferences" and the privacy policy promises Global Privacy Control is
+ * honoured. Neither existed: analytics loaded on every page and nothing ever
+ * asked. A policy describing a control that is not there is the kind of claim
+ * that is worse than having no policy, so this is not a nicety.
+ *
+ * Rendered only when a tag is actually configured. With no analytics there is
+ * nothing to consent to, and a banner asking anyway is theatre.
+ */
+---
+{needed && (
+  <div id="consent" class="consent" hidden role="dialog" aria-live="polite" aria-label="Cookies">
+    <p>
+      We use analytics cookies to see which pages people read. Nothing is set
+      until you choose. <a href="/legal-pages/cookie-policy">Cookie policy</a>
+    </p>
+    <div class="consent__actions">
+      <button type="button" data-consent="denied">Reject non-essential</button>
+      <button type="button" data-consent="granted" class="consent__accept">Accept all</button>
+    </div>
+  </div>
+)}
+
+{needed && (
+  <script is:inline>
+    (function () {
+      var KEY = 'consent';
+      var el = document.getElementById('consent');
+      var dl = (window.dataLayer = window.dataLayer || []);
+
+      function apply(state) {
+        dl.push({ event: 'consent_update', analytics_storage: state, ad_storage: state });
+        if (window.gtag) window.gtag('consent', 'update', { analytics_storage: state, ad_storage: state });
+      }
+
+      var stored;
+      try {
+        stored = localStorage.getItem(KEY);
+      } catch (e) {
+        // Private browsing and blocked site data both throw here. Treat it as
+        // "no answer yet" and ask again rather than assuming consent.
+        stored = null;
+      }
+
+      // Global Privacy Control is a legally recognised signal in several US
+      // states, and the privacy policy says we honour it. Honouring it means
+      // not asking: the visitor has already answered, for every site at once.
+      if (navigator.globalPrivacyControl === true) {
+        apply('denied');
+        return;
+      }
+
+      if (stored === 'granted' || stored === 'denied') {
+        apply(stored);
+        return;
+      }
+
+      if (!el) return;
+      el.hidden = false;
+      el.addEventListener('click', function (event) {
+        var choice = event.target && event.target.getAttribute('data-consent');
+        if (!choice) return;
+        try {
+          localStorage.setItem(KEY, choice);
+        } catch (e) {
+          // The choice still applies to this page view; it just will not be
+          // remembered. Better than refusing to accept the answer.
+        }
+        apply(choice);
+        el.hidden = true;
+      });
+    })();
+  </script>
+)}
+
+<style>
+  .consent {
+    position: fixed;
+    inset-inline: 1rem;
+    bottom: 1rem;
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 44rem;
+    margin-inline: auto;
+    padding: 1rem 1.25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border, #e4e4e7);
+    border-radius: var(--radius-sub-card);
+    box-shadow: var(--shadow-plan);
+  }
+  .consent p { margin: 0; font-size: 0.9375rem; }
+  .consent__actions { display: flex; gap: 0.5rem; }
+  .consent button {
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--color-border, #e4e4e7);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    font: inherit;
+    cursor: pointer;
+  }
+  .consent__accept { background: var(--color-cta); border-color: var(--color-cta-border); }
+</style>

@@ -1,6 +1,7 @@
 ---
 import Seo from '../components/Seo.astro';
 import Analytics from '../components/Analytics.astro';
+import Consent from '../components/Consent.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -27,5 +28,6 @@ const { title, description, ogImage, noindex } = Astro.props;
       <slot />
     </main>
     <slot name="footer" />
+    <Consent />
   </body>
 </html>
