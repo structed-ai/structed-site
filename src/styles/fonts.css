@@ -5,9 +5,11 @@
  *
  * Only the weights the site actually renders, and only latin and latin-ext.
  * The marketing site is English; the product carries the Cyrillic faces, which
- * is a different problem with a different answer (see docs/brand/README.md).
+ * is a different problem with a different answer: that is the product's
+ * design system, kept in structed-ai/structed-content under brand/.
  *
- * Generated from docs/migration/fonts.md. Regenerate rather than hand-edit.
+ * Generated from the font inventory in structed-ai/structed-content,
+ * research/site-migration/fonts.md. Regenerate rather than hand-edit.
  */
 
 @font-face {

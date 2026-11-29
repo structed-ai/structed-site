@@ -135,6 +135,22 @@ coming back one page at a time.
 Read the relevant one before starting that kind of work; each encodes the traps
 that cost someone a wasted hour.
 
+## The record of the old site
+
+This repository is **public**, because that is what GitHub requires before it
+will protect a branch on a free plan. So two things live in the private
+`structed-ai/structed-content` instead:
+
+- `research/site-migration/` — all 25 Framer pages captured verbatim, the
+  navigation, the form, the measured design tokens, the font inventory
+  (`src/styles/fonts.css` is generated from it) and the screenshots. It is
+  also where the live site's own defects are listed, which is the reason it
+  is not here.
+- `brand/` — the product's design system and how far the marketing site sits
+  from it.
+
+The three logo SVGs stay in `public/brand/`, because the site renders them.
+
 ## What is deliberately not here
 
 - **A CMS with its own database.** The editor writes git. There is one source of

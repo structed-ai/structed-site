@@ -5,9 +5,11 @@ serves a 404 to everyone for as long as it takes someone to notice.
 
 ## Before the day
 
-- [ ] Every page in `docs/migration/inventory.csv` marked `keep` exists in the
-      rebuild and reads the same. The eight `template-leftover` rows do not get
-      rebuilt; they get 301s, already in `public/_redirects`.
+- [ ] Every page marked `keep` in the migration inventory exists in the
+      rebuild and reads the same. The inventory is in the private content
+      repository, `research/site-migration/inventory.csv`. The eight
+      `template-leftover` rows do not get rebuilt; they get 301s, already in
+      `public/_redirects`.
 - [ ] `pnpm build && pnpm audit:artifact` passes with no failures.
 - [ ] `staging.structed.ai` has been up for long enough that someone other than
       the person who built it has clicked through every page on a phone and on a
@@ -42,7 +44,7 @@ serves a 404 to everyone for as long as it takes someone to notice.
 - [ ] Check Search Console's Coverage a week later. A 301 that was missed shows
       up there as a 404 and nowhere else.
 - [ ] **Do not cancel Framer for at least a month.** It is the only remaining
-      copy of anything `docs/migration/` failed to capture, and the only way to
+      copy of anything the migration capture missed, and the only way to
       compare the old rendering against the new one.
 - [ ] Add SPF. It is still missing, so mail from `@structed.ai` can be forged
       and lands in spam more often. The record is in `docs/SETUP.md`.
