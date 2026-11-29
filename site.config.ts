@@ -13,8 +13,14 @@ const schema = z.object({
   social: z.record(z.string(), z.string().url()),
   contact: z.object({ support: z.string().email(), sales: z.string().email() }),
   analytics: z.object({
-    gtm: z.string().regex(/^GTM-[A-Z0-9]+$/).optional(),
-    ga4: z.string().regex(/^G-[A-Z0-9]+$/).optional(),
+    gtm: z
+      .string()
+      .regex(/^GTM-[A-Z0-9]+$/)
+      .optional(),
+    ga4: z
+      .string()
+      .regex(/^G-[A-Z0-9]+$/)
+      .optional(),
     amplitude: z.string().optional(),
     cloudflareToken: z.string().optional(),
   }),
@@ -25,7 +31,11 @@ const schema = z.object({
   }),
   sitemap: z.object({ exclude: z.array(z.string()) }),
   audit: z.object({
-    budgets: z.object({ jsBytes: z.number(), pageBytes: z.number() }),
+    budgets: z.object({
+      jsBytes: z.number(),
+      pageBytes: z.number(),
+      mediaBytes: z.number(),
+    }),
     /** Routes that are not public pages, so the SEO checks do not apply. */
     ignore: z.array(z.string()),
     /** Pages allowed past the zero-JS budget, each with the reason in writing. */
@@ -62,7 +72,19 @@ export default schema.parse({
     // loader, and the consent banner that decides whether it may run. The
     // number is sized to those two and nothing else, so a third site-wide
     // script trips the gate and has to argue for itself here.
-    budgets: { jsBytes: 2_800, pageBytes: 600_000 },
+    budgets: {
+      jsBytes: 2_800,
+      pageBytes: 600_000,
+      /**
+       * Everything a page pulls in as <video> or <img>, added up. The number
+       * is not an aspiration: the homepage carries two product videos and
+       * lands near 2.9 MB. It exists because the Framer original shipped a
+       * 37.6 MB video with preload="auto" on this same page and nothing
+       * noticed for months. Re-encoding brought the pair from 39.6 MB to
+       * 2.8 MB; this stops the next upload putting it back.
+       */
+      mediaBytes: 3_500_000,
+    },
     // The CMS is an application shell, not a page. It has no title worth
     // checking and must never be indexed, which `_headers` enforces.
     ignore: ['/admin'],

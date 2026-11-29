@@ -28,7 +28,8 @@ export const pageChecks = [
       const t = text(doc.querySelector('title'));
       if (!t) return fail('no <title>');
       if (t.length > LEN.titleMax) return warn(`title is ${t.length} chars, over ${LEN.titleMax}`);
-      if (cfg.audit.forbiddenWords.some((w) => t.includes(w))) return fail(`template wording in title: "${t}"`);
+      if (cfg.audit.forbiddenWords.some((w) => t.includes(w)))
+        return fail(`template wording in title: "${t}"`);
     },
   },
   {
@@ -50,7 +51,8 @@ export const pageChecks = [
   },
   {
     id: 'meta.viewport',
-    run: ({ doc }) => (attr(doc, 'meta[name="viewport"]', 'content') ? undefined : fail('no viewport meta')),
+    run: ({ doc }) =>
+      attr(doc, 'meta[name="viewport"]', 'content') ? undefined : fail('no viewport meta'),
   },
   {
     // A link shared into LinkedIn or Slack with no image is a link nobody clicks.
@@ -61,7 +63,8 @@ export const pageChecks = [
   },
   {
     id: 'html.lang',
-    run: ({ doc }) => (doc.documentElement?.getAttribute('lang') ? undefined : fail('<html> has no lang')),
+    run: ({ doc }) =>
+      doc.documentElement?.getAttribute('lang') ? undefined : fail('<html> has no lang'),
   },
   {
     // The purchased template's name sat in eight live page titles for months.
@@ -112,6 +115,38 @@ export const pageChecks = [
         : undefined,
   },
   {
+    id: 'budget.media-bytes',
+    run: ({ doc, bytesOf, cfg, route }) => {
+      let total = 0;
+      const seen = new Set();
+      const add = (src) => {
+        if (!src || seen.has(src)) return;
+        seen.add(src);
+        total += bytesOf(src);
+      };
+      for (const el of doc.querySelectorAll('video, video source, img')) {
+        add(el.getAttribute('src'));
+        add(el.getAttribute('poster'));
+      }
+      // bytesOf only resolves against a built artifact; in `live` mode it
+      // returns 0, so this check is a no-op there rather than a false pass
+      // dressed up as a real one.
+      if (!total) return undefined;
+      const budget = cfg.audit.budgets.mediaBytes;
+      // A budget that is not in the config schema is stripped by zod, and
+      // `total > undefined` is false — so the check passes forever and looks
+      // like it is working. That is exactly how this one shipped the first
+      // time. Say so instead.
+      if (typeof budget !== 'number')
+        return fail('audit.budgets.mediaBytes is missing from site.config.ts');
+      return total > budget
+        ? fail(
+            `${route} pulls ${(total / 1e6).toFixed(1)} MB of media, budget is ${(budget / 1e6).toFixed(1)} MB`,
+          )
+        : undefined;
+    },
+  },
+  {
     id: 'footer.stale-year',
     run: ({ doc }) => {
       const years = text(doc.querySelector('footer')).match(/\b20\d\d\b/g) ?? [];
@@ -130,7 +165,8 @@ export const siteChecks = [
   },
   {
     id: 'meta.description-unique',
-    run: (pages) => duplicates(pages, (p) => attr(p.doc, 'meta[name="description"]', 'content'), 'description'),
+    run: (pages) =>
+      duplicates(pages, (p) => attr(p.doc, 'meta[name="description"]', 'content'), 'description'),
   },
   {
     id: 'links.internal-resolve',
@@ -143,7 +179,9 @@ export const siteChecks = [
           if (!known.has(href) && !href.startsWith('/_')) broken.push(`${p.route} -> ${href}`);
         }
       }
-      return broken.length ? fail(`internal links that resolve to nothing:\n    ${broken.join('\n    ')}`) : undefined;
+      return broken.length
+        ? fail(`internal links that resolve to nothing:\n    ${broken.join('\n    ')}`)
+        : undefined;
     },
   },
 ];
