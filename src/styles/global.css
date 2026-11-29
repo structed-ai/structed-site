@@ -19,7 +19,11 @@
   --color-ink-40: #10101166;
   --color-neutral-dark: #2b2b2c;
   --color-muted: #606266;
-  --color-faint: #a7a7a7;
+  /* Darkened from the measured #a7a7a7, which is 2.4:1 on white and fails
+     WCAG AA for text of any size. It carries the footnote under the
+     "18 unpaid hours" figure, which is the one line on that section a
+     reader needs to be able to read. */
+  --color-faint: #737373;
   --color-surface: #ffffff;
   --color-surface-light: #f0f2f6;
 
@@ -46,9 +50,13 @@
   /* --- /use-cases and /for --- */
   --color-sub-page: #faf9f7;
   --color-sub-ink: #18161c;
-  --color-sub-muted: #85848a;
+  /* Measured #85848a is 3.5:1 on the warm off-white and carries the body
+     text of ten pages. Darkened to clear 4.5:1 while keeping the hue. */
+  --color-sub-muted: #6c6b71;
   --color-sub-cta: #675be8;
-  --color-sub-eyebrow: #de7455;
+  /* Measured #de7455 is 3.0:1, and the eyebrow is 13px uppercase, so the
+     large-text allowance does not apply. */
+  --color-sub-eyebrow: #bf4523;
 
   /* Inter Display is the separate optical size, not Google's Inter. Switzer is
      Fontshare's. Both are self-hosted from /fonts: a <link> to a third party is
@@ -107,6 +115,17 @@ h3 {
 :focus-visible {
   outline: 3px solid var(--color-violet-deep);
   outline-offset: 2px;
+}
+
+/* One definition of visually-hidden-but-announced, used by the header's menu
+   label and anywhere else a control needs a name it does not draw. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip-link {
@@ -331,3 +350,10 @@ body[data-surface="sub"] .prose h2,
 body[data-surface="sub"] .prose h3 {
   color: var(--color-sub-ink);
 }
+
+/* The header sticks, as it did on the original, so the nav and the CTA stay
+   reachable down a 4,000px page. Anchor targets need to clear it, or a jump to
+   #pricing lands with the heading behind the bar. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+:target, [id] { scroll-margin-top: 6rem; }
