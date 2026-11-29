@@ -131,3 +131,19 @@ the platform enforces. Three ways out, in the order they are worth considering:
 The `preview` and `production` environments exist either way, which is what
 CI needs to reach the Cloudflare token. Required reviewers on `production`
 also need a paid plan.
+
+## 10. The Switzer licence
+
+`public/fonts/switzer-*.woff2` are Fontshare's (Indian Type Foundry), not
+Google's. Fontshare fonts are free for commercial use, and the files here are
+the same ones Framer was already serving to every visitor. Self-hosting is a
+different act from embedding, though, so read the Fontshare licence once and
+record the answer here rather than leaving the question open:
+
+https://www.fontshare.com/licenses/itf-ffl
+
+If it does not permit self-hosting, Switzer carries the nav, the footer, the
+pricing copy and the hover label inside the yellow buttons. Replacing it means
+choosing a substitute for those, not dropping it.
+
+Inter and Inter Display are SIL Open Font License, which permits this outright.

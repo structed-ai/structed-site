@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './fonts.css';
 
 /**
  * The design tokens, measured from the live Framer site on 2026-11-29 with
