@@ -11,8 +11,14 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
 <header class="hdr">
   <a href="/" class="hdr__logo" aria-label="Structed, home">Structed</a>
 
+  {/* The checkbox is the state. It is visually hidden rather than
+      display:none, because display:none takes it out of the tab order and the
+      menu then has no keyboard way to open. */}
   <input type="checkbox" id="menu" class="hdr__toggle" />
-  <label for="menu" class="hdr__burger" aria-hidden="true"><span></span></label>
+  <label for="menu" class="hdr__burger">
+    <span class="hdr__bars" aria-hidden="true"></span>
+    <span class="hdr__burger-text">Menu</span>
+  </label>
 
   <nav class="hdr__nav" aria-label="Main">
     <ul class="hdr__list">
@@ -69,8 +75,8 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
     cursor: pointer;
   }
   .hdr__cta {
-    background: var(--color-primary);
-    color: var(--color-primary-ink);
+    background: var(--color-cta);
+    color: var(--color-cta-ink);
     border-radius: 999px;
     padding: 0 1.25rem;
   }
@@ -100,14 +106,57 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
     opacity: 1;
   }
   .hdr__menu a { display: grid; gap: 0.125rem; padding: 0.625rem 0.75rem; border-radius: 0.75rem; }
-  .hdr__menu span { color: var(--color-ink-muted); font-size: 0.875rem; }
+  .hdr__menu span { color: var(--color-muted); font-size: 0.875rem; }
 
-  .hdr__toggle, .hdr__burger { display: none; }
+  .hdr__toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hdr__burger { display: none; }
+  .hdr__burger-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Three bars, drawn rather than left as an empty box. Until this existed the
+     mobile header showed the wordmark and nothing else: the label was 44x44 of
+     empty space, so there was no visible way to open the menu at all. */
+  .hdr__bars, .hdr__bars::before, .hdr__bars::after {
+    display: block;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .hdr__bars { position: relative; }
+  .hdr__bars::before, .hdr__bars::after { content: ''; position: absolute; left: 0; }
+  .hdr__bars::before { top: -6px; }
+  .hdr__bars::after { top: 6px; }
+
+  .hdr__toggle:focus-visible + .hdr__burger { outline: 3px solid var(--color-violet-deep); outline-offset: 2px; }
 
   @media (max-width: 860px) {
-    .hdr__burger { display: block; min-width: 44px; min-height: 44px; cursor: pointer; }
+    .hdr__burger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    /* The open menu is a second row. Without wrap it becomes a third flex
+       item squeezed beside the wordmark, which is what it did at first. */
+    .hdr { flex-wrap: wrap; }
     .hdr__nav { display: none; }
-    .hdr__toggle:checked ~ .hdr__nav { display: block; flex-basis: 100%; }
+    .hdr__toggle:checked ~ .hdr__nav { display: block; flex-basis: 100%; padding-bottom: 1rem; }
+    .hdr__item--has-menu > .hdr__link { font-weight: 600; }
+    .hdr__menu { padding-left: 0; }
     .hdr__list { flex-direction: column; align-items: stretch; }
     /* On a phone there is no hover, so both menus are simply open. A disclosure
        that needs a tap to reveal five links hides them for no gain. */

@@ -1,0 +1,30 @@
+---
+/**
+ * The marketing-expertise tags. A list, not a decorative cloud: these are the
+ * areas the interview covers, and a screen reader should be able to count them.
+ */
+interface Props { tags: string[]; footer?: string }
+const { tags, footer } = Astro.props;
+---
+<div class="tags">
+  <ul class="tags__list">
+    {tags.map((t) => <li class="tags__tag">{t}</li>)}
+  </ul>
+  {footer && <p class="tags__footer">{footer}</p>}
+</div>
+
+<style>
+  .tags__list { display: flex; flex-wrap: wrap; gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
+  .tags__tag {
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-light);
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-neutral-dark);
+  }
+  .tags__footer { margin: 1.75rem 0 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
+</style>

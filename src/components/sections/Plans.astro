@@ -1,0 +1,71 @@
+---
+/**
+ * The pricing block. Both campaign pages shipped a different trial length to
+ * each other and to the homepage — 7 days on one, 30 on the other, while the
+ * homepage sold a free tier and a $29 Pro plan. There is one offer, so there
+ * is one component, and the three pages can no longer disagree about what we
+ * charge.
+ */
+export interface Plan {
+  name: string;
+  forWhom: string;
+  price: string;
+  cadence: string;
+  quota: string;
+  features: string[];
+  cta: { label: string; href: string };
+  emphasis?: boolean;
+}
+interface Props { title: string; lede?: string; plans: Plan[]; id?: string }
+const { title, lede, plans, id = 'pricing' } = Astro.props;
+---
+<section id={id} class="plans">
+  <div class="wrap">
+    <h2 class="plans__title">{title}</h2>
+    {lede && <p class="plans__lede">{lede}</p>}
+    <div class="plans__grid">
+      {plans.map((p) => (
+        <article class={`plan ${p.emphasis ? 'plan--pro' : ''}`}>
+          <h3 class="plan__name">{p.name}</h3>
+          <p class="plan__for">{p.forWhom}</p>
+          <p class="plan__price"><span>{p.price}</span> <small>{p.cadence}</small></p>
+          <p class="plan__quota">{p.quota}</p>
+          <ul class="plan__features">
+            {p.features.map((f) => <li>{f}</li>)}
+          </ul>
+          <a class={`btn ${p.emphasis ? 'btn--deep' : 'btn--cta'} plan__cta`} href={p.cta.href} target="_blank" rel="noopener">{p.cta.label}</a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .plans { background: var(--color-cta); padding-block: clamp(3rem, 7vw, 4.5rem); }
+  .plans__title { margin: 0; font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 800; line-height: 1.12; }
+  .plans__lede { margin: 1rem 0 0; max-width: 52ch; }
+  .plans__grid { margin-top: 2.5rem; display: grid; gap: 1.25rem; }
+  @media (min-width: 820px) { .plans__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  .plan {
+    padding: 1.75rem;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-plan);
+  }
+  .plan--pro {
+    /* Semi-transparent on purpose: the yellow section behind it shows through,
+       which is what the original gradient did. An opaque fill will not match. */
+    background: linear-gradient(180deg, rgba(255, 199, 38, 0.24) 0%, rgba(255, 255, 255, 0.92) 46%, rgba(238, 232, 255, 0.92) 100%);
+    box-shadow: var(--shadow-plan-pro);
+  }
+  .plan__name { margin: 0; font-size: 1.5rem; font-weight: 700; }
+  .plan__for { margin: 0.375rem 0 0; font-weight: 600; }
+  .plan__price { margin: 1.25rem 0 0; display: flex; align-items: baseline; gap: 0.375rem; }
+  .plan__price span { font-family: var(--font-display); font-size: 2.75rem; font-weight: 800; letter-spacing: -0.03em; }
+  .plan__price small { color: var(--color-muted); }
+  .plan__quota { margin: 0.25rem 0 0; font-weight: 600; }
+  .plan__features { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  .plan__features li { position: relative; padding-left: 1.5rem; color: var(--color-muted); line-height: 1.5; }
+  .plan__features li::before { content: '\2713'; position: absolute; left: 0; color: var(--color-violet-deep); font-weight: 700; }
+  .plan__cta { margin-top: 1.75rem; width: 100%; }
+</style>

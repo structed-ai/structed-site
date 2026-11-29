@@ -1,0 +1,61 @@
+---
+/**
+ * Zero JavaScript, because `<details>` is an accordion the browser already
+ * ships. The Framer original rendered the answers only after its runtime had
+ * opened a row, which meant none of this text existed for a crawler.
+ *
+ * An answer is an array of paragraphs, so a long one stays readable instead of
+ * becoming one wall of text with `\n` in it.
+ */
+export interface Qa { q: string; a: string[] }
+interface Props { items: Qa[]; title?: string }
+const { items, title = 'Frequently asked questions' } = Astro.props;
+---
+<div class="faq">
+  <h2 class="faq__title">{title}</h2>
+  <div class="faq__list">
+    {items.map((item) => (
+      <details class="faq__item">
+        <summary>{item.q}</summary>
+        <div class="faq__answer">
+          {item.a.map((p) => <p>{p}</p>)}
+        </div>
+      </details>
+    ))}
+  </div>
+</div>
+
+<script type="application/ld+json" set:html={JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({
+    '@type': 'Question',
+    name: i.q,
+    acceptedAnswer: { '@type': 'Answer', text: i.a.join(' ') },
+  })),
+})} />
+
+<style>
+  .faq__title { margin: 0 0 2rem; font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 800; line-height: 1.12; }
+  .faq__list { display: grid; gap: 0.625rem; }
+  .faq__item { background: var(--color-surface-light); border-radius: 10px; }
+  .faq__item summary {
+    /* 44px of target, and a real cursor: a summary a thumb misses is a FAQ
+       nobody reads. */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 44px;
+    padding: 0.875rem 1.125rem;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__item summary::-webkit-details-marker { display: none; }
+  .faq__item summary::after { content: '+'; font-size: 1.25rem; line-height: 1; color: var(--color-muted); }
+  .faq__item[open] summary::after { content: '\2013'; }
+  .faq__answer { padding: 0 1.125rem 1.125rem; }
+  .faq__answer p { margin: 0 0 0.75rem; color: var(--color-muted); line-height: 1.6; }
+  .faq__answer p:last-child { margin-bottom: 0; }
+</style>

@@ -9,8 +9,13 @@ interface Props {
   description: string;
   ogImage?: string;
   noindex?: boolean;
+  /** The site has two palettes (see global.css). 'sub' is the warm off-white
+   *  one the /use-cases and /for pages were measured on; everything else is on
+   *  the homepage's white. Set here rather than per page so the two cannot
+   *  drift apart one page at a time. */
+  surface?: 'page' | 'sub';
 }
-const { title, description, ogImage, noindex } = Astro.props;
+const { title, description, ogImage, noindex, surface = 'page' } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -21,7 +26,7 @@ const { title, description, ogImage, noindex } = Astro.props;
     <Seo title={title} description={description} ogImage={ogImage} noindex={noindex} />
     <Analytics />
   </head>
-  <body>
+  <body data-surface={surface}>
     <a href="#main" class="skip-link">Skip to content</a>
     <slot name="header" />
     <main id="main">
