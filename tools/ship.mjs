@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+/**
+ * node tools/ship.mjs                 -> preview deploy on the current branch
+ * node tools/ship.mjs --branch pr-42  -> preview deploy on a named branch
+ * node tools/ship.mjs --production    -> www.structed.ai
+ *
+ * build -> audit gate -> wrangler pages deploy -> custom domains -> live smoke.
+ *
+ * Direct upload, not the Pages git integration. Direct upload does not consume
+ * the Free plan's 500 builds/month; a git-connected project does. Someone will
+ * eventually want to "simplify" this into the git integration. That trade is
+ * convenience for a hard monthly ceiling, and we deploy on every PR.
+ */
+import { execSync, spawnSync } from 'node:child_process';
+import path from 'node:path';
+
+const args = process.argv.slice(2);
+const production = args.includes('--production');
+const branchArg = args[args.indexOf('--branch') + 1];
+const branch = production
+  ? 'main'
+  : (args.includes('--branch') && branchArg) ||
+    execSync('git rev-parse --abbrev-ref HEAD').toString().trim();
+
+const cfg = (await import(path.resolve('site.config.ts'))).default;
+
+const run = (cmd, a, opts = {}) => {
+  const r = spawnSync(cmd, a, { stdio: 'inherit', ...opts });
+  if (r.status !== 0) process.exit(r.status ?? 1);
+};
+
+console.log('\n· build');
+run('pnpm', ['build']);
+
+console.log('\n· audit gate');
+run('node', ['tools/audit/cli.mjs', 'artifact', 'dist']);
+
+const token = process.env.CLOUDFLARE_API_TOKEN;
+const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+if (!token || !account) {
+  console.error('\nCLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set: built and audited, not deployed.');
+  console.error('Token scope: Cloudflare Pages: Edit, plus DNS: Edit restricted to the structed.ai zone.');
+  console.error('Never the Global API Key, which is account-root and cannot be scoped.');
+  process.exit(0);
+}
+
+// Cloudflare treats a deploy on the project's production branch as production
+// and anything else as a preview, reachable at <branch>.<project>.pages.dev.
+console.log(`\n· deploying to Pages project "${cfg.deploy.project}", branch "${branch}"`);
+run('npx', ['--yes', 'wrangler@4', 'pages', 'deploy', 'dist',
+  '--project-name', cfg.deploy.project, '--branch', branch, '--commit-dirty', 'true']);
+
+async function ensureDomain(host) {
+  const res = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/${cfg.deploy.project}/domains`,
+    { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ name: host }) },
+  );
+  const body = await res.json().catch(() => ({}));
+  if (res.ok) return console.log(`  + ${host}`);
+  console.log(/already|exists|duplicate/i.test(JSON.stringify(body))
+    ? `  = ${host} (already attached)`
+    : `  ! ${host}: ${JSON.stringify(body.errors ?? body)}`);
+}
+
+let primary;
+if (production) {
+  console.log('\n· custom domains');
+  for (const h of cfg.deploy.domains) await ensureDomain(h);
+  primary = cfg.deploy.domains[0];
+} else {
+  // A preview is addressable by branch, so a reviewer can be given one stable
+  // link that keeps working as the branch is pushed to again.
+  primary = `${branch.replace(/[^a-z0-9-]/gi, '-').toLowerCase()}.${cfg.deploy.project}.pages.dev`;
+}
+
+console.log(`\n· live smoke against https://${primary}`);
+const smoke = spawnSync('node', ['tools/audit/cli.mjs', 'live', `https://${primary}`], { stdio: 'inherit' });
+if (smoke.status !== 0) console.error('  (live scan reported problems, read them above)');
+
+console.log(`\ndone: https://${primary}`);
+if (process.env.GITHUB_OUTPUT) {
+  (await import('node:fs')).appendFileSync(process.env.GITHUB_OUTPUT, `url=https://${primary}\n`);
+}

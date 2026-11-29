@@ -1,0 +1,108 @@
+# One-time setup
+
+What a person has to do by hand before the pipeline runs on its own. Everything
+here is done once; after it, a change is a pull request and nothing else.
+
+## 1. Cloudflare API token
+
+Cloudflare dashboard, My Profile, API Tokens, Create Token, Custom token.
+
+| Permission | Scope |
+|---|---|
+| Account, Cloudflare Pages, Edit | the account that holds structed.ai |
+| Zone, DNS, Edit | **zone structed.ai only** |
+
+**Never the Global API Key.** It is account-root, cannot be scoped, and cannot
+be revoked without breaking everything else using it.
+
+Also note the Account ID from the dashboard sidebar.
+
+## 2. GitHub environments
+
+`structed-ai/structed-site`, Settings, Environments. Create two:
+
+| Environment | Secrets | Protection |
+|---|---|---|
+| `preview` | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | none; every PR needs it |
+| `production` | the same two | add a required reviewer once the site is live |
+
+They live on environments, not in repo secrets, so a workflow from any other
+trigger cannot reach them.
+
+## 3. Cloudflare Pages project
+
+```bash
+export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
+pnpm build
+npx wrangler@4 pages project create structed-site --production-branch main
+pnpm ship --production
+```
+
+The first `ship --production` attaches `www.structed.ai` and `structed.ai`.
+**Do not run it until the rebuild is at parity with the Framer site** — it
+retargets the live domain.
+
+## 4. DNS
+
+Cloudflare DNS for structed.ai, after the Pages project exists:
+
+| Record | Name | Value | Proxy |
+|---|---|---|---|
+| CNAME | `www` | `structed-site.pages.dev` | on |
+| CNAME | `@` | `structed-site.pages.dev` | on |
+| CNAME | `staging` | `staging.structed-site.pages.dev` | on |
+
+`staging` points at the branch alias, which is how a preview branch gets a
+stable hostname. It only resolves after the first push to the `staging` branch.
+
+**Cutover order matters.** Deploy to Pages, confirm the preview renders, then
+change DNS. The other way round serves a 404 to everyone for as long as it
+takes to notice.
+
+## 5. SPF for the domain
+
+Found missing in the September audit and still missing: mail from
+`@structed.ai` can be forged and lands in spam more often. Add a TXT record on
+`structed.ai`:
+
+```
+v=spf1 include:_spf.google.com include:spf.brevo.com ~all
+```
+
+DMARC already exists at `p=none`. Once SPF has been in place for a few weeks
+with no legitimate mail failing, move it to `p=quarantine`.
+
+## 6. The CMS at /admin
+
+Sveltia CMS authenticates against GitHub and needs an OAuth app plus a small
+auth worker, because GitHub's OAuth flow cannot complete in a static page.
+
+1. GitHub, Settings, Developer settings, OAuth Apps, New OAuth App.
+   Homepage `https://www.structed.ai`, callback
+   `https://<your-auth-worker>.workers.dev/callback`.
+2. Deploy Sveltia's auth worker to Cloudflare Workers
+   (`github.com/sveltia/sveltia-cms-auth`), setting `GITHUB_CLIENT_ID`,
+   `GITHUB_CLIENT_SECRET` and `ALLOWED_DOMAINS=www.structed.ai`.
+3. Add the worker's URL as `base_url` in `public/admin/config.yml`.
+
+Everyone who should edit copy needs write access to this repository; the CMS
+grants nothing of its own.
+
+## 7. Analytics
+
+- **GTM** is already live on the Framer site as `GTM-PCZCB6JV` and is carried
+  over in `site.config.ts`. Check inside the container which tags it fires
+  before trusting that GA4 exists.
+- **GA4**: if there is no property yet, create one and either add it inside GTM
+  or set `analytics.ga4` in `site.config.ts`.
+- **Cloudflare Web Analytics**: free, sets no cookie, needs no consent. Enable
+  it for the Pages project and put the token in `analytics.cloudflareToken`.
+- Whatever is added must be named in the cookie policy, or the consent banner
+  is claiming something untrue.
+
+## 8. Redirects from the old site
+
+Any Framer URL that is being retired needs a 301 to its replacement, in
+`public/_redirects`. A 404 throws away whatever that URL had earned. The eight
+Draftr template posts are the exception: they were never ours, and they go to
+`/blog` with a 301 rather than being recreated.

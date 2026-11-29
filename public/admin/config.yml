@@ -1,0 +1,96 @@
+# Sveltia CMS. The editor Marina uses; the files it writes are the same MDX the
+# build reads, so there is no second source of truth and no export step.
+backend:
+  name: github
+  repo: structed-ai/structed-site
+  branch: main
+  # Every save opens a pull request instead of committing to main, which is what
+  # gives a copy change a preview URL before anyone sees it in production.
+  open_authoring: false
+  squash_merges: true
+
+publish_mode: editorial_workflow
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: landings
+    label: Landing pages
+    folder: src/content/landings
+    extension: mdx
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    preview_path: '{{group}}/{{slug}}'
+    fields:
+      - { name: group, label: Section, widget: select, options: [use-cases, for, lp] }
+      - { name: draft, label: Draft, widget: boolean, default: true }
+      - { name: updated, label: Last updated, widget: datetime, date_format: YYYY-MM-DD, time_format: false }
+      - { name: eyebrow, label: Eyebrow, widget: string, required: false, hint: Three or four words above the headline }
+      - { name: headline, label: Headline, widget: string }
+      - { name: subhead, label: Subhead, widget: text }
+      - name: cta
+        label: Button
+        widget: object
+        fields:
+          - { name: label, label: Button text, widget: string }
+          - { name: href, label: Button link, widget: string }
+      - name: seo
+        label: Search and sharing
+        widget: object
+        fields:
+          # The length limits are the build's limits. Enforcing them here means
+          # the error arrives while the writer is still in the editor, not as a
+          # red cross on a pull request twenty minutes later.
+          - { name: title, label: Page title, widget: string, pattern: ['^.{10,65}$', 'Between 10 and 65 characters, and different from every other page'] }
+          - { name: description, label: Search description, widget: text, pattern: ['^.{50,160}$', 'Between 50 and 160 characters'] }
+          - { name: ogImage, label: Share image, widget: image, required: false }
+          - { name: noindex, label: Hide from search engines, widget: boolean, default: false }
+      - { name: body, label: Page content, widget: markdown }
+
+  - name: blog
+    label: Blog
+    folder: src/content/blog
+    extension: mdx
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    preview_path: 'blog/{{slug}}'
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: excerpt, label: Excerpt, widget: text }
+      - { name: published, label: Published, widget: datetime, date_format: YYYY-MM-DD, time_format: false }
+      - { name: updated, label: Updated, widget: datetime, date_format: YYYY-MM-DD, time_format: false, required: false }
+      - { name: author, label: Author, widget: string, default: Structed }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: draft, label: Draft, widget: boolean, default: true }
+      - name: seo
+        label: Search and sharing
+        widget: object
+        fields:
+          - { name: title, label: Page title, widget: string, pattern: ['^.{10,65}$', 'Between 10 and 65 characters'] }
+          - { name: description, label: Search description, widget: text, pattern: ['^.{50,160}$', 'Between 50 and 160 characters'] }
+          - { name: ogImage, label: Share image, widget: image, required: false }
+          - { name: noindex, label: Hide from search engines, widget: boolean, default: false }
+      - { name: body, label: Post, widget: markdown }
+
+  - name: legal
+    label: Legal pages
+    folder: src/content/legal
+    extension: mdx
+    format: frontmatter
+    create: false
+    fields:
+      - { name: title, label: Title, widget: string }
+      # Both dates are a claim about when the terms changed, so they are typed
+      # by a person rather than stamped by the build.
+      - { name: effective, label: Effective from, widget: datetime, date_format: YYYY-MM-DD, time_format: false }
+      - { name: updated, label: Last updated, widget: datetime, date_format: YYYY-MM-DD, time_format: false }
+      - name: seo
+        label: Search and sharing
+        widget: object
+        fields:
+          - { name: title, label: Page title, widget: string }
+          - { name: description, label: Search description, widget: text }
+          - { name: noindex, label: Hide from search engines, widget: boolean, default: false }
+      - { name: body, label: Text, widget: markdown }

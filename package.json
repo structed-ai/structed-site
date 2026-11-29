@@ -1,0 +1,31 @@
+{
+  "name": "structed-site",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "audit:live": "node tools/audit/cli.mjs live",
+    "new:landing": "node tools/new-landing.mjs",
+    "ship": "node tools/ship.mjs",
+    "demo": "node tools/demo.mjs",
+    "test": "node tools/audit/test/checks.test.mjs",
+    "audit:artifact": "node tools/audit/cli.mjs artifact dist"
+  },
+  "devDependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/sitemap": "^3.7.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "linkedom": "^0.18.15",
+    "tailwindcss": "^4.3.5",
+    "undici": "^8.14.0",
+    "zod": "^4.6.7"
+  }
+}

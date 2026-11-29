@@ -1,0 +1,50 @@
+---
+import site from '../../site.config.ts';
+const { gtm, ga4, cloudflareToken } = site.analytics;
+
+// Cloudflare Web Analytics sets no cookie and collects no personal data, so it
+// runs for everyone and keeps reporting the numbers that matter even when a
+// visitor declines the rest. GTM and GA4 wait for consent, which `consent.ts`
+// grants by writing the signal GTM's own trigger reads.
+---
+{cloudflareToken && (
+  <script
+    defer
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={`{"token": "${cloudflareToken}"}`}
+  />
+)}
+
+{gtm && (
+  <script is:inline define:vars={{ gtm }}>
+    window.dataLayer = window.dataLayer || [];
+    // Default to denied, so nothing fires before a choice is made. Google reads
+    // this before any tag runs; setting it after the tag has fired is too late.
+    window.dataLayer.push({
+      event: 'default_consent',
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+    });
+    if (localStorage.getItem('consent') === 'granted') {
+      window.dataLayer.push({ event: 'consent_granted', analytics_storage: 'granted' });
+    }
+    (function (w, d, s, i) {
+      w[d.readyState ? 'addEventListener' : 'attachEvent'];
+      var f = document.getElementsByTagName(s)[0];
+      var j = document.createElement(s);
+      j.async = true;
+      j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i;
+      f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', gtm);
+  </script>
+)}
+
+{ga4 && !gtm && (
+  <script is:inline define:vars={{ ga4 }}>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('consent', 'default', { analytics_storage: 'denied' });
+    gtag('js', new Date());
+    gtag('config', ga4);
+  </script>
+)}

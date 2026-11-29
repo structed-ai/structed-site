@@ -1,0 +1,150 @@
+/**
+ * The gate. Every check here exists because the defect it catches was found on
+ * the live Framer site in the 2026-09-22 audit, or because it is the kind of
+ * defect that is invisible until a customer reports it.
+ *
+ * A check is { id, scope, run }. `page` checks see one page; `site` checks see
+ * every page at once, which is the only way to catch duplicates.
+ */
+
+const LEN = { titleMax: 65, descMin: 50, descMax: 160 };
+
+const text = (el) => (el?.textContent ?? '').trim();
+/** linkedom throws on a document with no <html>, and a malformed page must not
+ *  crash the gate for every other page in the run. */
+const bodyOf = (doc) => {
+  try {
+    return doc.body ?? doc.documentElement;
+  } catch {
+    return doc.documentElement;
+  }
+};
+const attr = (doc, sel, name) => doc.querySelector(sel)?.getAttribute(name)?.trim() ?? '';
+
+export const pageChecks = [
+  {
+    id: 'meta.title',
+    run: ({ doc, cfg }) => {
+      const t = text(doc.querySelector('title'));
+      if (!t) return fail('no <title>');
+      if (t.length > LEN.titleMax) return warn(`title is ${t.length} chars, over ${LEN.titleMax}`);
+      if (cfg.audit.forbiddenWords.some((w) => t.includes(w))) return fail(`template wording in title: "${t}"`);
+    },
+  },
+  {
+    id: 'meta.description',
+    run: ({ doc }) => {
+      const d = attr(doc, 'meta[name="description"]', 'content');
+      if (!d) return fail('no meta description');
+      if (d.length < LEN.descMin || d.length > LEN.descMax)
+        return warn(`description is ${d.length} chars, outside ${LEN.descMin}-${LEN.descMax}`);
+    },
+  },
+  {
+    id: 'meta.canonical',
+    run: ({ doc }) => {
+      const c = attr(doc, 'link[rel="canonical"]', 'href');
+      if (!c) return fail('no canonical link');
+      if (!c.startsWith('http')) return fail(`canonical is not absolute: ${c}`);
+    },
+  },
+  {
+    id: 'meta.viewport',
+    run: ({ doc }) => (attr(doc, 'meta[name="viewport"]', 'content') ? undefined : fail('no viewport meta')),
+  },
+  {
+    // A link shared into LinkedIn or Slack with no image is a link nobody clicks.
+    // Ten pages on the Framer site had none.
+    id: 'meta.og-image',
+    run: ({ doc }) =>
+      attr(doc, 'meta[property="og:image"]', 'content') ? undefined : fail('no og:image'),
+  },
+  {
+    id: 'html.lang',
+    run: ({ doc }) => (doc.documentElement?.getAttribute('lang') ? undefined : fail('<html> has no lang')),
+  },
+  {
+    // The purchased template's name sat in eight live page titles for months.
+    id: 'content.placeholder',
+    run: ({ doc, cfg }) => {
+      const body = text(bodyOf(doc));
+      const hit = cfg.audit.forbiddenWords.find((w) => body.includes(w));
+      return hit ? fail(`template leftover in copy: "${hit}"`) : undefined;
+    },
+  },
+  {
+    id: 'img.alt-missing',
+    run: ({ doc }) => {
+      const bad = [...doc.querySelectorAll('img')].filter((i) => i.getAttribute('alt') === null);
+      return bad.length ? fail(`${bad.length} <img> without an alt attribute`) : undefined;
+    },
+  },
+  {
+    id: 'budget.js-bytes',
+    run: ({ doc, bytesOf, cfg }) => {
+      const total = [...doc.querySelectorAll('script[src]')]
+        .map((s) => bytesOf(s.getAttribute('src')))
+        .reduce((a, b) => a + b, 0);
+      if (total > cfg.audit.budgets.jsBytes)
+        return fail(`${total} bytes of JS, budget is ${cfg.audit.budgets.jsBytes}`);
+    },
+  },
+  {
+    id: 'budget.page-bytes',
+    run: ({ html, cfg }) =>
+      html.length > cfg.audit.budgets.pageBytes
+        ? warn(`${html.length} bytes of HTML, budget is ${cfg.audit.budgets.pageBytes}`)
+        : undefined,
+  },
+  {
+    id: 'footer.stale-year',
+    run: ({ doc }) => {
+      const years = text(doc.querySelector('footer')).match(/\b20\d\d\b/g) ?? [];
+      const now = new Date().getUTCFullYear();
+      const stale = years.filter((y) => Number(y) < now);
+      return stale.length ? warn(`footer says ${stale.join(', ')}, it is ${now}`) : undefined;
+    },
+  },
+];
+
+export const siteChecks = [
+  {
+    // The defect that made ten pages compete with each other in search.
+    id: 'meta.title-unique',
+    run: (pages) => duplicates(pages, (p) => text(p.doc.querySelector('title')), 'title'),
+  },
+  {
+    id: 'meta.description-unique',
+    run: (pages) => duplicates(pages, (p) => attr(p.doc, 'meta[name="description"]', 'content'), 'description'),
+  },
+  {
+    id: 'links.internal-resolve',
+    run: (pages) => {
+      const known = new Set(pages.map((p) => p.route));
+      const broken = [];
+      for (const p of pages) {
+        for (const a of p.doc.querySelectorAll('a[href^="/"]')) {
+          const href = a.getAttribute('href').split('#')[0].split('?')[0].replace(/\/$/, '') || '/';
+          if (!known.has(href) && !href.startsWith('/_')) broken.push(`${p.route} -> ${href}`);
+        }
+      }
+      return broken.length ? fail(`internal links that resolve to nothing:\n    ${broken.join('\n    ')}`) : undefined;
+    },
+  },
+];
+
+function duplicates(pages, get, label) {
+  const by = new Map();
+  for (const p of pages) {
+    const v = get(p);
+    if (!v) continue;
+    by.set(v, [...(by.get(v) ?? []), p.route]);
+  }
+  const groups = [...by.entries()].filter(([, routes]) => routes.length > 1);
+  if (!groups.length) return undefined;
+  const lines = groups.map(([v, routes]) => `"${v.slice(0, 60)}" on ${routes.join(', ')}`);
+  return fail(`pages sharing one ${label}:\n    ${lines.join('\n    ')}`);
+}
+
+const fail = (message) => ({ level: 'fail', message });
+const warn = (message) => ({ level: 'warn', message });
