@@ -1,30 +1,70 @@
 @import 'tailwindcss';
 
 /**
- * The design tokens. Tailwind 4 keeps them in CSS rather than a JS config, so
- * this block is the single place a colour or a font is defined and every
- * utility class derives from it.
+ * The design tokens, measured from the live Framer site on 2026-11-29 with
+ * getComputedStyle against real nodes rather than read off its generated CSS.
  *
- * The values are taken from the live Framer site so the rebuild matches it
- * one-to-one. Changing one here changes it everywhere, which is the point:
- * on the old site the same violet existed in several slightly different
- * values because each section had its own copy.
+ * The site has TWO visual systems that share only the header and the footer:
+ * the homepage (white page, yellow CTA, Inter Display at 800) and the ten
+ * /use-cases and /for pages (warm off-white page, violet CTA, terracotta
+ * eyebrow, lighter headings). That is not an accident to tidy away during the
+ * move: copying it faithfully first is what makes a later redesign a decision
+ * someone takes rather than a side effect of the migration.
  */
 @theme {
-  /* Replaced with the measured values from the live site. */
-  --color-page: #f5c518;
+  /* --- shared --- */
+  --color-ink: #101011;
+  --color-ink-80: #101011cc;
+  --color-ink-40: #10101166;
+  --color-neutral-dark: #2b2b2c;
+  --color-muted: #606266;
+  --color-faint: #a7a7a7;
   --color-surface: #ffffff;
-  --color-ink: #0a0a0a;
-  --color-ink-muted: #44444a;
-  --color-primary: #3a16c8;
-  --color-primary-ink: #ffffff;
-  --color-border: #e4e4e7;
+  --color-surface-light: #f0f2f6;
 
+  --color-violet: #8771ff;
+  --color-violet-deep: #5235ef;
+  --color-footer: #5235ef33;
+
+  /* --- homepage --- */
+  --color-page: #ffffff;
+  /* The yellow is one full-bleed section and the CTA fill, not the page. */
+  --color-cta: #ffc526;
+  --color-cta-border: #fac020;
+  --color-cta-ink: #101011;
+  --color-yellow-deep: #f7b602;
+
+  /* --- /use-cases and /for --- */
+  --color-sub-page: #faf9f7;
+  --color-sub-ink: #18161c;
+  --color-sub-muted: #85848a;
+  --color-sub-cta: #675be8;
+  --color-sub-eyebrow: #de7455;
+
+  /* Inter Display is the separate optical size, not Google's Inter. Switzer is
+     Fontshare's. Both are self-hosted from /fonts: a <link> to a third party is
+     a request from the visitor's browser to someone else, and a layout shift
+     when it is slow. */
+  --font-display: 'Inter Display', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-ui: 'Switzer', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 1.5rem;
-  --spacing-section: 6rem;
+  --radius-pill: 999px;
+  --radius-button: 30px;
+  --radius-card: 26px;
+  --radius-hero: 34px;
+  --radius-bubble: 18px;
+  --radius-sub-card: 16px;
+  --radius-sub-button: 8px;
+
+  --container-page: 1200px;
+  --container-content: 1080px;
+  --container-prose: 864px;
+  --container-sub: 1180px;
+
+  --shadow-button: 0 1px 2px 0 rgba(39, 37, 56, 0.58);
+  --shadow-plan: 0 18px 54px 0 rgba(73, 19, 235, 0.08);
+  --shadow-plan-pro: 0 24px 70px 0 rgba(73, 19, 235, 0.18);
 }
 
 :root {
@@ -38,10 +78,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* The subpage system, applied by the landing layout rather than by each page,
+   so the two palettes cannot drift apart one page at a time. */
+body[data-surface='sub'] {
+  background: var(--color-sub-page);
+  color: var(--color-sub-ink);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
 /* Keyboard users need to see where they are. A focus ring removed for looks is
-   the single most common accessibility defect on a marketing site. */
+   the most common accessibility defect on a marketing site. */
 :focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid var(--color-violet-deep);
   outline-offset: 2px;
 }
 
