@@ -1,12 +1,14 @@
 name: PR
 
+# `pull_request` only. A `push` trigger alongside it runs the whole suite
+# twice for every push to a branch with a PR open, and the two runs land in
+# different concurrency groups so neither cancels the other. Since `main` now
+# requires a pull request, a branch without one is not on its way anywhere.
 on:
   pull_request:
-  push:
-    branches-ignore: [main, staging]
 
-# Nobody reads the result of an overtaken run, and cancelling them is the
-# largest single saving on a private repo's Actions minutes.
+# Nobody reads the result of an overtaken run, and cancelling them keeps a
+# fast push-push-push from queueing three full suites.
 concurrency:
   group: pr-${{ github.ref }}
   cancel-in-progress: true

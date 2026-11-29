@@ -41,7 +41,11 @@ if (!token || !account) {
   console.error('\nCLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set: built and audited, not deployed.');
   console.error('Token scope: Cloudflare Pages: Edit, plus DNS: Edit restricted to the structed.ai zone.');
   console.error('Never the Global API Key, which is account-root and cannot be scoped.');
-  process.exit(0);
+  // Locally this is a friendly stop: someone ran `pnpm ship` to see whether it
+  // builds. In CI it is a lie. A green Deploy that quietly deployed nothing is
+  // the failure you find a week later by wondering why the site is stale, so
+  // there it has to be red.
+  process.exit(process.env.CI ? 1 : 0);
 }
 
 // Cloudflare treats a deploy on the project's production branch as production
