@@ -106,3 +106,28 @@ Any Framer URL that is being retired needs a 301 to its replacement, in
 `public/_redirects`. A 404 throws away whatever that URL had earned. The eight
 Draftr template posts are the exception: they were never ours, and they go to
 `/blog` with a 301 rather than being recreated.
+
+## 9. Branch protection is not on yet
+
+`main` is not protected. GitHub refuses branch protection on a private
+repository outside a paid plan, and this org is on the free one:
+
+```
+Upgrade to GitHub Pro or make this repository public to enable this feature.
+```
+
+So "no direct pushes to `main`" is currently a rule people follow, not a rule
+the platform enforces. Three ways out, in the order they are worth considering:
+
+1. **Make this repository public.** A marketing site's source is not a secret:
+   every page it builds is already served to anyone. It also removes the
+   Actions-minutes ceiling. Check first that nothing unpublished sits in
+   `src/content` with `draft: true`, because a draft in a public repo is
+   public. Campaign pages before a launch are the real case against it.
+2. **GitHub Team**, about $4 per user per month, which keeps the repo private.
+3. **Leave it.** The CI gate still runs on every PR; what is missing is
+   anything stopping someone pushing straight to `main` and skipping it.
+
+The `preview` and `production` environments exist either way, which is what
+CI needs to reach the Cloudflare token. Required reviewers on `production`
+also need a paid plan.
