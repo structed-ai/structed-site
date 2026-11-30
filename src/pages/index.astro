@@ -2,14 +2,118 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Video from '../components/Video.astro';
+import Section from '../components/sections/Section.astro';
+import Steps from '../components/sections/Steps.astro';
+import PainList from '../components/sections/PainList.astro';
+import Plans from '../components/sections/Plans.astro';
+import Marquee from '../components/sections/Marquee.astro';
+import Faq from '../components/sections/Faq.astro';
 import site from '../../site.config.ts';
+import { hero, adapt, steps, pains, pricing, credentials, faq } from '../data/home.ts';
+
+/** The headline is split so the yellow rule sits under the right words without
+ *  the pixel offsets the original pinned it to. */
+const underlineAt = hero.h1.lastIndexOf(hero.h1Underline);
+const h1Lead = hero.h1.slice(0, underlineAt);
+const h1Marked = hero.h1.slice(underlineAt);
 ---
-<Base title="Structed | Clients can't always explain what they want" description={site.description}>
+<Base
+  title="Structed | AI interviews that turn clients into a brief"
+  description={site.description}
+  ogImage="/images/og-cover.jpg"
+>
   <Header slot="header" />
   <Footer slot="footer" />
+
   <section class="hero">
-    <h1>Clients can't always explain what they want</h1>
-    <p>Structed independently interviews your clients and stakeholders and delivers a detailed project brief.</p>
-    <a class="cta" href={site.app.signUp}>Try Structed now</a>
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <h1 class="hero__h1">{h1Lead}<span class="mark">{h1Marked}</span></h1>
+        <p class="hero__sub">{hero.subhead}</p>
+        <a class="btn btn--cta hero__cta" href={hero.cta.href} target="_blank" rel="noopener">{hero.cta.label}</a>
+        <p class="hero__note">{hero.note}</p>
+      </div>
+      <div class="hero__media">
+        <Video {...hero.video} fit="contain" radius="24px" class="hero__video" />
+      </div>
+    </div>
   </section>
+
+  <Section id="how-it-works" badge={adapt.badge} badgeTone="cta" title={adapt.title} lede={adapt.lede}>
+    <Steps steps={steps} />
+  </Section>
+
+  <Section title={pains.title} tone="wash">
+    <PainList items={pains.items} />
+  </Section>
+
+  <Plans title={pricing.title} lede={pricing.lede} plans={pricing.plans} />
+
+  <Section width="prose" align="center">
+    <p class="creds">{credentials.label}</p>
+  </Section>
+  <Marquee items={credentials.items} label={credentials.label} />
+
+  <Section width="prose">
+    <Faq items={faq} title="Frequently asked questions" />
+  </Section>
 </Base>
+
+<style>
+  .hero { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  .hero__grid { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 980px) { .hero__grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3.5rem; } }
+
+  .hero__h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 5.2vw, 3.6875rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.005em;
+    /* Measured on the original. Barely visible at this weight, but it is there
+       and someone diffing screenshots will notice its absence. */
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+  /* The yellow rule under the last few words. Anchored to the text rather than
+     to the hard-coded top/left the original used, so it survives a copy edit. */
+  .mark { position: relative; white-space: pre-wrap; }
+  .mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.08em;
+    height: 7px;
+    border-radius: 7px;
+    background: rgba(255, 199, 38, 0.95);
+    transform: rotate(-1deg);
+  }
+
+  .hero__sub { margin: 1.5rem 0 0; font-size: 1.125rem; line-height: 1.6; color: var(--color-neutral-dark); max-width: 54ch; }
+  .hero__cta { margin-top: 2rem; }
+  .hero__note {
+    margin: 1.25rem 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* A zero-blur "shadow": it renders as a solid violet ledge under the frame,
+     not as a shadow. Copied deliberately from the original, where it is the
+     one piece of decoration on the hero. */
+  .hero__media :global(.hero__video video) { box-shadow: 0 18px 0 0 rgba(73, 22, 201, 0.22); }
+
+  .creds {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+/** The "The payoff" column on both campaign pages: what changes, in order. */
+interface Props { title?: string; items: string[]; aside?: { headline: string; note: string } }
+const { title = 'The payoff', items, aside } = Astro.props;
+---
+<div class="payoff">
+  <div>
+    <h3 class="payoff__title">{title}</h3>
+    <ul class="payoff__list">
+      {items.map((i) => <li>{i}</li>)}
+    </ul>
+  </div>
+  {aside && (
+    <aside class="payoff__aside">
+      <p class="payoff__headline">{aside.headline}</p>
+      <p class="payoff__note">{aside.note}</p>
+    </aside>
+  )}
+</div>
+
+<style>
+  .payoff { display: grid; gap: 1.5rem; }
+  @media (min-width: 760px) { .payoff { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 3rem; align-items: start; } }
+  .payoff__title { margin: 0; font-size: 1.25rem; font-weight: 700; }
+  .payoff__list { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.625rem; }
+  .payoff__list li { position: relative; padding-left: 1.5rem; line-height: 1.5; }
+  .payoff__list li::before { content: '\2713'; position: absolute; left: 0; color: var(--color-violet-deep); font-weight: 700; }
+  .payoff__aside { padding: 1.5rem; border-radius: var(--radius-card); background: var(--color-surface-light); }
+  .payoff__headline { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+  .payoff__note { margin: 0.5rem 0 0; color: var(--color-muted); }
+</style>

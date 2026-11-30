@@ -24,6 +24,17 @@ const landings = defineCollection({
     headline: z.string(),
     subhead: z.string(),
     cta: z.object({ label: z.string(), href: z.string() }),
+    /** Shown beside the hero copy. Local files only: the point of the move was
+     *  to stop depending on framerusercontent.com being up. */
+    heroVideo: z
+      .object({
+        src: z.string().startsWith('/'),
+        poster: z.string().startsWith('/'),
+        width: z.number(),
+        height: z.number(),
+        label: z.string().min(20),
+      })
+      .optional(),
     /** Drives the URL: /use-cases/x, /for/x, /lp/x. */
     group: z.enum(['use-cases', 'for', 'lp']),
     draft: z.boolean().default(false),
@@ -50,7 +61,12 @@ const blog = defineCollection({
 /** Privacy, terms, cookies. Dated, because "last updated" is a legal claim. */
 const legal = defineCollection({
   loader: glob({ base: './src/content/legal', pattern: '**/*.mdx' }),
-  schema: z.object({ seo, title: z.string(), effective: z.date(), updated: z.date() }),
+  schema: z.object({
+    seo,
+    title: z.string(),
+    effective: z.date(),
+    updated: z.date(),
+  }),
 });
 
 export const collections = { landings, blog, legal };

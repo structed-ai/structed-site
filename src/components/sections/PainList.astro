@@ -1,0 +1,27 @@
+---
+/**
+ * "If you work in marketing, you know…" / "Built for marketers tired of:".
+ * Short, blunt lines. Numbered rather than bulleted so each one reads as a
+ * separate complaint rather than a run-on list.
+ */
+interface Props { items: string[] }
+const { items } = Astro.props;
+---
+<ul class="pains">
+  {items.map((i) => <li class="pain">{i}</li>)}
+</ul>
+
+<style>
+  .pains { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
+  @media (min-width: 880px) { .pains { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
+  .pain {
+    padding: 1.5rem;
+    border-radius: var(--radius-card);
+    background: linear-gradient(180deg, rgba(135, 113, 255, 0.14) 0%, rgba(135, 113, 255, 0.04) 42%, rgba(135, 113, 255, 0) 100%);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+</style>

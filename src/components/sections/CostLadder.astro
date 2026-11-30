@@ -1,0 +1,47 @@
+---
+/**
+ * The "30+ min / 60+ min / 90+ min" ladder on both campaign pages. Three
+ * rungs, each a time, a label and the sentence a client actually says.
+ */
+export interface Rung { time: string; label: string; quote: string }
+interface Props { rungs: Rung[]; total?: string; totalNote?: string; footnote?: string }
+const { rungs, total, totalNote, footnote } = Astro.props;
+---
+<div class="ladder">
+  <ol class="ladder__rungs">
+    {rungs.map((r) => (
+      <li class="rung">
+        <p class="rung__time">{r.time}</p>
+        <p class="rung__label">{r.label}</p>
+        <p class="rung__quote">{r.quote}</p>
+      </li>
+    ))}
+  </ol>
+  {total && (
+    <div class="ladder__total">
+      <p class="ladder__sum">{total}</p>
+      {totalNote && <p class="ladder__note">{totalNote}</p>}
+      {/* The asterisk is load-bearing: this number came from 24 interviews,
+          not from a model, and dropping the source turns it into a claim. */}
+      {footnote && <p class="ladder__source">{footnote}</p>}
+    </div>
+  )}
+</div>
+
+<style>
+  .ladder { display: grid; gap: 2rem; }
+  .ladder__rungs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .ladder__rungs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .rung {
+    padding: 1.5rem;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+  .rung__time { margin: 0; font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+  .rung__label { margin: 0.5rem 0 0; font-family: var(--font-ui); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-violet-deep); }
+  .rung__quote { margin: 0.75rem 0 0; color: var(--color-muted); font-style: italic; }
+  .ladder__sum { margin: 0; font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 700; line-height: 1.2; }
+  .ladder__note { margin: 0.5rem 0 0; color: var(--color-muted); }
+  .ladder__source { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--color-faint); }
+</style>

@@ -1,0 +1,203 @@
+---
+seo:
+  title: "AI client briefing that gets all the details | Structed"
+  description: "An AI agent interviews your client, asks the follow-up questions, and hands you a structured brief with the full transcript. No Zoom, no empty forms."
+eyebrow: "No more empty forms or endless Google Docs"
+headline: "AI-powered client briefing that actually gets all the details"
+subhead: "An AI agent that interviews your client, so you get a complete brief and they feel heard without spending hours on Zoom."
+cta:
+  label: "Create your first AI brief"
+  href: "https://app.structed.ai/sign-up"
+heroVideo:
+  src: "/demo/client-demo.mp4"
+  poster: "/demo/client-demo-poster.jpg"
+  width: 720
+  height: 900
+  label: "What the client sees: a short question on screen and a box to answer in, on a phone."
+group: "lp"
+updated: 2026-11-29
+---
+
+import Section from "../../components/sections/Section.astro";
+import Steps from "../../components/sections/Steps.astro";
+import CostLadder from "../../components/sections/CostLadder.astro";
+import TagCloud from "../../components/sections/TagCloud.astro";
+import Payoff from "../../components/sections/Payoff.astro";
+import Plans from "../../components/sections/Plans.astro";
+import Faq from "../../components/sections/Faq.astro";
+import { pricing } from "../../data/home.ts";
+
+export const rungs = [
+  { time: "30+ min", label: "Take notes", quote: "“Let me write that down.”" },
+  { time: "60+ min", label: "Chase details", quote: "“Just one more thing…”" },
+  { time: "90+ min", label: "Rework", quote: "“That’s not what we meant.”" },
+];
+
+export const steps = [
+  {
+    title: "Set up your agent in 60 seconds",
+    body: "No prompt writing. The marketing logic is already configured.",
+    points: [
+      "Select category and deliverable",
+      "Add a quick context",
+      "Send the link and wait for the brief",
+    ],
+  },
+  {
+    title: "An intelligent interviewer runs discovery for you",
+    body: "Async, zero pressure, on their schedule. Structed adapts to the industry, asks smart follow-ups, and wraps up in 15 to 20 minutes once the context is clear.",
+    points: [
+      "100% async, voice or text",
+      "Knows the requirements for 1,177+ deliverables",
+      "Stops when the context is complete, not when a form ends",
+    ],
+    media: {
+      src: "/demo/interview.mp4",
+      poster: "/demo/interview-poster.jpg",
+      width: 1920,
+      height: 1080,
+      label:
+        "The interview screen: a question, a text box, and a progress bar showing how much is left.",
+    },
+  },
+  {
+    title: "Brief and full transcript, the moment they finish",
+    body: "Structed delivers a structured summary alongside the full transcript with the client’s exact words, formatted to drop straight into Claude, ChatGPT or your own stack.",
+    points: [
+      "Ready the second the client wraps up",
+      "Structured brief plus transcript with verbatim quotes",
+      "Plain text your own tools can read",
+    ],
+  },
+];
+
+export const expertise = [
+  "Positioning",
+  "Customer research",
+  "Journeys",
+  "Content",
+  "SEO / GEO",
+  "Paid media",
+  "Social",
+  "Email",
+  "Channel strategy",
+  "Analytics",
+  "Budget",
+  "Approvals",
+  "Messaging",
+  "Offer",
+];
+
+export const faq = [
+  {
+    q: "What exactly does Structed do, and how is it different from a questionnaire?",
+    a: [
+      "A questionnaire is a static list of boxes to tick. Structed is an AI interviewer that listens to your client, asks follow-up questions to dig deeper, and suggests ideas.",
+      "It does not just collect data. It gets at the reason behind the request, so you end up with a position to work from rather than a filled-in form.",
+    ],
+  },
+  {
+    q: "Who is Structed for?",
+    a: [
+      "Freelance marketers, designers and strategists running mid-sized projects, who would rather skip the unpaid discovery hours and get to the work clients actually pay for.",
+    ],
+  },
+  {
+    q: "Will my clients understand how to use it, or do they need instructions?",
+    a: [
+      "No instructions needed. If they can talk or type, they can use Structed. It reads as a conversation, not a form.",
+    ],
+  },
+  {
+    q: "How long does the interview take?",
+    a: [
+      "Usually 15 to 30 minutes, depending on how complex the project is. You spend none of that time in the room.",
+    ],
+  },
+  {
+    q: "How accurate are the briefs? Do I still need to edit them?",
+    a: [
+      "The agent keeps asking until the requirements are covered, and flags what is still missing rather than filling the gap with an assumption. Expect to spend a minute reviewing and adding your own judgement before you start.",
+    ],
+  },
+  {
+    q: "Does my client need an account?",
+    a: ["No. They click your link and start talking."],
+  },
+  {
+    q: "How many clients and projects can I run?",
+    a: [
+      "There is no limit on how many clients or projects you use Structed for. What the plan sets is how many interviews you run each month: 3 on Free, 15 on Pro.",
+    ],
+  },
+  {
+    q: "What languages does Structed support?",
+    a: [
+      "Your client can speak in their own language, and the brief comes back in the language you need.",
+    ],
+  },
+  {
+    q: "How does Structed protect my client’s data?",
+    a: [
+      "Conversations and project data are encrypted, and we do not use your client’s confidential information to train public AI models.",
+    ],
+  },
+  {
+    q: "What if my client gets interrupted?",
+    a: [
+      "They can close the tab and come back the next day. Progress is saved, and they resume where they stopped.",
+    ],
+  },
+];
+
+<Section badge="02 / The briefing trap" title="How briefing steals your time">
+  <CostLadder
+    rungs={rungs}
+    total="6 clients → 18 unpaid hours lost every month*"
+    totalNote="Time you can’t bill. Projects you can’t take."
+    footnote="*Based on interviews with 24 beta testers."
+  />
+</Section>
+
+<Section
+  badge="03 / How it works"
+  title="The agent handles the briefing legwork"
+  tone="wash"
+>
+  <Steps steps={steps} />
+</Section>
+
+<Section
+  badge="04 / Marketing expertise"
+  title="Your marketing brain for the messy work"
+  lede="Built around the knowledge marketers actually use, from customer research and positioning to content, SEO, paid media and channel strategy."
+>
+  <TagCloud
+    tags={expertise}
+    footer="You bring the judgement. It brings the groundwork."
+  />
+</Section>
+
+<Section
+  badge="05 / What changes"
+  title="Done with calls, chasing and guesswork?"
+  tone="wash"
+>
+  <Payoff
+    items={[
+      "The client briefs themselves",
+      "Missing details get caught early",
+      "You get to the paid work faster",
+    ]}
+    aside={{
+      headline: "3 hours back per client",
+      note: "Spend them on work you can bill for.",
+    }}
+  />
+</Section>
+
+<Plans title={pricing.title} lede={pricing.lede} plans={pricing.plans} />
+
+<Section width="prose">
+  <Faq items={faq} />
+</Section>

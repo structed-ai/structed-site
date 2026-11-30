@@ -2,24 +2,73 @@
 import Base from './Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Video from '../components/Video.astro';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props { page: CollectionEntry<'landings'> }
 const { page } = Astro.props;
-const { seo, eyebrow, headline, subhead, cta } = page.data;
+const { seo, eyebrow, headline, subhead, cta, group, heroVideo } = page.data;
+
+/**
+ * /use-cases and /for were measured on the warm off-white palette with the
+ * violet CTA; the two campaign pages under /lp were never measured, so they
+ * stay on the homepage's palette, which is also where their traffic lands.
+ */
+const surface = group === 'lp' ? 'page' : 'sub';
+const ctaClass = surface === 'sub' ? 'btn btn--violet' : 'btn btn--cta';
 ---
-<Base title={seo.title} description={seo.description} ogImage={seo.ogImage} noindex={seo.noindex}>
+<Base title={seo.title} description={seo.description} ogImage={seo.ogImage ?? '/images/og-cover.jpg'} noindex={seo.noindex} surface={surface}>
   <Header slot="header" />
   <Footer slot="footer" />
 
-  <section class="hero">
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    <h1>{headline}</h1>
-    <p class="subhead">{subhead}</p>
-    <a class="cta" href={cta.href}>{cta.label}</a>
+  <section class={`lhero lhero--${surface}`}>
+    <div class={`wrap lhero__grid ${heroVideo ? 'lhero__grid--media' : ''}`}>
+      <div>
+        {eyebrow && <p class="lhero__eyebrow">{eyebrow}</p>}
+        <h1 class="lhero__h1">{headline}</h1>
+        <p class="lhero__sub">{subhead}</p>
+        <a class={`${ctaClass} lhero__cta`} href={cta.href} target="_blank" rel="noopener">{cta.label}</a>
+      </div>
+      {heroVideo && <Video {...heroVideo} fit="cover" radius="var(--radius-card)" />}
+    </div>
   </section>
 
-  <div class="prose">
+  {group === 'lp' ? (
     <slot />
-  </div>
+  ) : (
+    /* The /use-cases and /for pages are prose, not composed sections, so they
+       need a measure and a container. Without one they render full-bleed at
+       the viewport width, which is what they did until this layout grew the
+       branch. */
+    <div class="wrap prose">
+      <slot />
+    </div>
+  )}
 </Base>
+
+<style>
+  .lhero { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  .lhero__grid { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 980px) {
+    .lhero__grid--media { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 3.5rem; }
+  }
+  .lhero__eyebrow {
+    margin: 0 0 1rem;
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lhero--sub .lhero__eyebrow { color: var(--color-sub-eyebrow); }
+  .lhero--page .lhero__eyebrow { color: var(--color-muted); }
+
+  .lhero__h1 { margin: 0; line-height: 1.1; }
+  .lhero--page .lhero__h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.01em; }
+  .lhero--sub .lhero__h1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 500; letter-spacing: -0.035em; }
+
+  .lhero__sub { margin: 1.25rem 0 0; font-size: 1.125rem; line-height: 1.6; max-width: 54ch; }
+  .lhero--sub .lhero__sub { color: var(--color-sub-muted); }
+  .lhero--page .lhero__sub { color: var(--color-neutral-dark); }
+  .lhero__cta { margin-top: 2rem; }
+</style>

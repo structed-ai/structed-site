@@ -1,0 +1,47 @@
+---
+/**
+ * One page section: optional badge, optional title, optional lede, slot.
+ * Every section on all three big pages has this shape, which is why it is a
+ * component rather than a copied block of markup per page.
+ */
+interface Props {
+  id?: string;
+  badge?: string;
+  badgeTone?: 'cta' | 'ink';
+  title?: string;
+  lede?: string;
+  tone?: 'page' | 'wash' | 'cta';
+  width?: 'content' | 'wide' | 'prose';
+  align?: 'start' | 'center';
+  class?: string;
+}
+const {
+  id, badge, badgeTone = 'ink', title, lede,
+  tone = 'page', width = 'content', align = 'start', class: cls = '',
+} = Astro.props;
+const wrap = width === 'wide' ? 'wrap wrap--wide' : width === 'prose' ? 'wrap wrap--prose' : 'wrap';
+---
+<section id={id} class={`sec sec--${tone} sec--${align} ${cls}`}>
+  <div class={wrap}>
+    {badge && <p class={`badge badge--${badgeTone}`}>{badge}</p>}
+    {title && <h2 class="sec__title">{title}</h2>}
+    {lede && <p class="sec__lede lede">{lede}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .sec { padding-block: clamp(3rem, 7vw, 4.5rem); }
+  .sec--wash { background: var(--color-surface-light); }
+  .sec--cta { background: var(--color-cta); }
+  .sec--center { text-align: center; }
+  .sec--center .sec__lede { margin-inline: auto; }
+  .sec__title {
+    margin: 0.75rem 0 0;
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.12;
+  }
+  .sec__lede { margin: 1rem 0 0; }
+  .sec > .wrap > :global(* + *:not(.sec__title):not(.sec__lede)) { margin-top: 2rem; }
+</style>

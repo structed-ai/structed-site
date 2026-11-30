@@ -1,0 +1,48 @@
+---
+/**
+ * The specialisation ticker. Framer drove this from JavaScript, a frame at a
+ * time; here it is a CSS animation on a list duplicated once, which is the
+ * smallest duplication that loops without a visible gap. It stops entirely
+ * under `prefers-reduced-motion`, which the original did not do.
+ */
+interface Props { items: string[]; label: string }
+const { items, label } = Astro.props;
+const loop = [...items, ...items];
+---
+<section class="marquee" aria-label={label}>
+  <ul class="marquee__track">
+    {loop.map((item, i) => (
+      <li class="marquee__item" aria-hidden={i >= items.length ? 'true' : undefined}>{item}</li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .marquee { overflow: hidden; padding-block: 1.5rem; border-block: 1px solid var(--color-border); }
+  .marquee__track {
+    display: flex;
+    gap: 3.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+  }
+  .marquee__item {
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    /* Exactly half, because the list is the items twice. */
+    to { transform: translateX(calc(-50% - 1.5625rem)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track { animation: none; flex-wrap: wrap; width: auto; }
+  }
+</style>

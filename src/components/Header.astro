@@ -2,48 +2,83 @@
 import { primary, signIn, tryNow } from '../data/nav.ts';
 
 /**
- * Zero JavaScript. The two dropdowns open on hover and on keyboard focus using
- * CSS alone, and the mobile menu is a checkbox. On the Framer site both menus
- * were rendered client-side, which meant their links were invisible to anything
- * that does not run scripts, search engines included.
+ * Zero JavaScript, and sticky, as the original was.
+ *
+ * The dropdowns are <details>, not a hover-only CSS menu. A hover menu works
+ * for a mouse and, through :focus-within, for a keyboard — but there is no
+ * hover on a touch screen, and a tablet in landscape is wider than this
+ * header's mobile breakpoint, so those ten links were unreachable on an iPad.
+ * <details> opens on click, on Enter and on tap, and the browser maintains
+ * aria-expanded itself. The old markup declared aria-expanded="false" on a
+ * button and never changed it, which told a screen reader the opposite of
+ * what was on screen.
+ *
+ * What this gives up: the menu does not close when you click elsewhere on the
+ * page. Closing it needs a script, and an unreachable menu is the worse of
+ * the two problems.
  */
 ---
-<header class="hdr">
-  <a href="/" class="hdr__logo" aria-label="Structed, home">Structed</a>
 
-  <input type="checkbox" id="menu" class="hdr__toggle" />
-  <label for="menu" class="hdr__burger" aria-hidden="true"><span></span></label>
+<div class="hdr-sticky">
+  <header class="hdr">
+    <a href="/" class="hdr__logo" aria-label="Structed, home">Structed</a>
 
-  <nav class="hdr__nav" aria-label="Main">
-    <ul class="hdr__list">
-      {primary.map((item) =>
-        item.menu ? (
-          <li class="hdr__item hdr__item--has-menu">
-            {/* A button, not a link: it goes nowhere, and a link that goes
-                nowhere is announced to a screen reader as one that does. */}
-            <button type="button" class="hdr__link" aria-expanded="false">{item.label}</button>
-            <ul class="hdr__menu">
-              {item.menu.map((sub) => (
-                <li>
-                  <a href={sub.href}>
-                    <strong>{sub.label}</strong>
-                    <span>{sub.blurb}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </li>
-        ) : (
-          <li class="hdr__item"><a class="hdr__link" href={item.href}>{item.label}</a></li>
-        ),
-      )}
-      <li class="hdr__item"><a class="hdr__link" href={signIn.href} target="_blank" rel="noopener">{signIn.label}</a></li>
-      <li class="hdr__item"><a class="hdr__cta" href={tryNow.href} target="_blank" rel="noopener">{tryNow.label}</a></li>
-    </ul>
-  </nav>
-</header>
+    {/* Visually hidden rather than display:none, so it stays in the tab order. */}
+    <input type="checkbox" id="menu" class="hdr__toggle" />
+    <label for="menu" class="hdr__burger">
+      <span class="hdr__bars" aria-hidden="true"></span>
+      <span class="sr-only">Menu</span>
+    </label>
+
+    <nav class="hdr__nav" aria-label="Main">
+      <ul class="hdr__list">
+        {primary.map((item) =>
+          item.menu ? (
+            <li class="hdr__item hdr__item--has-menu">
+              <details class="hdr__details">
+                <summary class="hdr__link">{item.label}</summary>
+                <ul class="hdr__menu">
+                  {item.menu.map((sub) => (
+                    <li>
+                      <a href={sub.href}>
+                        <strong>{sub.label}</strong>
+                        <span>{sub.blurb}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ) : (
+            <li class="hdr__item">
+              <a class="hdr__link" href={item.href}>{item.label}</a>
+            </li>
+          ),
+        )}
+        <li class="hdr__item">
+          <a class="hdr__link" href={signIn.href} target="_blank" rel="noopener">{signIn.label}</a>
+        </li>
+        <li class="hdr__item">
+          <a class="hdr__cta" href={tryNow.href} target="_blank" rel="noopener">{tryNow.label}</a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+</div>
 
 <style>
+  .hdr-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: inherit;
+    /* The page behind it is white on the homepage and warm off-white on the
+       subpages, so the bar takes the body's colour rather than hard-coding
+       one and showing a seam on half the site. */
+    background: var(--color-page);
+  }
+  :global(body[data-surface='sub']) .hdr-sticky { background: var(--color-sub-page); }
+
   .hdr {
     display: flex;
     align-items: center;
@@ -52,28 +87,47 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
     padding: 1rem clamp(1rem, 4vw, 2.5rem);
   }
   .hdr__logo { font-weight: 700; letter-spacing: -0.01em; }
-  .hdr__list { display: flex; align-items: center; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+  .hdr__list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
   .hdr__item { position: relative; }
   .hdr__link,
   .hdr__cta {
     display: inline-flex;
     align-items: center;
-    /* 44px minimum. This is not styling: it is the size a thumb can hit, and
-       it survives any later restyle of this header. */
+    /* 44px minimum: the size a thumb can hit, and it survives a restyle. */
     min-height: 44px;
     padding: 0 0.75rem;
-    background: none;
-    border: 0;
     font: inherit;
     color: inherit;
     cursor: pointer;
   }
+  summary.hdr__link { list-style: none; gap: 0.3rem; }
+  summary.hdr__link::-webkit-details-marker { display: none; }
+  summary.hdr__link::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.12em) rotate(45deg);
+  }
+  .hdr__details[open] > summary.hdr__link::after { transform: translateY(0.08em) rotate(225deg); }
+
   .hdr__cta {
-    background: var(--color-primary);
-    color: var(--color-primary-ink);
+    background: var(--color-cta);
+    color: var(--color-cta-ink);
+    border: 1px solid var(--color-cta-border);
     border-radius: 999px;
     padding: 0 1.25rem;
+    font-weight: 600;
   }
+  .hdr__cta:hover { background: var(--color-yellow-deep); }
 
   .hdr__menu {
     position: absolute;
@@ -89,28 +143,70 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
-    /* visibility, not display, so the transition works and so focus can still
-       reach the links when the menu is opened by keyboard. */
-    visibility: hidden;
-    opacity: 0;
+    box-shadow: 0 16px 40px rgba(16, 16, 17, 0.1);
   }
-  .hdr__item--has-menu:hover .hdr__menu,
-  .hdr__item--has-menu:focus-within .hdr__menu {
-    visibility: visible;
-    opacity: 1;
+  .hdr__menu a {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.75rem;
   }
-  .hdr__menu a { display: grid; gap: 0.125rem; padding: 0.625rem 0.75rem; border-radius: 0.75rem; }
-  .hdr__menu span { color: var(--color-ink-muted); font-size: 0.875rem; }
+  .hdr__menu a:hover { background: var(--color-surface-light); }
+  .hdr__menu span { color: var(--color-muted); font-size: 0.875rem; }
 
-  .hdr__toggle, .hdr__burger { display: none; }
+  .hdr__toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hdr__burger { display: none; }
+  /* Three bars, drawn. Until this existed the mobile header showed the
+     wordmark and a 44x44 empty box, so there was no visible way in. */
+  .hdr__bars,
+  .hdr__bars::before,
+  .hdr__bars::after {
+    display: block;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .hdr__bars { position: relative; }
+  .hdr__bars::before,
+  .hdr__bars::after { content: ''; position: absolute; left: 0; }
+  .hdr__bars::before { top: -6px; }
+  .hdr__bars::after { top: 6px; }
+  .hdr__toggle:focus-visible + .hdr__burger {
+    outline: 3px solid var(--color-violet-deep);
+    outline-offset: 2px;
+  }
 
   @media (max-width: 860px) {
-    .hdr__burger { display: block; min-width: 44px; min-height: 44px; cursor: pointer; }
+    /* The open menu is a second row. Without wrap it is a third flex item
+       squeezed beside the wordmark. */
+    .hdr { flex-wrap: wrap; }
+    .hdr__burger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      cursor: pointer;
+    }
     .hdr__nav { display: none; }
-    .hdr__toggle:checked ~ .hdr__nav { display: block; flex-basis: 100%; }
+    .hdr__toggle:checked ~ .hdr__nav { display: block; flex-basis: 100%; padding-bottom: 1rem; }
     .hdr__list { flex-direction: column; align-items: stretch; }
-    /* On a phone there is no hover, so both menus are simply open. A disclosure
-       that needs a tap to reveal five links hides them for no gain. */
-    .hdr__menu { position: static; visibility: visible; opacity: 1; border: 0; min-width: 0; }
+    /* On a phone there is no hover and the page is already a column, so both
+       groups are simply open: a disclosure that hides five links behind a tap
+       costs a tap and saves nothing. */
+    .hdr__menu {
+      position: static;
+      border: 0;
+      box-shadow: none;
+      min-width: 0;
+      padding-left: 0;
+    }
   }
 </style>

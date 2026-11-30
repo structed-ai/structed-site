@@ -1,5 +1,5 @@
-@import 'tailwindcss';
-@import './fonts.css';
+@import "tailwindcss";
+@import "./fonts.css";
 
 /**
  * The design tokens, measured from the live Framer site on 2026-11-29 with
@@ -19,9 +19,18 @@
   --color-ink-40: #10101166;
   --color-neutral-dark: #2b2b2c;
   --color-muted: #606266;
-  --color-faint: #a7a7a7;
+  /* Darkened from the measured #a7a7a7, which is 2.4:1 on white and fails
+     WCAG AA for text of any size. It carries the footnote under the
+     "18 unpaid hours" figure, which is the one line on that section a
+     reader needs to be able to read. */
+  --color-faint: #737373;
   --color-surface: #ffffff;
   --color-surface-light: #f0f2f6;
+
+  /* Not measured: the Framer site draws no hairline borders anywhere, so there
+     was nothing to copy. Form fields, the consent card and the header dropdown
+     need one, and inventing it once here beats four slightly different greys. */
+  --color-border: #e4e4e7;
 
   --color-violet: #8771ff;
   --color-violet-deep: #5235ef;
@@ -41,17 +50,22 @@
   /* --- /use-cases and /for --- */
   --color-sub-page: #faf9f7;
   --color-sub-ink: #18161c;
-  --color-sub-muted: #85848a;
+  /* Measured #85848a is 3.5:1 on the warm off-white and carries the body
+     text of ten pages. Darkened to clear 4.5:1 while keeping the hue. */
+  --color-sub-muted: #6c6b71;
   --color-sub-cta: #675be8;
-  --color-sub-eyebrow: #de7455;
+  /* Measured #de7455 is 3.0:1, and the eyebrow is 13px uppercase, so the
+     large-text allowance does not apply. */
+  --color-sub-eyebrow: #bf4523;
 
   /* Inter Display is the separate optical size, not Google's Inter. Switzer is
      Fontshare's. Both are self-hosted from /fonts: a <link> to a third party is
      a request from the visitor's browser to someone else, and a layout shift
      when it is slow. */
-  --font-display: 'Inter Display', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-ui: 'Switzer', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Inter Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Switzer", "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --radius-pill: 999px;
   --radius-button: 30px;
@@ -84,12 +98,14 @@ body {
 
 /* The subpage system, applied by the landing layout rather than by each page,
    so the two palettes cannot drift apart one page at a time. */
-body[data-surface='sub'] {
+body[data-surface="sub"] {
   background: var(--color-sub-page);
   color: var(--color-sub-ink);
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
@@ -99,6 +115,17 @@ h1, h2, h3 {
 :focus-visible {
   outline: 3px solid var(--color-violet-deep);
   outline-offset: 2px;
+}
+
+/* One definition of visually-hidden-but-announced, used by the header's menu
+   label and anywhere else a control needs a name it does not draw. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip-link {
@@ -122,3 +149,211 @@ h1, h2, h3 {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Primitives the pages share.
+
+   These live here rather than in each component because the homepage, the two
+   campaign pages and the header all draw the same button, and three copies of
+   it is how two of them end up a pixel apart. The Framer original drew a 3D
+   label flip on hover using two text layers in two different typefaces
+   (design-notes §3.1); that is reproduced as a colour and lift change, which
+   is a deliberate simplification, not an oversight.
+--------------------------------------------------------------------------- */
+
+.wrap {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+.wrap--wide {
+  max-width: var(--container-page);
+}
+.wrap--prose {
+  max-width: var(--container-prose);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--radius-button);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn--cta {
+  background: var(--color-cta);
+  border: 1px solid var(--color-cta-border);
+  color: var(--color-cta-ink);
+  box-shadow: var(--shadow-button);
+}
+.btn--cta:hover {
+  background: var(--color-yellow-deep);
+}
+
+.btn--deep {
+  background: var(--color-cta-deep);
+  color: #fff;
+  border-radius: var(--radius-pill);
+}
+.btn--deep:hover {
+  background: #4a18ad;
+}
+
+.btn--violet {
+  background: var(--color-sub-cta);
+  color: #fff;
+  border-radius: var(--radius-sub-button);
+}
+.btn--violet:hover {
+  background: #5547d6;
+}
+
+.btn--ghost {
+  background: transparent;
+  border: 1px solid var(--color-ink);
+  color: var(--color-ink);
+}
+
+/* The eyebrow pill above a section title: "HOW STRUCTED WORKS", "02 / THE
+   BRIEFING TRAP". Same shape on all three pages, two fills. */
+.badge {
+  display: inline-block;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.badge--cta {
+  background: var(--color-cta);
+  color: var(--color-cta-ink);
+}
+.badge--ink {
+  background: var(--color-surface-light);
+  color: var(--color-muted);
+}
+
+.lede {
+  color: var(--color-muted);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  max-width: 46ch;
+}
+
+/* ---------------------------------------------------------------------------
+   Prose. The /use-cases, /for, /blog and /legal-pages bodies are MDX, so their
+   markup is whatever Markdown produced: no classes to hang styles on. These
+   rules are the whole typography of those pages.
+--------------------------------------------------------------------------- */
+
+/* Same container as the hero above it, so the body does not sit indented
+   from the headline. The measure is capped on the text itself instead. */
+.prose {
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+}
+.prose > p,
+.prose > ul,
+.prose > ol,
+.prose > blockquote {
+  max-width: 68ch;
+}
+.prose > * + * {
+  margin-top: 1.25rem;
+}
+.prose h2 {
+  margin-top: 3rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.prose h3 {
+  margin-top: 2rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.prose h2 + h3,
+.prose h2 + p {
+  margin-top: 1rem;
+}
+.prose p {
+  line-height: 1.7;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.25rem;
+}
+.prose li + li {
+  margin-top: 0.5rem;
+}
+.prose li {
+  line-height: 1.6;
+}
+.prose a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.prose hr {
+  margin-block: 2.5rem;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.prose th,
+.prose td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+.prose blockquote {
+  margin: 0;
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--color-violet);
+  color: var(--color-muted);
+}
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}
+
+/* On the subpage palette the body text is the muted grey and only the
+   headings are near-black. Measured, not a preference. */
+body[data-surface="sub"] .prose p,
+body[data-surface="sub"] .prose li {
+  color: var(--color-sub-muted);
+}
+body[data-surface="sub"] .prose h2,
+body[data-surface="sub"] .prose h3 {
+  color: var(--color-sub-ink);
+}
+
+/* The header sticks, as it did on the original, so the nav and the CTA stay
+   reachable down a 4,000px page. Anchor targets need to clear it, or a jump to
+   #pricing lands with the heading behind the bar. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+:target, [id] { scroll-margin-top: 6rem; }
