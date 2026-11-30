@@ -3,11 +3,15 @@ import Base from './Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Video from '../components/Video.astro';
+import WhenItHelps from '../components/sub/WhenItHelps.astro';
+import Methodology from '../components/sub/Methodology.astro';
+import ClosingCta from '../components/sub/ClosingCta.astro';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props { page: CollectionEntry<'landings'> }
 const { page } = Astro.props;
-const { seo, eyebrow, headline, subhead, cta, group, heroVideo, heroImage } = page.data;
+const { seo, eyebrow, headline, subhead, cta, group, heroVideo, heroImage, whenItHelps, methodology, closing } =
+  page.data;
 
 /**
  * /use-cases and /for were measured on the warm off-white palette with the
@@ -42,6 +46,17 @@ const ctaClass = surface === 'sub' ? 'btn btn--violet' : 'btn btn--cta';
       )}
     </div>
   </section>
+
+  {whenItHelps && <WhenItHelps title={whenItHelps.title} items={whenItHelps.items} />}
+  {methodology && (
+    <Methodology
+      eyebrow={methodology.eyebrow}
+      title={methodology.title}
+      lede={methodology.lede}
+      items={methodology.items}
+    />
+  )}
+  {closing && <ClosingCta title={closing.title} cta={cta} />}
 
   {group === 'lp' ? (
     <slot />

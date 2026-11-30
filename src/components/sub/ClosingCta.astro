@@ -1,0 +1,59 @@
+---
+/**
+ * The card that closes every /for and /use-cases page: a heading on the left,
+ * the button on the right, on a white card inside the warm page.
+ */
+interface Props {
+  title: string;
+  cta: { label: string; href: string };
+}
+const { title, cta } = Astro.props;
+---
+
+<section class="closing">
+  <div class="wrap">
+    <div class="closing__card">
+      <h2 class="closing__title">{title}</h2>
+      <a class="btn btn--violet closing__cta" href={cta.href} target="_blank" rel="noopener">
+        {cta.label}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .closing {
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .closing__card {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: 18px;
+    background: var(--color-surface);
+  }
+
+  @media (min-width: 760px) {
+    .closing__card {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2rem;
+    }
+  }
+
+  .closing__title {
+    margin: 0;
+    max-width: 22ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-sub-ink);
+  }
+
+  .closing__cta {
+    justify-self: start;
+  }
+</style>

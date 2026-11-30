@@ -1,0 +1,145 @@
+---
+/**
+ * The "How Structed is different" block: a terracotta eyebrow, a heading, a
+ * lede, then the questions as white cards in two columns.
+ *
+ * `<details>` rather than a script, for the reason the homepage FAQ gives:
+ * the browser already ships an accordion, and an answer that only exists
+ * after a click does not exist for a crawler.
+ */
+interface Qa {
+  q: string;
+  a: string;
+}
+interface Props {
+  eyebrow: string;
+  title: string;
+  lede: string;
+  items: Qa[];
+}
+const { eyebrow, title, lede, items } = Astro.props;
+---
+
+<section class="method">
+  <div class="wrap">
+    <p class="method__eyebrow">{eyebrow}</p>
+    <h2 class="method__title">{title}</h2>
+    <p class="method__lede">{lede}</p>
+
+    <div class="method__grid">
+      {
+        items.map((item, i) => (
+          <details class="qa" open={i === 0}>
+            <summary>
+              <span>{item.q}</span>
+            </summary>
+            <p>{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script
+  type="application/ld+json"
+  set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((i) => ({
+      '@type': 'Question',
+      name: i.q,
+      acceptedAnswer: { '@type': 'Answer', text: i.a },
+    })),
+  })}
+/>
+
+<style>
+  .method {
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .method__eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-sub-eyebrow);
+  }
+
+  .method__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--color-sub-ink);
+  }
+
+  .method__lede {
+    margin: 0.75rem 0 0;
+    max-width: 62ch;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-sub-muted);
+  }
+
+  .method__grid {
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  @media (min-width: 860px) {
+    .method__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .qa {
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-sub-card);
+    background: var(--color-surface);
+  }
+
+  .qa summary {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 1.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-sub-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .qa summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .qa summary::after {
+    content: '+';
+    flex: none;
+    font-size: 1.375rem;
+    line-height: 1;
+    color: var(--color-sub-ink);
+  }
+
+  .qa[open] summary::after {
+    content: '\2212';
+    color: var(--color-sub-cta);
+  }
+
+  .qa p {
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-sub-muted);
+  }
+</style>

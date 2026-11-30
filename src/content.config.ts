@@ -46,6 +46,30 @@ const landings = defineCollection({
         alt: z.string().min(10),
       })
       .optional(),
+    /**
+     * The three blocks every /for and /use-cases page is made of. They used
+     * to be markdown in the body, which rendered as one prose column and lost
+     * the two-column layout the original has. As data they also become
+     * reviewable: a copy change is a diff a non-engineer can read.
+     */
+    whenItHelps: z
+      .object({
+        title: z.string(),
+        items: z.array(z.object({ title: z.string(), body: z.string() })).min(1),
+      })
+      .optional(),
+    methodology: z
+      .object({
+        eyebrow: z.string(),
+        title: z.string(),
+        lede: z.string(),
+        /** Every question carries its answer. The original shipped five empty
+         *  accordion rows per page; an unanswered question is worse than no
+         *  question, so the schema does not allow one. */
+        items: z.array(z.object({ q: z.string(), a: z.string().min(40) })).min(1),
+      })
+      .optional(),
+    closing: z.object({ title: z.string() }).optional(),
     /** Drives the URL: /use-cases/x, /for/x, /lp/x. */
     group: z.enum(['use-cases', 'for', 'lp']),
     draft: z.boolean().default(false),
