@@ -1,5 +1,14 @@
 name: Deploy
 
+# `staging` is the trunk: commit, push, look at staging.structed.ai. No pull
+# request, because a staging deploy is not a decision anyone needs to approve.
+#
+# Production is NOT here. It used to be: a push to main ran
+# `ship.mjs --production`, which attaches the live domains, so merging a pull
+# request was the cutover. That is the wrong shape — publishing is a decision,
+# and a decision should not be a side effect of a merge. It lives in
+# publish.yml and is started deliberately.
+
 on:
   push:
     branches: [main, staging]
@@ -12,10 +21,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # The token lives on an environment, not in repo secrets, so a workflow from
-    # any other trigger cannot reach it. Add a required reviewer on `production`
-    # and nothing ships on an accidental merge either.
-    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+    # The token lives on an environment, not in repo secrets, so a workflow
+    # from any other trigger cannot reach it.
+    environment: preview
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -27,8 +35,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            node tools/ship.mjs --production
-          else
+          if [ "${{ github.ref }}" = "refs/heads/staging" ]; then
             node tools/ship.mjs --staging
+          else
+            # main is the reviewed lane. It gets its own preview URL and
+            # touches nothing that is live.
+            node tools/ship.mjs --branch main
           fi
