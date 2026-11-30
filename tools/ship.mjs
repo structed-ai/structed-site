@@ -78,17 +78,65 @@ console.log(`\n· deploying to Pages project "${project}", branch "${branch}"`);
 run('npx', ['--yes', 'wrangler@4', 'pages', 'deploy', 'dist',
   '--project-name', project, '--branch', branch, '--commit-dirty', 'true']);
 
+const cf = async (path, init) => {
+  const res = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
+    ...init,
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...init?.headers },
+  });
+  return { res, body: await res.json().catch(() => ({})) };
+};
+
+/**
+ * Attaching the domain to the project is only half of it. Cloudflare's own
+ * dashboard offers to create the DNS record at the same time; the API does
+ * not, so the domain sits at `status: pending` forever and the host does not
+ * resolve. staging.structed.ai spent its first deploy exactly there.
+ *
+ * A record that already points somewhere else is NOT overwritten. On
+ * production that record is the live site — today it still points at Framer —
+ * and repointing it is a cutover somebody decides, not something a deploy
+ * does on its way past.
+ */
+async function ensureDns(host) {
+  const apex = host.split('.').slice(-2).join('.');
+  const target = `${project}.pages.dev`;
+  const { body: zones } = await cf(`/zones?name=${apex}`);
+  const zone = zones.result?.[0];
+  if (!zone) return console.log(`    ! no zone for ${apex}: create the DNS record by hand`);
+
+  const { body: found } = await cf(`/zones/${zone.id}/dns_records?name=${host}`);
+  const existing = found.result?.[0];
+  if (existing) {
+    const points = existing.content === target;
+    return console.log(
+      points
+        ? `    = DNS ${host} -> ${target}`
+        : `    ! DNS ${host} -> ${existing.content}, NOT ${target}. Left alone: repointing a live record is a cutover, do it deliberately.`,
+    );
+  }
+
+  const { res, body } = await cf(`/zones/${zone.id}/dns_records`, {
+    method: 'POST',
+    body: JSON.stringify({
+      type: 'CNAME', name: host, content: target, proxied: true, ttl: 1,
+      comment: `Pages: ${project}`,
+    }),
+  });
+  console.log(res.ok
+    ? `    + DNS ${host} -> ${target}`
+    : `    ! DNS ${host}: ${JSON.stringify(body.errors ?? body)}`);
+}
+
 async function ensureDomain(host) {
-  const res = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/${project}/domains`,
-    { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ name: host }) },
+  const { res, body } = await cf(
+    `/accounts/${account}/pages/projects/${project}/domains`,
+    { method: 'POST', body: JSON.stringify({ name: host }) },
   );
-  const body = await res.json().catch(() => ({}));
-  if (res.ok) return console.log(`  + ${host}`);
-  console.log(/already|exists|duplicate/i.test(JSON.stringify(body))
+  if (res.ok) console.log(`  + ${host}`);
+  else console.log(/already|exists|duplicate/i.test(JSON.stringify(body))
     ? `  = ${host} (already attached)`
     : `  ! ${host}: ${JSON.stringify(body.errors ?? body)}`);
+  await ensureDns(host);
 }
 
 let primary;
