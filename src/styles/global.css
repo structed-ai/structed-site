@@ -204,6 +204,13 @@ h3 {
 .wrap--prose {
   max-width: var(--container-prose);
 }
+/* /use-cases and /for were measured at 1180px with an 80px gutter, which is
+   100px wider than the homepage grid. On the narrower container the whole
+   template reads cramped, which is most of why these pages looked wrong. */
+.wrap--sub {
+  max-width: var(--container-sub);
+  padding-inline: clamp(1rem, 5vw, 5rem);
+}
 
 .btn {
   display: inline-flex;

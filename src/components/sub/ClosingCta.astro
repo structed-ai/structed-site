@@ -11,7 +11,7 @@ const { title, cta } = Astro.props;
 ---
 
 <section class="closing">
-  <div class="wrap">
+  <div class="wrap wrap--sub">
     <div class="closing__card">
       <h2 class="closing__title">{title}</h2>
       <a class="btn btn--violet closing__cta" href={cta.href} target="_blank" rel="noopener">
@@ -46,10 +46,11 @@ const { title, cta } = Astro.props;
     margin: 0;
     max-width: 22ch;
     font-family: var(--font-display);
-    font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+    /* Measured: 36px / 1.1em / -0.025em / 600. */
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
     font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
     color: var(--color-sub-ink);
   }
 

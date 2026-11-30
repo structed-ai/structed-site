@@ -17,7 +17,7 @@ const { title, items } = Astro.props;
 ---
 
 <section class="helps">
-  <div class="wrap helps__grid">
+  <div class="wrap wrap--sub helps__grid">
     <h2 class="helps__title">{title}</h2>
     <dl class="helps__list">
       {
@@ -44,8 +44,8 @@ const { title, items } = Astro.props;
 
   @media (min-width: 860px) {
     .helps__grid {
-      grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
-      gap: 3rem;
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      gap: 3.5rem;
       align-items: start;
     }
   }
@@ -53,10 +53,11 @@ const { title, items } = Astro.props;
   .helps__title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    /* Measured: 48px / 1.06em / -0.03em / 600. */
+    font-size: clamp(1.875rem, 3.6vw, 3rem);
     font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
     color: var(--color-sub-ink);
   }
 
@@ -65,7 +66,7 @@ const { title, items } = Astro.props;
   }
 
   .helps__item {
-    padding-block: 1rem;
+    padding-block: 1.25rem;
     border-bottom: 1px solid rgba(24, 22, 28, 0.12);
   }
 
@@ -73,17 +74,19 @@ const { title, items } = Astro.props;
     padding-top: 0;
   }
 
+  /* Measured: 22px / 1.2em / 700. */
   .helps__item dt {
-    font-size: 1.0625rem;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.2;
     color: var(--color-sub-ink);
   }
 
+  /* Measured: 17px / 1.45em. */
   .helps__item dd {
-    margin: 0.35rem 0 0;
-    font-size: 0.9375rem;
-    line-height: 1.5;
+    margin: 0.5rem 0 0;
+    font-size: clamp(1rem, 1.3vw, 1.0625rem);
+    line-height: 1.45;
     color: var(--color-sub-muted);
   }
 </style>
