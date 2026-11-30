@@ -35,6 +35,17 @@ const landings = defineCollection({
         label: z.string().min(20),
       })
       .optional(),
+    /** The hero photograph on /use-cases and /for. Local file; `alt` is
+     *  required rather than optional because the original shipped real alt
+     *  text for every one of these and dropping it would be a regression. */
+    heroImage: z
+      .object({
+        src: z.string().startsWith('/'),
+        width: z.number(),
+        height: z.number(),
+        alt: z.string().min(10),
+      })
+      .optional(),
     /** Drives the URL: /use-cases/x, /for/x, /lp/x. */
     group: z.enum(['use-cases', 'for', 'lp']),
     draft: z.boolean().default(false),

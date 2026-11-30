@@ -7,7 +7,7 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props { page: CollectionEntry<'landings'> }
 const { page } = Astro.props;
-const { seo, eyebrow, headline, subhead, cta, group, heroVideo } = page.data;
+const { seo, eyebrow, headline, subhead, cta, group, heroVideo, heroImage } = page.data;
 
 /**
  * /use-cases and /for were measured on the warm off-white palette with the
@@ -22,7 +22,7 @@ const ctaClass = surface === 'sub' ? 'btn btn--violet' : 'btn btn--cta';
   <Footer slot="footer" />
 
   <section class={`lhero lhero--${surface}`}>
-    <div class={`wrap lhero__grid ${heroVideo ? 'lhero__grid--media' : ''}`}>
+    <div class={`wrap lhero__grid ${heroVideo || heroImage ? 'lhero__grid--media' : ''}`}>
       <div>
         {eyebrow && <p class="lhero__eyebrow">{eyebrow}</p>}
         <h1 class="lhero__h1">{headline}</h1>
@@ -30,6 +30,16 @@ const ctaClass = surface === 'sub' ? 'btn btn--violet' : 'btn btn--cta';
         <a class={`${ctaClass} lhero__cta`} href={cta.href} target="_blank" rel="noopener">{cta.label}</a>
       </div>
       {heroVideo && <Video {...heroVideo} fit="cover" radius="var(--radius-card)" />}
+      {heroImage && (
+        <img
+          class="lhero__photo"
+          src={heroImage.src}
+          width={heroImage.width}
+          height={heroImage.height}
+          alt={heroImage.alt}
+          decoding="async"
+        />
+      )}
     </div>
   </section>
 
@@ -47,6 +57,15 @@ const ctaClass = surface === 'sub' ? 'btn btn--violet' : 'btn btn--cta';
 </Base>
 
 <style>
+  .lhero__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 520 / 360;
+    object-fit: cover;
+    border-radius: var(--radius-sub-card);
+  }
+
   .lhero { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
   .lhero__grid { display: grid; gap: 2.5rem; align-items: center; }
   @media (min-width: 980px) {
