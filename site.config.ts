@@ -27,6 +27,11 @@ const schema = z.object({
   deploy: z.object({
     project: z.string(),
     domains: z.array(z.string()).nonempty(),
+    /** A Pages custom domain serves the project's PRODUCTION deployment, not a
+     *  branch, so staging cannot be a branch of the live project: it would
+     *  answer with whatever production is. It is its own project whose
+     *  production branch is `staging`. */
+    stagingProject: z.string(),
     staging: z.string(),
   }),
   sitemap: z.object({ exclude: z.array(z.string()) }),
@@ -63,6 +68,7 @@ export default schema.parse({
   deploy: {
     project: 'structed-site',
     domains: ['www.structed.ai', 'structed.ai'],
+    stagingProject: 'structed-site-staging',
     staging: 'staging.structed.ai',
   },
   sitemap: { exclude: ['/admin', '/404'] },

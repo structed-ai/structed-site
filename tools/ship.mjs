@@ -2,6 +2,7 @@
 /**
  * node tools/ship.mjs                 -> preview deploy on the current branch
  * node tools/ship.mjs --branch pr-42  -> preview deploy on a named branch
+ * node tools/ship.mjs --staging       -> staging.structed.ai
  * node tools/ship.mjs --production    -> www.structed.ai
  *
  * build -> audit gate -> wrangler pages deploy -> custom domains -> live smoke.
@@ -16,11 +17,21 @@ import path from 'node:path';
 
 const args = process.argv.slice(2);
 const production = args.includes('--production');
+/**
+ * Staging is a SEPARATE Pages project. A Pages custom domain serves the
+ * project's production deployment, so `staging.structed.ai` attached to the
+ * live project would answer with production — the opposite of the point. Its
+ * own project, whose production branch is `staging`, is what makes the host
+ * show the staging build.
+ */
+const staging = args.includes('--staging');
 const branchArg = args[args.indexOf('--branch') + 1];
 const branch = production
   ? 'main'
-  : (args.includes('--branch') && branchArg) ||
-    execSync('git rev-parse --abbrev-ref HEAD').toString().trim();
+  : staging
+    ? 'staging'
+    : (args.includes('--branch') && branchArg) ||
+      execSync('git rev-parse --abbrev-ref HEAD').toString().trim();
 
 const cfg = (await import(path.resolve('site.config.ts'))).default;
 
@@ -48,15 +59,28 @@ if (!token || !account) {
   process.exit(process.env.CI ? 1 : 0);
 }
 
+const project = staging ? cfg.deploy.stagingProject : cfg.deploy.project;
+
+// A public copy of the marketing site is a duplicate of the real one as far as
+// a crawler is concerned, and it will happily rank it. Staging says no to
+// every robot, in the two places a robot reads, and only on this upload: the
+// files are written into dist after the gate has already passed on them.
+if (staging) {
+  const fs = await import('node:fs');
+  fs.appendFileSync('dist/_headers', '\n/*\n  X-Robots-Tag: noindex, nofollow\n');
+  fs.writeFileSync('dist/robots.txt', 'User-agent: *\nDisallow: /\n');
+  console.log('\n· staging: noindex headers and a disallow-all robots.txt');
+}
+
 // Cloudflare treats a deploy on the project's production branch as production
 // and anything else as a preview, reachable at <branch>.<project>.pages.dev.
-console.log(`\n· deploying to Pages project "${cfg.deploy.project}", branch "${branch}"`);
+console.log(`\n· deploying to Pages project "${project}", branch "${branch}"`);
 run('npx', ['--yes', 'wrangler@4', 'pages', 'deploy', 'dist',
-  '--project-name', cfg.deploy.project, '--branch', branch, '--commit-dirty', 'true']);
+  '--project-name', project, '--branch', branch, '--commit-dirty', 'true']);
 
 async function ensureDomain(host) {
   const res = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/${cfg.deploy.project}/domains`,
+    `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/${project}/domains`,
     { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify({ name: host }) },
   );
@@ -72,10 +96,14 @@ if (production) {
   console.log('\n· custom domains');
   for (const h of cfg.deploy.domains) await ensureDomain(h);
   primary = cfg.deploy.domains[0];
+} else if (staging) {
+  console.log('\n· custom domain');
+  await ensureDomain(cfg.deploy.staging);
+  primary = cfg.deploy.staging;
 } else {
   // A preview is addressable by branch, so a reviewer can be given one stable
   // link that keeps working as the branch is pushed to again.
-  primary = `${branch.replace(/[^a-z0-9-]/gi, '-').toLowerCase()}.${cfg.deploy.project}.pages.dev`;
+  primary = `${branch.replace(/[^a-z0-9-]/gi, '-').toLowerCase()}.${project}.pages.dev`;
 }
 
 console.log(`\n· live smoke against https://${primary}`);
