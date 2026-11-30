@@ -21,8 +21,13 @@ export const hero = {
    *  hard-coded pixel offsets. Here the span is wrapped around the words, so
    *  it still lines up when the copy or the font changes. */
   h1Underline: 'explain what they want',
-  subhead:
-    'Structed gathers their needs through AI-led interviews and turns them into requirements. No questionnaires to create. No discovery calls to run. No briefs to write from scratch.',
+  /** Two separate blocks on the original, not one paragraph: a 30px/800 line
+   *  with the word "Structed" in violet, then a 15px grey line under it. The
+   *  first rebuild merged them and lost the hierarchy. */
+  subheadBrand: 'Structed',
+  subheadLead: ' gathers their needs through AI-led interviews and turns them into requirements.',
+  subheadNote:
+    'No questionnaires to create. No discovery calls to run. No briefs to write from scratch.',
   cta: {
     label: 'Get Structed for free',
     href: 'https://app.structed.ai/sign-up',
@@ -38,37 +43,67 @@ export const hero = {
   },
 };
 
+/**
+ * The black full-bleed band between the hero video and the steps. The first
+ * clause of the lede is yellow on the original and the rest is white; it is
+ * one sentence, so it is carried as two halves rather than as two strings a
+ * translator would read as separate.
+ */
 export const adapt = {
-  badge: 'How Structed works',
+  badge: 'HOW STRUCTED WORKS',
   title: 'Not a scripted chat bot. Built to adapt.',
-  lede: '91% of requirements captured in one interview, tailored to any industry and marketing deliverable.',
+  ledeHighlight: '91% of requirements captured in one interview,',
+  ledeRest: ' tailored to any industry and marketing deliverable.',
 };
 
+/**
+ * Three alternating rows. Each carries its own full-bleed wash, which is the
+ * section's identity on the original: violet above step 1, nothing behind
+ * step 2, amber above step 3.
+ *
+ * The media was wrong in the first rebuild. The 22-second screen recording is
+ * the SETUP demo and belongs to step 1; step 2 and step 3 are the two product
+ * screenshots. Putting the video on step 2 left step 1 with nothing beside a
+ * heading that promises to show you a 60-second setup.
+ */
 export const steps = [
   {
-    title: 'Set up the interview in 60 seconds',
+    title: 'Set up interview in 60 seconds',
     body: 'Choose your project type, add a little context, and share the interview link. Structed handles the rest.',
     points: [
       'Choose category and deliverable',
       'Add a quick context, no prompts required',
       'Share the interview link',
     ],
+    tone: 'violet' as const,
+    mediaSide: 'start' as const,
+    media: {
+      type: 'video' as const,
+      src: '/demo/interview.mp4',
+      poster: '/demo/interview-poster.jpg',
+      width: 1920,
+      height: 1080,
+      label:
+        'The setup screen: choosing the deliverable, adding context, and copying the interview link.',
+    },
   },
   {
-    title: 'Let Structed talk to your client or your team',
+    title: 'Let Structed talk to clients or team',
     body: 'Send the link and get back to your work. Structed leads the conversation, asks relevant follow-up questions, and uncovers the details your project needs.',
     points: [
       'Speak or type, anywhere, anytime',
       '1,200+ marketing deliverables, 300 business scenarios, 100,000 parameters, all built in',
       '15 to 20 minutes, with no unnecessary questions',
     ],
+    tone: 'plain' as const,
+    mediaSide: 'end' as const,
     media: {
-      src: '/demo/interview.mp4',
-      poster: '/demo/interview-poster.jpg',
-      width: 1920,
-      height: 1080,
+      type: 'image' as const,
+      src: '/images/product-chat-ui.png',
+      width: 598,
+      height: 803,
       label:
-        'The interview screen: a question, a text box, and a progress bar showing how much is left.',
+        'The interview in progress: the agent asks about tone of voice for a car-dealership campaign and the client answers in their own words.',
     },
   },
   {
@@ -79,15 +114,49 @@ export const steps = [
       'Suggested follow-up questions for your next client call',
       'Every detail traceable to the original answers',
     ],
+    tone: 'amber' as const,
+    mediaSide: 'start' as const,
+    media: {
+      type: 'image' as const,
+      src: '/images/product-brief-document.png',
+      width: 593,
+      height: 870,
+      label:
+        'A finished brief: campaign objective, audience, product, key message and call to action, each filled in from the interview.',
+    },
   },
 ];
 
+/**
+ * Three white cards on a full-bleed violet band. The images are the original's
+ * own mock-ups of a Reddit post, a WhatsApp thread and a Slack channel. They
+ * are not decoration: each carries the copy that makes the point, which is why
+ * they have real alt text rather than an empty attribute.
+ */
 export const pains = {
   title: 'If you work in marketing, you know…',
   items: [
-    'GPT-generated briefs. Pages of fluff, zero insight.',
-    'Doing the same work twice. Getting paid once.',
-    'Endless calls, emails and questions. Then they disappear.',
+    {
+      title: 'GPT-generated briefs. Pages of fluff, zero insight',
+      image: '/images/pain-reddit.png',
+      width: 620,
+      height: 375,
+      alt: 'A forum post asking whether ChatGPT-written briefs drive you crazy too, saying a 22-page brief took two hours to read and scope and the client had not read it either.',
+    },
+    {
+      title: 'Doing the same work twice. Getting paid once.',
+      image: '/images/pain-whatsapp.png',
+      width: 620,
+      height: 540,
+      alt: 'A group chat where a salon client said the work was not what they wanted, and the freelancer redid 40% of it for free.',
+    },
+    {
+      title: 'Endless calls, emails, and questions. Then they disappear',
+      image: '/images/pain-slack.png',
+      width: 622,
+      height: 595,
+      alt: 'A team channel where a client took two calls and a long email thread to scope the work, then stopped replying.',
+    },
   ],
 };
 
@@ -129,19 +198,36 @@ export const pricing = {
 };
 
 /**
- * The five credentials the original showed as a logo ticker. They are carried
- * as text, not images: re-hosting five third-party marks is a licensing
- * decision, not a migration step, and nothing in the record says we are
- * entitled to display them. The claim itself is unchanged from the live site.
+ * The logo ticker. These are five third-party marks, carried over as the
+ * images the live site already serves rather than redrawn or replaced with
+ * text: the migration is meant to preserve what structed.ai shows today, and
+ * substituting a text list changed the page. Whether the site is entitled to
+ * display any of them is a question for a human, and it is the same question
+ * it was before the move.
  */
 export const credentials = {
-  label: 'Powered by world-class AI and behavioural science',
+  label: 'Powered by world-class AI and Behavioral Science',
   items: [
-    'Anthropic',
-    'Behavioural Insights Team',
-    'Microsoft for Startups',
-    'City, University of London',
-    'Goal-oriented theory',
+    { name: 'Anthropic', src: '/images/cred-anthropic.png', width: 284, height: 32 },
+    { name: 'Behavioural Insights Team', src: '/images/cred-bit.png', width: 162, height: 140 },
+    {
+      name: 'Microsoft for Startups',
+      src: '/images/cred-microsoft-for-startups.png',
+      width: 248,
+      height: 139,
+    },
+    {
+      name: 'City, University of London',
+      src: '/images/cred-city-university-london.png',
+      width: 136,
+      height: 157,
+    },
+    {
+      name: 'Goal-oriented theory',
+      src: '/images/cred-goal-oriented-theory.jpg',
+      width: 162,
+      height: 134,
+    },
   ],
 };
 

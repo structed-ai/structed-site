@@ -1,0 +1,56 @@
+---
+/**
+ * The near-black bezel every piece of product media sits inside on the
+ * homepage. Measured: a vertical #130A2E → #0C0620 fill, a large radius, and
+ * a thin inset. It is not a drop shadow or a border, and flattening it to one
+ * is the difference between a screenshot that looks like a device and one that
+ * looks like a stray PNG.
+ */
+interface Props {
+  /** Outer radius. The original uses 40/43/46px depending on the slot. */
+  radius?: string;
+  /** Bezel thickness. */
+  inset?: string;
+  /** A solid violet ledge under the frame: box-shadow with no blur and no
+   *  spread, which is how the hero is drawn. Off everywhere else. */
+  ledge?: boolean;
+  class?: string;
+}
+const { radius = '46px', inset = '10px', ledge = false, class: cls = '' } = Astro.props;
+---
+
+<div
+  class:list={['frame', ledge && 'frame--ledge', cls]}
+  style={`--frame-radius:${radius};--frame-inset:${inset}`}
+>
+  <div class="frame__inner"><slot /></div>
+</div>
+
+<style>
+  .frame {
+    background: var(--frame-device);
+    border-radius: var(--frame-radius);
+    padding: var(--frame-inset);
+    overflow: hidden;
+  }
+
+  /* Zero blur, zero spread: it renders as a solid violet ledge under the
+     frame rather than as a shadow. Deliberate, and it looks like a typo in
+     review, which is why it is commented here and not inlined. */
+  .frame--ledge {
+    box-shadow: 0 18px 0 0 rgba(73, 22, 201, 0.22);
+  }
+
+  .frame__inner {
+    overflow: hidden;
+    border-radius: calc(var(--frame-radius) - var(--frame-inset));
+    line-height: 0;
+  }
+
+  .frame__inner :global(img),
+  .frame__inner :global(video) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

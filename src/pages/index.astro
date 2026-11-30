@@ -3,21 +3,36 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Video from '../components/Video.astro';
-import Section from '../components/sections/Section.astro';
-import Steps from '../components/sections/Steps.astro';
-import PainList from '../components/sections/PainList.astro';
+import DeviceFrame from '../components/DeviceFrame.astro';
+import Band from '../components/sections/Band.astro';
+import HomeSteps from '../components/sections/HomeSteps.astro';
+import PainCards from '../components/sections/PainCards.astro';
 import Plans from '../components/sections/Plans.astro';
 import Marquee from '../components/sections/Marquee.astro';
 import Faq from '../components/sections/Faq.astro';
 import site from '../../site.config.ts';
 import { hero, adapt, steps, pains, pricing, credentials, faq } from '../data/home.ts';
 
-/** The headline is split so the yellow rule sits under the right words without
- *  the pixel offsets the original pinned it to. */
+/**
+ * The page is a sequence of full-bleed bands — white, black, violet wash,
+ * white, amber wash, violet, yellow, lilac — and that sequence is most of what
+ * makes it recognisable. The first rebuild rendered every section on white
+ * inside one container and the page stopped looking like itself.
+ *
+ * The layout is copied; the spacing is not. The original has no spacing scale
+ * to copy (10px appears 29 times, 14px 10 times, then 44/45/51/56 once each,
+ * and section padding runs `34px 30px 40px`, `66px 30px 72px`, `27px 20px`).
+ * Rhythm here is one clamp per band, which lands within a few pixels of the
+ * measured heights and survives a copy edit.
+ */
+
+/** Split so the yellow rule sits under the right words without the hard-coded
+ *  pixel offsets the original pinned it to. */
 const underlineAt = hero.h1.lastIndexOf(hero.h1Underline);
 const h1Lead = hero.h1.slice(0, underlineAt);
 const h1Marked = hero.h1.slice(underlineAt);
 ---
+
 <Base
   title="Structed | AI interviews that turn clients into a brief"
   description={site.description}
@@ -27,93 +42,165 @@ const h1Marked = hero.h1.slice(underlineAt);
   <Footer slot="footer" />
 
   <section class="hero">
-    <div class="wrap hero__grid">
-      <div class="hero__text">
-        <h1 class="hero__h1">{h1Lead}<span class="mark">{h1Marked}</span></h1>
-        <p class="hero__sub">{hero.subhead}</p>
-        <a class="btn btn--cta hero__cta" href={hero.cta.href} target="_blank" rel="noopener">{hero.cta.label}</a>
-        <p class="hero__note">{hero.note}</p>
-      </div>
-      <div class="hero__media">
-        <Video {...hero.video} fit="contain" radius="24px" class="hero__video" />
-      </div>
+    <div class="wrap hero__inner">
+      <h1 class="hero__h1">{h1Lead}<span class="mark">{h1Marked}</span></h1>
+      <p class="hero__lead">
+        <span class="hero__brand">{hero.subheadBrand}</span>{hero.subheadLead}
+      </p>
+      <p class="hero__note">{hero.subheadNote}</p>
+      <a class="btn btn--cta hero__cta" href={hero.cta.href} target="_blank" rel="noopener">
+        {hero.cta.label}
+      </a>
+      <p class="hero__eyebrow">{hero.note}</p>
     </div>
   </section>
 
-  <Section id="how-it-works" badge={adapt.badge} badgeTone="cta" title={adapt.title} lede={adapt.lede}>
-    <Steps steps={steps} />
-  </Section>
+  <section class="hero-media">
+    <div class="wrap hero-media__inner">
+      <DeviceFrame radius="34px" inset="12px" ledge>
+        <Video
+          src={hero.video.src}
+          poster={hero.video.poster}
+          width={hero.video.width}
+          height={hero.video.height}
+          label={hero.video.label}
+          radius="0"
+        />
+      </DeviceFrame>
+    </div>
+  </section>
 
-  <Section title={pains.title} tone="wash">
-    <PainList items={pains.items} />
-  </Section>
+  <Band
+    id="how-it-works"
+    badge={adapt.badge}
+    title={adapt.title}
+    ledeHighlight={adapt.ledeHighlight}
+    ledeRest={adapt.ledeRest}
+  />
+
+  <HomeSteps steps={steps} />
+
+  <section class="mid-cta">
+    <a class="btn btn--cta" href={hero.cta.href} target="_blank" rel="noopener">{hero.cta.label}</a>
+  </section>
+
+  <PainCards title={pains.title} items={pains.items} />
 
   <Plans title={pricing.title} lede={pricing.lede} plans={pricing.plans} />
 
-  <Section width="prose" align="center">
-    <p class="creds">{credentials.label}</p>
-  </Section>
   <Marquee items={credentials.items} label={credentials.label} />
 
-  <Section width="prose">
-    <Faq items={faq} title="Frequently asked questions" />
-  </Section>
+  <section class="faq-section">
+    <div class="wrap">
+      <Faq items={faq} title="Frequently Asked Questions" />
+    </div>
+  </section>
 </Base>
 
 <style>
-  .hero { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
-  .hero__grid { display: grid; gap: 2.5rem; align-items: center; }
-  @media (min-width: 980px) { .hero__grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3.5rem; } }
+  /* --- hero ------------------------------------------------------------ */
+
+  .hero {
+    padding-block: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 2.5vw, 2.25rem);
+  }
+
+  .hero__inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
 
   .hero__h1 {
     margin: 0;
-    font-size: clamp(2.25rem, 5.2vw, 3.6875rem);
+    max-width: 990px;
+    font-family: var(--font-display);
+    font-size: clamp(2.125rem, 4.6vw, 3.6875rem);
     font-weight: 800;
-    line-height: 1.12;
+    line-height: 1.25;
     letter-spacing: -0.005em;
+    text-wrap: balance;
     /* Measured on the original. Barely visible at this weight, but it is there
        and someone diffing screenshots will notice its absence. */
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   }
-  /* The yellow rule under the last few words. Anchored to the text rather than
-     to the hard-coded top/left the original used, so it survives a copy edit. */
-  .mark { position: relative; white-space: pre-wrap; }
+
+  /* The yellow rule under the last few words, anchored to the text rather than
+     to the hard-coded top/left the original used, so it survives a copy edit
+     or a font fallback. */
+  .mark {
+    position: relative;
+    white-space: pre-wrap;
+  }
   .mark::after {
     content: '';
     position: absolute;
     left: 0;
-    right: 0;
-    bottom: -0.08em;
+    right: -0.15em;
+    bottom: -0.02em;
     height: 7px;
     border-radius: 7px;
     background: rgba(255, 199, 38, 0.95);
     transform: rotate(-1deg);
   }
 
-  .hero__sub { margin: 1.5rem 0 0; font-size: 1.125rem; line-height: 1.6; color: var(--color-neutral-dark); max-width: 54ch; }
-  .hero__cta { margin-top: 2rem; }
+  /* Two blocks, not one paragraph: a heavy line that carries the claim and a
+     quiet line that lists what you do not have to do. */
+  .hero__lead {
+    margin: 1.5rem 0 0;
+    max-width: 44ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 2.1vw, 1.875rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+  }
+
+  .hero__brand {
+    color: var(--color-violet);
+  }
+
   .hero__note {
-    margin: 1.25rem 0 0;
-    font-family: var(--font-ui);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    margin: 0.875rem 0 0;
+    max-width: 80ch;
+    font-size: 0.9375rem;
+    line-height: 1.5;
     color: var(--color-muted);
   }
 
-  /* A zero-blur "shadow": it renders as a solid violet ledge under the frame,
-     not as a shadow. Copied deliberately from the original, where it is the
-     one piece of decoration on the hero. */
-  .hero__media :global(.hero__video video) { box-shadow: 0 18px 0 0 rgba(73, 22, 201, 0.22); }
+  .hero__cta {
+    margin-top: 1.5rem;
+  }
 
-  .creds {
-    margin: 0;
-    font-family: var(--font-ui);
+  .hero__eyebrow {
+    margin: 0.875rem 0 0;
     font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-muted);
+    font-weight: 500;
+    color: var(--color-neutral-dark);
+  }
+
+  /* --- hero video ------------------------------------------------------ */
+
+  .hero-media {
+    /* White into the faint lilac the band below starts from. */
+    background: var(--wash-hero);
+    padding-block: 0 clamp(2rem, 3.5vw, 3.25rem);
+  }
+
+  .hero-media__inner {
+    max-width: 1140px;
+  }
+
+  /* --- the CTA between the steps and the pain cards -------------------- */
+
+  .mid-cta {
+    display: grid;
+    justify-items: center;
+    padding-block: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  /* --- FAQ ------------------------------------------------------------- */
+
+  .faq-section {
+    padding-block: clamp(2.25rem, 4vw, 3.25rem);
   }
 </style>

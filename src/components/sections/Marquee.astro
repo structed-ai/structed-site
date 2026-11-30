@@ -1,48 +1,108 @@
 ---
 /**
- * The specialisation ticker. Framer drove this from JavaScript, a frame at a
- * time; here it is a CSS animation on a list duplicated once, which is the
- * smallest duplication that loops without a visible gap. It stops entirely
- * under `prefers-reduced-motion`, which the original did not do.
+ * The credential ticker. Framer drove this from JavaScript, a frame at a time,
+ * with the five logos repeated six times; here it is a CSS animation on a list
+ * duplicated once, which is the smallest duplication that loops without a
+ * visible gap at any viewport we support. It stops entirely under
+ * `prefers-reduced-motion`, which the original did not do.
  */
-interface Props { items: string[]; label: string }
+interface Item {
+  name: string;
+  src: string;
+  width: number;
+  height: number;
+}
+interface Props {
+  items: Item[];
+  label: string;
+}
 const { items, label } = Astro.props;
 const loop = [...items, ...items];
 ---
-<section class="marquee" aria-label={label}>
-  <ul class="marquee__track">
-    {loop.map((item, i) => (
-      <li class="marquee__item" aria-hidden={i >= items.length ? 'true' : undefined}>{item}</li>
-    ))}
-  </ul>
+
+<section class="ticker" aria-label={label}>
+  <p class="ticker__label">{label}</p>
+  <div class="ticker__window">
+    <ul class="ticker__track">
+      {
+        loop.map((item, i) => (
+          <li class="ticker__item">
+            <img
+              src={item.src}
+              width={item.width}
+              height={item.height}
+              alt={i >= items.length ? '' : item.name}
+              aria-hidden={i >= items.length ? 'true' : undefined}
+              loading="lazy"
+              decoding="async"
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </section>
 
 <style>
-  .marquee { overflow: hidden; padding-block: 1.5rem; border-block: 1px solid var(--color-border); }
-  .marquee__track {
+  .ticker {
+    background: var(--color-footer);
+    padding-block: 0.75rem 1rem;
+  }
+
+  .ticker__label {
+    margin: 0 0 0.5rem;
+    text-align: center;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .ticker__window {
+    overflow: hidden;
+  }
+
+  .ticker__track {
     display: flex;
+    align-items: center;
     gap: 3.125rem;
     margin: 0;
     padding: 0;
     list-style: none;
     width: max-content;
-    animation: marquee 38s linear infinite;
+    animation: ticker 42s linear infinite;
   }
-  .marquee__item {
-    font-family: var(--font-ui);
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-    white-space: nowrap;
+
+  .ticker__item img {
+    display: block;
+    width: auto;
+    height: 4.25rem;
+    object-fit: contain;
   }
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    /* Exactly half, because the list is the items twice. */
-    to { transform: translateX(calc(-50% - 1.5625rem)); }
+
+  /* Anthropic's lockup is a wide wordmark; at a shared height it would tower
+     over the four square marks, so it gets its own. */
+  .ticker__item:nth-child(5n + 1) img {
+    height: 1rem;
   }
+
+  @keyframes ticker {
+    from {
+      transform: translateX(0);
+    }
+    /* Exactly half the track, plus half a gap, because the list is the items
+       twice with a gap between every pair. */
+    to {
+      transform: translateX(calc(-50% - 1.5625rem));
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .marquee__track { animation: none; flex-wrap: wrap; width: auto; }
+    .ticker__track {
+      animation: none;
+      width: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+    }
   }
 </style>

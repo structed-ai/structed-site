@@ -1,0 +1,172 @@
+---
+import Video from '../Video.astro';
+import DeviceFrame from '../DeviceFrame.astro';
+
+/**
+ * The three numbered rows. Each is its own full-bleed section carrying its own
+ * wash, and the media alternates sides. Rendering them as a plain stacked list
+ * inside one white container, which is what the first rebuild did, removes the
+ * only rhythm the middle of the page has.
+ */
+interface Media {
+  type: 'video' | 'image';
+  src: string;
+  poster?: string;
+  width: number;
+  height: number;
+  label: string;
+}
+interface Step {
+  title: string;
+  body: string;
+  points: string[];
+  tone: 'violet' | 'plain' | 'amber';
+  mediaSide: 'start' | 'end';
+  media: Media;
+}
+const { steps } = Astro.props as { steps: Step[] };
+---
+
+{
+  steps.map((step, i) => (
+    <section class:list={['step', `step--${step.tone}`]}>
+      <div class="wrap step__grid" data-media={step.mediaSide}>
+        <div class="step__media">
+          <DeviceFrame radius="40px" inset="9px">
+            {step.media.type === 'video' ? (
+              <Video
+                src={step.media.src}
+                poster={step.media.poster}
+                width={step.media.width}
+                height={step.media.height}
+                label={step.media.label}
+                radius="0"
+              />
+            ) : (
+              <img
+                src={step.media.src}
+                width={step.media.width}
+                height={step.media.height}
+                alt={step.media.label}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </DeviceFrame>
+        </div>
+
+        <div class="step__text">
+          <h2 class="step__title">
+            {i + 1}. {step.title}
+          </h2>
+          <p class="step__body">{step.body}</p>
+          <ul class="step__points">
+            {step.points.map((point) => (
+              <li>
+                <svg class="step__tick" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="1.5" />
+                  <path
+                    d="M6 10.4l2.6 2.6L14.2 7.4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  ))
+}
+
+<style>
+  /* The wash is the section's identity: the top stop differs, the 42%
+     midpoint does not. Measured values are in global.css. */
+  .step--violet {
+    background: var(--wash-step-violet);
+  }
+  .step--plain {
+    background: var(--color-page);
+  }
+  .step--amber {
+    background: var(--wash-step-amber);
+  }
+
+  .step {
+    padding-block: clamp(2.25rem, 4.5vw, 4.125rem);
+  }
+
+  .step__grid {
+    display: grid;
+    gap: clamp(1.75rem, 3.5vw, 3.25rem);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .step__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .step__grid[data-media='end'] .step__media {
+      order: 2;
+    }
+  }
+
+  .step__media {
+    max-width: 32rem;
+    width: 100%;
+    justify-self: center;
+  }
+
+  .step__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 3.3vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  .step__body {
+    margin: 1rem 0 0;
+    max-width: 44ch;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--color-neutral-dark);
+  }
+
+  /* The light panel the three checks sit in. One box, not three cards. */
+  .step__points {
+    margin: 1.5rem 0 0;
+    padding: 1.1rem 1.25rem;
+    list-style: none;
+    display: grid;
+    gap: 0.7rem;
+    border-radius: 18px;
+    background: rgba(82, 53, 239, 0.05);
+  }
+
+  .step__points li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.65rem;
+    align-items: start;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .step__tick {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.05rem;
+    color: var(--color-sub-cta);
+  }
+</style>

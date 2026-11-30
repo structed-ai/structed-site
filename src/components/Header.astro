@@ -21,7 +21,9 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
 
 <div class="hdr-sticky">
   <header class="hdr">
-    <a href="/" class="hdr__logo" aria-label="Structed, home">Structed</a>
+    <a href="/" class="hdr__logo" aria-label="Structed, home">
+      <img src="/images/logo-wordmark.png" width="464" height="83" alt="Structed" />
+    </a>
 
     {/* Visually hidden rather than display:none, so it stays in the tab order. */}
     <input type="checkbox" id="menu" class="hdr__toggle" />
@@ -86,7 +88,11 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
     gap: 1rem;
     padding: 1rem clamp(1rem, 4vw, 2.5rem);
   }
-  .hdr__logo { font-weight: 700; letter-spacing: -0.01em; }
+  /* The wordmark is an image on the original: a four-diamond mark plus
+     "structed.ai" with an orange dot. Setting it in type loses the mark, and
+     the mark is the only place the brand's colours appear in the header. */
+  .hdr__logo { display: flex; align-items: center; }
+  .hdr__logo img { display: block; width: auto; height: 1.95rem; }
   .hdr__list {
     display: flex;
     align-items: center;

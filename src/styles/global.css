@@ -36,6 +36,37 @@
   --color-violet-deep: #5235ef;
   --color-footer: #5235ef33;
 
+  /* The full-bleed bands. Each is a measured section background, not a tint of
+     something else, and the page reads as this sequence of bands more than as
+     any one of them: white, black, violet wash, white, amber wash, violet,
+     yellow, lilac, white. Losing them is what made the first rebuild
+     unrecognisable. */
+  --color-band-black: #000000;
+  --color-band-violet: #8771ff;
+  --color-band-yellow: #ffc526;
+  --color-ticker-highlight: #f5d833;
+  --color-faq-heading: #5f24d4;
+  --color-faq-row: #eeeeee;
+  --color-faq-answer: #6b6b6b;
+  --color-pricing-sub: #1e05abb8;
+  --color-plan-feature: #1f04b8;
+  --color-plan-feature-pro: #250ac2;
+
+  /* Gradients, measured. The 42% midpoint is shared; the top stop is what
+     identifies the section. */
+  --wash-hero: linear-gradient(180deg, #ffffff 0%, #f6f1ff 100%);
+  --wash-step-violet: linear-gradient(180deg, #8771ff 0%, #ffffff 42%, rgba(82, 53, 239, 0.1) 100%);
+  --wash-step-amber: linear-gradient(180deg, #f7b602 0%, #ffffff 42%, #ffffff 100%);
+  --wash-steps-wrapper: linear-gradient(180deg, rgba(82, 53, 239, 0.1) 0%, #ffffff 42%, #ffffff 100%);
+  --wash-plan-pro: linear-gradient(
+    180deg,
+    rgba(255, 199, 38, 0.24) 0%,
+    rgba(255, 255, 255, 0.92) 46%,
+    rgba(238, 232, 255, 0.92) 100%
+  );
+  /* The dark frame the product media sits in. Vertical, nearly black. */
+  --frame-device: linear-gradient(180deg, #130a2e 0%, #0c0620 100%);
+
   /* --- homepage --- */
   --color-page: #ffffff;
   /* The yellow is one full-bleed section and the CTA fill, not the page. */
