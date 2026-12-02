@@ -16,11 +16,11 @@
  */
 
 export const hero = {
-  h1: "Clients can't always explain what they want",
+  h1: 'Know what to deliver, how much to charge and how long it will take',
   /** Underlined in the original with an absolutely-positioned div pinned to
    *  hard-coded pixel offsets. Here the span is wrapped around the words, so
    *  it still lines up when the copy or the font changes. */
-  h1Underline: 'explain what they want',
+  h1Underline: 'how long it will take',
   /** Two separate blocks on the original, not one paragraph: a 30px/800 line
    *  with the word "Structed" in violet, then a 15px grey line under it. The
    *  first rebuild merged them and lost the hierarchy. */
