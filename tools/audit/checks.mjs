@@ -123,7 +123,7 @@ export const pageChecks = [
      * the files referenced were actually in the build.
      */
     id: 'asset.missing',
-    run: ({ doc, assetExists, route }) => {
+    run: ({ doc, assetExists, route, cfg }) => {
       if (!assetExists) return undefined;
       const refs = new Set();
       const take = (el, name) => {
@@ -135,6 +135,16 @@ export const pageChecks = [
         take(el, 'src');
         take(el, 'href');
         take(el, 'poster');
+      }
+      // A share image is referenced from a meta tag, as an absolute URL, and
+      // the first version of this check looked at neither. Six pages pointed
+      // at an og-default.png that had never existed: every link shared from
+      // them produced a blank card, and nothing said so.
+      for (const el of doc.querySelectorAll('meta[property^="og:image"], meta[name^="twitter:image"]')) {
+        const v = el.getAttribute('content');
+        if (!v) continue;
+        if (v.startsWith('/')) take(el, 'content');
+        else if (v.startsWith(cfg.url)) refs.add(v.slice(cfg.url.length).split('?')[0]);
       }
       const missing = [...refs].filter((r) => !assetExists(r));
       return missing.length

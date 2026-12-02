@@ -8,12 +8,22 @@ backend:
   # request — every save would have needed one, and nothing Marina saved would
   # have reached staging.structed.ai at all.
   branch: staging
-  # Every save opens a pull request instead of committing to main, which is what
-  # gives a copy change a preview URL before anyone sees it in production.
+  # Where the OAuth dance happens. It is this site's own Pages Function
+  # (functions/admin-auth), not a separate Worker, so there is nothing extra
+  # to deploy. The GitHub OAuth App's callback must be
+  # <base_url>/admin-auth/callback, which is why base_url names one host
+  # rather than following whichever origin the editor is open on. Change both
+  # together at the cutover if the editor should live on www.
+  base_url: https://staging.structed.ai
+  auth_endpoint: admin-auth/auth
   open_authoring: false
   squash_merges: true
 
-publish_mode: editorial_workflow
+# No editorial_workflow. It makes every save a pull request, which was right
+# when the editor wrote to `main` and is wrong now: `staging` is the trunk
+# precisely so a copy change does not need a review. A save commits, the
+# deploy runs, staging.structed.ai has it a minute later. Publishing to the
+# live site is still a separate, deliberate act.
 media_folder: public/images/uploads
 public_folder: /images/uploads
 

@@ -1,0 +1,107 @@
+---
+import '../styles/global.css';
+import { hero } from '../data/home.ts';
+
+/**
+ * The source of the share image, not a page anyone visits.
+ *
+ * `public/images/og-default.jpg` is a screenshot of this at exactly 1200x630.
+ * Keeping the source here means the card can be regenerated when the wordmark,
+ * the colours or the headline change, instead of being a JPEG nobody can edit
+ * and nobody remembers how to reproduce. To rebuild it:
+ *
+ *   pnpm dev
+ *   open http://localhost:4321/og-card at a 1200x630 viewport and screenshot
+ *
+ * It is excluded from the sitemap and from the audit (site.config.ts), and it
+ * is noindex, because it is a tool rather than a page.
+ */
+const underlineAt = hero.h1.lastIndexOf(hero.h1Underline);
+const lead = hero.h1.slice(0, underlineAt);
+const marked = hero.h1.slice(underlineAt);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Share card</title>
+    <meta name="robots" content="noindex, nofollow" />
+  </head>
+  <body>
+    <div class="card">
+      <img class="card__logo" src="/images/logo-wordmark.png" width="464" height="83" alt="Structed" />
+      <h1 class="card__h1">{lead}<span class="mark">{marked}</span></h1>
+      <p class="card__sub">
+        AI-led interviews that turn a client's own words into a project brief.
+      </p>
+      <p class="card__url">structed.ai</p>
+    </div>
+  </body>
+</html>
+
+<style>
+  :global(body) {
+    margin: 0;
+    background: #ffffff;
+  }
+
+  .card {
+    box-sizing: border-box;
+    width: 1200px;
+    height: 630px;
+    padding: 72px 80px;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #ffffff 0%, #f6f1ff 100%);
+  }
+
+  .card__logo {
+    width: 232px;
+    height: auto;
+  }
+
+  .card__h1 {
+    margin: 56px 0 0;
+    max-width: 17ch;
+    font-family: var(--font-display);
+    font-size: 76px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  /* The same rule as the hero, at the card's scale. */
+  .mark {
+    position: relative;
+  }
+  .mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: -0.15em;
+    bottom: -0.04em;
+    height: 10px;
+    border-radius: 10px;
+    background: rgba(255, 199, 38, 0.95);
+    transform: rotate(-1deg);
+  }
+
+  .card__sub {
+    margin: 32px 0 0;
+    max-width: 44ch;
+    font-size: 24px;
+    line-height: 1.4;
+    color: var(--color-muted);
+  }
+
+  .card__url {
+    margin: auto 0 0;
+    font-family: var(--font-ui);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-violet-deep);
+  }
+</style>

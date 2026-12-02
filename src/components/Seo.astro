@@ -10,10 +10,26 @@ interface Props {
 const { title, description, ogImage, noindex = false } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, site.url).href.replace(/\/$/, '') || site.url;
-// Every page gets an image. A link shared into LinkedIn or Slack without one is
-// a link nobody clicks, and ten pages on the Framer site had none.
-const image = new URL(ogImage ?? '/images/og-default.png', site.url).href;
+
+/**
+ * Every page gets an image. A link shared into LinkedIn or Slack without one
+ * is a link nobody clicks, and ten pages on the Framer site had none.
+ *
+ * The default is `og-default.png`, whose source is `src/pages/og-card.astro`
+ * so it can be rebuilt when the branding changes. It is 1200x630, which is
+ * the ratio every platform crops to; the Framer original was 1200x882 and got
+ * cropped differently by each of them, losing its own caption.
+ *
+ * The dimensions are only declared for the default, because they are only
+ * known for the default. Declaring them for a page's own image would be a
+ * guess, and a wrong og:image:width is worse than none: a crawler lays the
+ * card out from it before the image arrives.
+ */
+const DEFAULT_IMAGE = { src: '/images/og-default.png', width: 1200, height: 630 };
+const usingDefault = !ogImage;
+const image = new URL(ogImage ?? DEFAULT_IMAGE.src, site.url).href;
 ---
+
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
@@ -21,11 +37,23 @@ const image = new URL(ogImage ?? '/images/og-default.png', site.url).href;
 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content="en_GB" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={image} />
+{usingDefault && <meta property="og:image:width" content={String(DEFAULT_IMAGE.width)} />}
+{usingDefault && <meta property="og:image:height" content={String(DEFAULT_IMAGE.height)} />}
+<meta
+  property="og:image:alt"
+  content={`${site.name}: AI-led interviews that turn a client's own words into a project brief.`}
+/>
+
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />
+<meta
+  name="twitter:image:alt"
+  content={`${site.name}: AI-led interviews that turn a client's own words into a project brief.`}
+/>

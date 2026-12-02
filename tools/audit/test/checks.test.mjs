@@ -94,6 +94,7 @@ console.log('js budget: ok');
 // Media weight. The Framer homepage shipped a 37.6 MB video at preload="auto"
 // and nothing noticed for months, so the gate now adds up what a page pulls.
 const mediaCfg = (mediaBytes) => ({
+  url: 'https://example.com',
   audit: {
     budgets: { jsBytes: 0, pageBytes: 600_000, mediaBytes },
     forbiddenWords: [],
@@ -192,3 +193,40 @@ assert.equal(
 assert.equal(run('asset.missing', assetPage('<link rel="icon" href="/x.png">', null)), undefined);
 
 console.log('missing assets: ok');
+
+// A share image is a meta tag holding an absolute URL. The first version of
+// asset.missing looked at neither, which is how six pages shipped pointing at
+// an og-default.png that did not exist.
+const ogPage = (inner, present) => {
+  const { document } = parseHTML(`<html><head>${inner}</head><body></body></html>`);
+  return {
+    route: '/',
+    html: inner,
+    doc: document,
+    bytesOf: () => 0,
+    assetExists: (s) => present.includes(s),
+    cfg: mediaCfg(3_500_000),
+  };
+};
+assert.equal(
+  run('asset.missing', ogPage('<meta property="og:image" content="https://example.com/images/og.png">', [])).level,
+  'fail',
+);
+assert.equal(
+  run(
+    'asset.missing',
+    ogPage('<meta property="og:image" content="https://example.com/images/og.png">', ['/images/og.png']),
+  ),
+  undefined,
+);
+// Someone else's CDN is not ours to find on disk.
+assert.equal(
+  run('asset.missing', ogPage('<meta property="og:image" content="https://cdn.example.net/x.png">', [])),
+  undefined,
+);
+assert.equal(
+  run('asset.missing', ogPage('<meta name="twitter:image" content="/images/og.png">', [])).level,
+  'fail',
+);
+
+console.log('share images: ok');

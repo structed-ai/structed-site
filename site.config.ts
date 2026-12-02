@@ -71,7 +71,7 @@ export default schema.parse({
     stagingProject: 'structed-site-staging',
     staging: 'staging.structed.ai',
   },
-  sitemap: { exclude: ['/admin', '/404'] },
+  sitemap: { exclude: ['/admin', '/404', '/og-card'] },
   audit: {
     // No page needs JavaScript to render. The allowance is not zero because
     // three things on every page are JavaScript and have to be: the analytics
@@ -99,7 +99,7 @@ export default schema.parse({
     },
     // The CMS is an application shell, not a page. It has no title worth
     // checking and must never be indexed, which `_headers` enforces.
-    ignore: ['/admin'],
+    ignore: ['/admin', '/og-card'],
     jsExceptions: [
       {
         route: '/contact',

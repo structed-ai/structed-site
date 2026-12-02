@@ -21,7 +21,7 @@ const { seo, eyebrow, headline, subhead, cta, group, heroVideo, heroImage, whenI
 const surface = group === 'lp' ? 'page' : 'sub';
 const ctaClass = surface === 'sub' ? 'btn btn--violet' : 'btn btn--cta';
 ---
-<Base title={seo.title} description={seo.description} ogImage={seo.ogImage ?? '/images/og-cover.jpg'} noindex={seo.noindex} surface={surface}>
+<Base title={seo.title} description={seo.description} ogImage={seo.ogImage} noindex={seo.noindex} surface={surface}>
   <Header slot="header" />
   <Footer slot="footer" />
 
