@@ -11,8 +11,9 @@ import site from '../../site.config.ts';
   <Header slot="header" />
   <Footer slot="footer" />
 
-  <section class="contact">
-    <h1>Get in touch with us</h1>
+  <section class="page">
+    <div class="wrap wrap--prose prose contact">
+      <h1>Get in touch with us</h1>
     <p>
       Have questions, need help, or want to discover more about Structed?
       We're here to support you every step of the way.
@@ -64,6 +65,7 @@ import site from '../../site.config.ts';
       <p><strong>Support</strong> <a href={`mailto:${site.contact.support}`}>{site.contact.support}</a></p>
       <p><strong>Sales</strong> <a href={`mailto:${site.contact.sales}`}>{site.contact.sales}</a></p>
     </aside>
+    </div>
   </section>
 </Base>
 
@@ -96,6 +98,9 @@ import site from '../../site.config.ts';
 </script>
 
 <style>
+  /* The page had no container: the heading, the copy and every field ran from
+     the left edge of the window to the right. */
+  .contact__form { margin-top: 2rem; }
   .contact__trap { position: absolute; left: -9999px; }
   .contact__form label { display: grid; gap: 0.25rem; margin-bottom: 1rem; }
   .contact__row { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }

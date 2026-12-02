@@ -1,8 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
+import Article from '../../layouts/Article.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', (p) => !p.data.draft);
@@ -12,17 +10,20 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const { seo, title, published, updated, author } = post.data;
+
+const day = (d: Date) => d.toISOString().slice(0, 10);
+const meta = [day(published), updated && `updated ${day(updated)}`, author]
+  .filter(Boolean)
+  .join(' · ');
 ---
-<Base title={seo.title} description={seo.description} ogImage={seo.ogImage} noindex={seo.noindex}>
-  <Header slot="header" />
-  <Footer slot="footer" />
-  <article class="prose">
-    <h1>{title}</h1>
-    <p class="meta">
-      <time datetime={published.toISOString()}>{published.toISOString().slice(0, 10)}</time>
-      {updated && <> · updated <time datetime={updated.toISOString()}>{updated.toISOString().slice(0, 10)}</time></>}
-      · {author}
-    </p>
-    <Content />
-  </article>
-</Base>
+
+<Article
+  title={seo.title}
+  description={seo.description}
+  ogImage={seo.ogImage}
+  noindex={seo.noindex}
+  heading={title}
+  meta={meta}
+>
+  <Content />
+</Article>
