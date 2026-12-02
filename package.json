@@ -16,7 +16,8 @@
     "ship": "node tools/ship.mjs",
     "demo": "node tools/demo.mjs",
     "test": "node tools/audit/test/checks.test.mjs",
-    "audit:artifact": "node tools/audit/cli.mjs artifact dist"
+    "audit:artifact": "node tools/audit/cli.mjs artifact dist",
+    "demo:login": "node tools/demo-login.mjs"
   },
   "devDependencies": {
     "@astrojs/mdx": "^8.1.6",

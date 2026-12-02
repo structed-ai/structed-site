@@ -7,3 +7,8 @@ dist/
 .DS_Store
 *.log
 .extract/
+
+# A saved browser session for recording demos. It is written outside the
+# repository by `pnpm demo:login`; this is here so a stray copy cannot be
+# committed by accident. Anyone holding it is signed in as you.
+*demo-session*.json

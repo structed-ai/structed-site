@@ -8,9 +8,20 @@
  *
  * Scenarios live in tools/demos/<scenario>.mjs and export
  * { name, viewport, steps(page) }.
+ *
+ * Anything behind the app's login needs a saved session, because the product
+ * signs in by magic link and a scenario cannot click a link in an inbox. Get
+ * one with `pnpm demo:login`, then:
+ *
+ *   DEMO_STORAGE_STATE_PATH=~/.structed-demo-session.json pnpm demo setup-interview
+ *
+ * In CI the same thing arrives as the secret DEMO_STORAGE_STATE, holding the
+ * JSON itself. Either way it is a live session: it lives outside the
+ * repository and it is never committed.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -45,9 +56,39 @@ const outDir = path.resolve('public/demo');
 fs.mkdirSync(outDir, { recursive: true });
 
 const viewport = def.viewport ?? { width: 1440, height: 900 };
+/**
+ * A saved session, if one was supplied. Playwright takes a path or an object;
+ * CI has the JSON in an environment variable rather than on disk, so both are
+ * accepted and neither is written into the repository.
+ */
+function storageState() {
+  const inline = process.env.DEMO_STORAGE_STATE;
+  if (inline) {
+    try {
+      return JSON.parse(inline);
+    } catch {
+      console.error('DEMO_STORAGE_STATE is set but is not valid JSON.');
+      process.exit(2);
+    }
+  }
+  const file = process.env.DEMO_STORAGE_STATE_PATH;
+  if (!file) return undefined;
+  const resolved = file.startsWith('~') ? path.join(os.homedir(), file.slice(1)) : file;
+  if (!fs.existsSync(resolved)) {
+    console.error(`DEMO_STORAGE_STATE_PATH points at ${resolved}, which does not exist.`);
+    console.error('Make one with: pnpm demo:login');
+    process.exit(2);
+  }
+  return resolved;
+}
+
+const session = storageState();
+if (session) console.log('· using a saved session');
+
 const browser = await chromium.launch({ headless: !rest.includes('--headed') });
 const context = await browser.newContext({
   viewport,
+  storageState: session,
   recordVideo: { dir: outDir, size: viewport },
   // A demo recorded with motion still running produces a file that is twice the
   // size and reads as frantic. The product's own transitions are the exception
