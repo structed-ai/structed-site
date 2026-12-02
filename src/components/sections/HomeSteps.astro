@@ -122,6 +122,16 @@ const { steps } = Astro.props as { steps: Step[] };
     justify-self: center;
   }
 
+  /* A phone-shaped shot is 844px tall for 390 wide. Unconstrained on a 375px
+     screen that is the whole viewport and then some, and the heading that
+     explains it is pushed off the bottom. Cap it so the picture and its
+     caption are visible together. */
+  @media (max-width: 899px) {
+    .step__media {
+      max-width: 17rem;
+    }
+  }
+
   .step__title {
     margin: 0;
     font-family: var(--font-display);

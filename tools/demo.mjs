@@ -56,6 +56,11 @@ const outDir = path.resolve('public/demo');
 fs.mkdirSync(outDir, { recursive: true });
 
 const viewport = def.viewport ?? { width: 1440, height: 900 };
+// A phone-shaped recording is not a narrow desktop one: the app renders its
+// own mobile layout only when it is told it is on a phone, and that layout is
+// the one worth recording for a phone, because a 1280px screen shown at 325px
+// is 25% scale and nobody can read it.
+const asPhone = def.mobile === true;
 /**
  * A saved session, if one was supplied. Playwright takes a path or an object;
  * CI has the JSON in an environment variable rather than on disk, so both are
@@ -88,6 +93,7 @@ if (session) console.log('· using a saved session');
 const browser = await chromium.launch({ headless: !rest.includes('--headed') });
 const context = await browser.newContext({
   viewport,
+  ...(asPhone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}),
   storageState: session,
   recordVideo: { dir: outDir, size: viewport },
   // A demo recorded with motion still running produces a file that is twice the
@@ -128,7 +134,11 @@ try {
     const ff = (args) => spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 
     if (spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0) {
-      ff(['-i', webm, '-vf', 'fps=30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-movflags', '+faststart', '-an', mp4]);
+      // Playwright starts recording when the context opens, so the first
+      // second or two is the page before it has painted. Autoplay then shows
+      // that blank frame to every visitor, every loop. `trimStart` cuts it.
+      const trim = Number(def.trimStart) > 0 ? ['-ss', String(def.trimStart)] : [];
+      ff([...trim, '-i', webm, '-vf', 'fps=30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-movflags', '+faststart', '-an', mp4]);
       // The poster must be a frame with something on it. Frame zero is the
       // page before it has rendered — the first run produced a poster that
       // was 1280x860 of white, which is exactly the black-rectangle problem

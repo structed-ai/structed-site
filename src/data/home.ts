@@ -79,13 +79,13 @@ export const steps = [
     mediaSide: 'start' as const,
     media: {
       type: 'video' as const,
-      // Recorded against the live product by `pnpm demo setup-interview`, not
-      // carried over from Framer: 145 KB against the original's 2.1 MB, and
-      // re-recordable in a minute when the screen changes.
-      src: '/demo/setup-interview.mp4',
-      poster: '/demo/setup-interview-poster.jpg',
-      width: 1280,
-      height: 860,
+      // Recorded against the live product by
+      // `pnpm demo setup-interview-phone`. Shot as a phone on purpose: see
+      // Video.astro. 85 KB against the Framer original's 2.1 MB.
+      src: '/demo/setup-interview-phone.mp4',
+      poster: '/demo/setup-interview-phone-poster.jpg',
+      width: 390,
+      height: 844,
       label:
         'The setup screen: choosing a category, and the services for it appearing — long-form B2B content, email copywriting, landing pages and the rest.',
     },
