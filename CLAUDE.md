@@ -98,6 +98,18 @@ project does, and we deploy on every push to every PR. Someone will eventually
 want to simplify this into the git integration. That trade is convenience for a
 hard monthly ceiling.
 
+## A Pages variable is bound to a deployment
+
+Adding `GITHUB_CLIENT_ID` or any other variable to the Pages project does not
+reach the Functions already running: Cloudflare binds the variables a
+deployment has at the moment it is created. The endpoint keeps reporting the
+old value — in our case `MISCONFIGURED_CLIENT` from a sign-in endpoint whose
+credentials had just been set — until something redeploys. Push to `staging`,
+or push an empty commit; there is nothing to rebuild, the deploy is the point.
+
+The same applies to the contact form's `BREVO_API_KEY` and to anything else
+added later.
+
 ## Working from a remote session
 
 A cloud session has `git` and the repository, and nothing else is assumed:
