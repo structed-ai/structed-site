@@ -82,27 +82,29 @@ const needed = Boolean(gtm || ga4);
 )}
 
 <style>
+  /* Bottom-left and narrow, not a 44rem slab across the middle of the page.
+     A consent notice has to be seen and answered; it does not have to be the
+     widest element on the screen, and centred over the hero it read as part
+     of the page rather than as a question. */
   .consent {
     position: fixed;
-    inset-inline: 1rem;
+    inset-inline-start: 1rem;
+    inset-inline-end: auto;
     bottom: 1rem;
     z-index: 60;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    max-width: 44rem;
-    margin-inline: auto;
-    padding: 1rem 1.25rem;
+    display: grid;
+    gap: 0.875rem;
+    width: min(27rem, calc(100vw - 2rem));
+    padding: 1.125rem 1.25rem;
     background: var(--color-surface);
     border: 1px solid var(--color-border, #e4e4e7);
     border-radius: var(--radius-sub-card);
     box-shadow: var(--shadow-plan);
   }
-  .consent p { margin: 0; font-size: 0.9375rem; }
-  .consent__actions { display: flex; gap: 0.5rem; }
+  .consent p { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--color-neutral-dark); }
+  .consent__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .consent button {
+    flex: 1 1 auto;
     min-height: 44px;
     padding: 0 1rem;
     border: 1px solid var(--color-border, #e4e4e7);
@@ -111,5 +113,12 @@ const needed = Boolean(gtm || ga4);
     font: inherit;
     cursor: pointer;
   }
-  .consent__accept { background: var(--color-cta); border-color: var(--color-cta-border); }
+  /* `.consent button` is (0,1,1) and `.consent__accept` was (0,1,0), so the
+     grey won and the primary action rendered white — two identical outline
+     buttons with no answer to "which one is the main one". */
+  .consent .consent__accept {
+    background: var(--color-cta);
+    border-color: var(--color-cta-border);
+    font-weight: 600;
+  }
 </style>

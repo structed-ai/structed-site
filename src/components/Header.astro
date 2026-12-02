@@ -4,6 +4,13 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
 /**
  * Zero JavaScript, and sticky, as the original was.
  *
+ * The two dropdowns share `name="hdr-menu"`, so the browser closes one when
+ * the other opens: an exclusive accordion, no script. The script below is the
+ * other half — Escape and a click outside — because a menu that only closes
+ * when you click its own summary again is the thing people photograph and
+ * send back as a bug. It is the third site-wide script, so it argues for
+ * itself in site.config.ts against the JS budget.
+ *
  * The dropdowns are <details>, not a hover-only CSS menu. A hover menu works
  * for a mouse and, through :focus-within, for a keyboard — but there is no
  * hover on a touch screen, and a tablet in landscape is wider than this
@@ -21,7 +28,9 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
 
 <div class="hdr-sticky">
   <header class="hdr">
-    <a href="/" class="hdr__logo" aria-label="Structed, home">Structed</a>
+    <a href="/" class="hdr__logo" aria-label="Structed, home">
+      <img src="/images/logo-wordmark.png" width="464" height="83" alt="Structed" />
+    </a>
 
     {/* Visually hidden rather than display:none, so it stays in the tab order. */}
     <input type="checkbox" id="menu" class="hdr__toggle" />
@@ -35,7 +44,7 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
         {primary.map((item) =>
           item.menu ? (
             <li class="hdr__item hdr__item--has-menu">
-              <details class="hdr__details">
+              <details class="hdr__details" name="hdr-menu">
                 <summary class="hdr__link">{item.label}</summary>
                 <ul class="hdr__menu">
                   {item.menu.map((sub) => (
@@ -66,6 +75,12 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
   </header>
 </div>
 
+<script is:inline>
+  var m = function (f) { document.querySelectorAll('.hdr__details[open]').forEach(f); };
+  addEventListener('click', function (e) { m(function (d) { if (!d.contains(e.target)) d.open = false; }); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') m(function (d) { d.open = false; }); });
+</script>
+
 <style>
   .hdr-sticky {
     position: sticky;
@@ -86,7 +101,11 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
     gap: 1rem;
     padding: 1rem clamp(1rem, 4vw, 2.5rem);
   }
-  .hdr__logo { font-weight: 700; letter-spacing: -0.01em; }
+  /* The wordmark is an image on the original: a four-diamond mark plus
+     "structed.ai" with an orange dot. Setting it in type loses the mark, and
+     the mark is the only place the brand's colours appear in the header. */
+  .hdr__logo { display: flex; align-items: center; }
+  .hdr__logo img { display: block; width: auto; height: 1.95rem; }
   .hdr__list {
     display: flex;
     align-items: center;

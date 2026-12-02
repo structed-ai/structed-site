@@ -115,6 +115,44 @@ export const pageChecks = [
         : undefined,
   },
   {
+    /**
+     * Every local file a page asks the browser for has to exist. The page
+     * that made this necessary shipped with <link rel="icon" href=
+     * "/favicon.png"> and no such file: a blank browser tab on all 19 pages,
+     * for a week, past a green gate, because nothing here looked at whether
+     * the files referenced were actually in the build.
+     */
+    id: 'asset.missing',
+    run: ({ doc, assetExists, route, cfg }) => {
+      if (!assetExists) return undefined;
+      const refs = new Set();
+      const take = (el, name) => {
+        const v = el.getAttribute(name);
+        // Local, and a file rather than a route: a page link has no extension.
+        if (v && v.startsWith('/') && /\.[a-z0-9]{2,5}$/i.test(v)) refs.add(v.split('?')[0]);
+      };
+      for (const el of doc.querySelectorAll('img, video, video source, script, link')) {
+        take(el, 'src');
+        take(el, 'href');
+        take(el, 'poster');
+      }
+      // A share image is referenced from a meta tag, as an absolute URL, and
+      // the first version of this check looked at neither. Six pages pointed
+      // at an og-default.png that had never existed: every link shared from
+      // them produced a blank card, and nothing said so.
+      for (const el of doc.querySelectorAll('meta[property^="og:image"], meta[name^="twitter:image"]')) {
+        const v = el.getAttribute('content');
+        if (!v) continue;
+        if (v.startsWith('/')) take(el, 'content');
+        else if (v.startsWith(cfg.url)) refs.add(v.slice(cfg.url.length).split('?')[0]);
+      }
+      const missing = [...refs].filter((r) => !assetExists(r));
+      return missing.length
+        ? fail(`${route} references ${missing.length} file(s) not in the build: ${missing.join(', ')}`)
+        : undefined;
+    },
+  },
+  {
     id: 'budget.media-bytes',
     run: ({ doc, bytesOf, cfg, route }) => {
       let total = 0;

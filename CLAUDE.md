@@ -32,30 +32,107 @@ export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh" --no-use; nvm use 24
 | New landing page | `pnpm new:landing <slug> --group use-cases\|for\|lp` |
 | Record a product demo | `pnpm demo <scenario>` |
 | Deploy a preview by hand | `pnpm ship` |
+| Deploy staging by hand | `pnpm ship --staging` |
 | Deploy production by hand | `pnpm ship --production` |
 
-Deploying by hand is the break-glass path. The normal path is a pull request.
+Deploying by hand is the break-glass path, and it needs `CLOUDFLARE_API_TOKEN`
+and `CLOUDFLARE_ACCOUNT_ID` in your environment. The normal paths are below.
 
 ## How a change reaches the site
 
 ```
-branch -> PR -> preview URL on the PR -> merge to main -> www.structed.ai
-                                      \
-                                       push to `staging` -> staging.structed.ai
+push to `staging`  ->  staging.structed.ai          (every commit, no review)
+publish            ->  www.structed.ai              (a decision, started by hand)
+branch -> PR       ->  pr-<n>.structed-site.pages.dev
+push to `main`     ->  main.structed-site.pages.dev (reviewed lane, nothing live)
 ```
 
-- **Every PR gets its own URL**, `pr-<number>.structed-site.pages.dev`, posted
-  as a comment and updated on every push. It needs no GitHub account, so it is
-  the link to send to anyone reviewing.
-- **`staging` is a long-lived branch** on `staging.structed.ai`, for when
-  something has to sit somewhere stable while several people look at it.
-- **`main` is production.** Nothing else is.
+**`staging` is the trunk.** Commit, push, look at it. No pull request: a
+staging deploy is not a decision anyone needs to approve, and the branch is
+deliberately not protected so a session with nothing but `git` can use it.
+
+**Publishing is its own act, never a merge.** It used to be that a push to
+`main` ran `ship.mjs --production`, which attaches the live domains — so
+merging a pull request *was* the cutover. That shape is gone. Production is
+`.github/workflows/publish.yml` and two ways to start it:
+
+```bash
+gh workflow run publish.yml -f ref=staging -f confirm=www.structed.ai
+```
+
+```bash
+git tag publish-$(date +%Y-%m-%d-%H%M) && git push origin --tags
+```
+
+The second exists because `workflow_dispatch` needs the `workflow` scope and a
+remote session is only guaranteed to have `git`. Both publish the **same
+commit staging is serving**, so what goes live is the artifact that was looked
+at, not a rebuild of a different branch.
+
+After a successful publish the workflow force-moves a `live` tag, so what is in
+production is answerable from a clone: `git rev-parse live`.
+
+**`main` is the reviewed lane, not production.** It gets its own preview URL
+and touches nothing live. Use it for work that wants a second pair of eyes; the
+ruleset requires a pull request to reach it.
+
+**Every PR gets its own URL**, `pr-<number>.structed-site.pages.dev`, updated
+on every push. It needs no GitHub account, so it is the link to send to anyone
+reviewing.
+
+**Staging is closed to crawlers.** A public copy of the marketing site is a
+duplicate of the real one as far as a search engine is concerned.
+`ship.mjs --staging` writes `X-Robots-Tag: noindex, nofollow` and a
+disallow-all `robots.txt` into `dist` *after* the gate has passed, so only that
+upload carries them. Note the zone also serves Cloudflare's managed
+`robots.txt` block ahead of ours, whose `Allow: /` wins a same-specificity
+conflict — the header is what actually does the work.
+
+**Staging is a separate Pages project** (`structed-site-staging`), because a
+Pages custom domain serves the project's *production* deployment and not a
+branch. On one project, `staging.structed.ai` would answer with production.
 
 Deploys are Cloudflare Pages **direct upload**, not the Pages git integration.
 Direct upload does not consume the Free plan's 500 builds/month; a git-connected
 project does, and we deploy on every push to every PR. Someone will eventually
 want to simplify this into the git integration. That trade is convenience for a
 hard monthly ceiling.
+
+## A Pages variable is bound to a deployment
+
+Adding `GITHUB_CLIENT_ID` or any other variable to the Pages project does not
+reach the Functions already running: Cloudflare binds the variables a
+deployment has at the moment it is created. The endpoint keeps reporting the
+old value — in our case `MISCONFIGURED_CLIENT` from a sign-in endpoint whose
+credentials had just been set — until something redeploys. Push to `staging`,
+or push an empty commit; there is nothing to rebuild, the deploy is the point.
+
+The same applies to the contact form's `BREVO_API_KEY` and to anything else
+added later.
+
+## Working from a remote session
+
+A cloud session has `git` and the repository, and nothing else is assumed:
+no Cloudflare token, no `gh` with the `workflow` scope, no browser. That is
+deliberate, and it is why publishing is a tag push rather than a dashboard
+click.
+
+| Want to | Do |
+|---|---|
+| Show work to someone | commit, push `staging`, send staging.structed.ai |
+| Publish | `git tag publish-$(date +%Y-%m-%d-%H%M) && git push origin --tags` |
+| Get a review | branch, open a PR, send its `pr-<n>` URL |
+
+What a remote session **cannot** do, by design: create or change Cloudflare
+resources, read or set repository secrets, and repoint a DNS record that
+already exists. Those need credentials a session does not carry. If one of
+them is genuinely required, say so and stop — do not improvise a path around
+it.
+
+Setting it up once, on the account side: connect GitHub to Claude Code, install
+the Claude GitHub App on the `structed-ai` organisation and grant it
+`structed-site`. After that a cloud session can clone, branch, push and tag.
+Nothing in this repository needs to change for it.
 
 ## The gate
 

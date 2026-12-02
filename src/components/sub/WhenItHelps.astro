@@ -1,0 +1,92 @@
+---
+/**
+ * Two columns on the original: the heading sits alone on the left and the
+ * items run down the right, each closed by a hairline. Rendered as prose in
+ * one column — which is what the migration shipped — it reads as a list of
+ * unrelated subheadings instead of one answer to one question.
+ */
+interface Item {
+  title: string;
+  body: string;
+}
+interface Props {
+  title: string;
+  items: Item[];
+}
+const { title, items } = Astro.props;
+---
+
+<section class="helps">
+  <div class="wrap wrap--sub helps__grid">
+    <h2 class="helps__title">{title}</h2>
+    <dl class="helps__list">
+      {
+        items.map((item) => (
+          <div class="helps__item">
+            <dt>{item.title}</dt>
+            <dd>{item.body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .helps {
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .helps__grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 860px) {
+    .helps__grid {
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      gap: 3.5rem;
+      align-items: start;
+    }
+  }
+
+  .helps__title {
+    margin: 0;
+    font-family: var(--font-display);
+    /* Measured: 48px / 1.06em / -0.03em / 600. */
+    font-size: clamp(1.875rem, 3.6vw, 3rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    color: var(--color-sub-ink);
+  }
+
+  .helps__list {
+    margin: 0;
+  }
+
+  .helps__item {
+    padding-block: 1.25rem;
+    border-bottom: 1px solid rgba(24, 22, 28, 0.12);
+  }
+
+  .helps__item:first-child {
+    padding-top: 0;
+  }
+
+  /* Measured: 22px / 1.2em / 700. */
+  .helps__item dt {
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-sub-ink);
+  }
+
+  /* Measured: 17px / 1.45em. */
+  .helps__item dd {
+    margin: 0.5rem 0 0;
+    font-size: clamp(1rem, 1.3vw, 1.0625rem);
+    line-height: 1.45;
+    color: var(--color-sub-muted);
+  }
+</style>

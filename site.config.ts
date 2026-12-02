@@ -27,6 +27,11 @@ const schema = z.object({
   deploy: z.object({
     project: z.string(),
     domains: z.array(z.string()).nonempty(),
+    /** A Pages custom domain serves the project's PRODUCTION deployment, not a
+     *  branch, so staging cannot be a branch of the live project: it would
+     *  answer with whatever production is. It is its own project whose
+     *  production branch is `staging`. */
+    stagingProject: z.string(),
     staging: z.string(),
   }),
   sitemap: z.object({ exclude: z.array(z.string()) }),
@@ -63,17 +68,24 @@ export default schema.parse({
   deploy: {
     project: 'structed-site',
     domains: ['www.structed.ai', 'structed.ai'],
+    stagingProject: 'structed-site-staging',
     staging: 'staging.structed.ai',
   },
-  sitemap: { exclude: ['/admin', '/404'] },
+  sitemap: { exclude: ['/admin', '/404', '/og-card'] },
   audit: {
     // No page needs JavaScript to render. The allowance is not zero because
-    // two things on every page are JavaScript and have to be: the analytics
-    // loader, and the consent banner that decides whether it may run. The
-    // number is sized to those two and nothing else, so a third site-wide
-    // script trips the gate and has to argue for itself here.
+    // three things on every page are JavaScript and have to be: the analytics
+    // loader, the consent banner that decides whether it may run, and the
+    // nav. The number is sized to those three and nothing else, so a fourth
+    // site-wide script trips the gate and has to argue for itself here.
+    //
+    // The nav is the one that argued. `name="hdr-menu"` makes the two
+    // dropdowns exclusive for free, but nothing closes the last open one
+    // without a script, and a menu that stays open while you read the page
+    // under it is what a visitor reports as broken. 230 bytes: a click
+    // listener and an Escape listener, no framework, no island.
     budgets: {
-      jsBytes: 2_800,
+      jsBytes: 2_900,
       pageBytes: 600_000,
       /**
        * Everything a page pulls in as <video> or <img>, added up. The number
@@ -87,7 +99,7 @@ export default schema.parse({
     },
     // The CMS is an application shell, not a page. It has no title worth
     // checking and must never be indexed, which `_headers` enforces.
-    ignore: ['/admin'],
+    ignore: ['/admin', '/og-card'],
     jsExceptions: [
       {
         route: '/contact',

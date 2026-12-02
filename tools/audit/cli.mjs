@@ -70,11 +70,20 @@ function readArtifact(dir) {
   return out.map((file) => {
     const html = fs.readFileSync(file, 'utf8');
     const route = '/' + path.relative(dir, file).replace(/\.html$/, '').replace(/\/?index$/, '');
-    return makePage(route === '/' ? '/' : route.replace(/\/$/, ''), html, (src) => {
-      if (!src.startsWith('/')) return 0;
-      const f = path.join(dir, src);
-      return fs.existsSync(f) ? fs.statSync(f).size : 0;
-    });
+    return makePage(
+      route === '/' ? '/' : route.replace(/\/$/, ''),
+      html,
+      (src) => {
+        if (!src.startsWith('/')) return 0;
+        const f = path.join(dir, src);
+        return fs.existsSync(f) ? fs.statSync(f).size : 0;
+      },
+      // Only a built artifact can answer "is this file here"; over HTTP a
+      // missing file is a 404 the crawl would have to fetch. Passing null
+      // makes the asset check a no-op in live mode rather than a page of
+      // false failures.
+      (src) => fs.existsSync(path.join(dir, src)),
+    );
   });
 }
 
@@ -102,12 +111,12 @@ async function readLive(origin) {
       process.exitCode = 1;
       continue;
     }
-    out.push(makePage(new URL(u).pathname.replace(/\/$/, '') || '/', html, () => 0));
+    out.push(makePage(new URL(u).pathname.replace(/\/$/, '') || '/', html, () => 0, null));
   }
   return out;
 }
 
-function makePage(route, html, bytesOf) {
+function makePage(route, html, bytesOf, assetExists) {
   const { document } = parseHTML(html);
-  return { route, html, doc: document, bytesOf, cfg };
+  return { route, html, doc: document, bytesOf, assetExists, cfg };
 }

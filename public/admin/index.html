@@ -11,6 +11,10 @@
          uses. An edit here is a commit on a branch and a pull request, so a
          copy change gets the same preview URL and the same audit gate as a code
          change, and can be reverted the same way. -->
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <!-- Pinned. Unpinned, this was "whatever @sveltia/cms published most
+         recently", fetched fresh in the editor's browser: a breaking release
+         arrives unannounced, in a script that holds a GitHub token with write
+         access to this repository. Bump it deliberately. -->
+    <script src="https://unpkg.com/@sveltia/cms@5.1.0/dist/sveltia-cms.js"></script>
   </body>
 </html>

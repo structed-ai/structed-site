@@ -3,11 +3,15 @@ import Base from './Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Video from '../components/Video.astro';
+import WhenItHelps from '../components/sub/WhenItHelps.astro';
+import Methodology from '../components/sub/Methodology.astro';
+import ClosingCta from '../components/sub/ClosingCta.astro';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props { page: CollectionEntry<'landings'> }
 const { page } = Astro.props;
-const { seo, eyebrow, headline, subhead, cta, group, heroVideo } = page.data;
+const { seo, eyebrow, headline, subhead, cta, group, heroVideo, heroImage, whenItHelps, methodology, closing } =
+  page.data;
 
 /**
  * /use-cases and /for were measured on the warm off-white palette with the
@@ -17,12 +21,12 @@ const { seo, eyebrow, headline, subhead, cta, group, heroVideo } = page.data;
 const surface = group === 'lp' ? 'page' : 'sub';
 const ctaClass = surface === 'sub' ? 'btn btn--violet' : 'btn btn--cta';
 ---
-<Base title={seo.title} description={seo.description} ogImage={seo.ogImage ?? '/images/og-cover.jpg'} noindex={seo.noindex} surface={surface}>
+<Base title={seo.title} description={seo.description} ogImage={seo.ogImage} noindex={seo.noindex} surface={surface}>
   <Header slot="header" />
   <Footer slot="footer" />
 
   <section class={`lhero lhero--${surface}`}>
-    <div class={`wrap lhero__grid ${heroVideo ? 'lhero__grid--media' : ''}`}>
+    <div class={`wrap ${surface === 'sub' ? 'wrap--sub' : ''} lhero__grid ${heroVideo || heroImage ? 'lhero__grid--media' : ''}`}>
       <div>
         {eyebrow && <p class="lhero__eyebrow">{eyebrow}</p>}
         <h1 class="lhero__h1">{headline}</h1>
@@ -30,8 +34,29 @@ const ctaClass = surface === 'sub' ? 'btn btn--violet' : 'btn btn--cta';
         <a class={`${ctaClass} lhero__cta`} href={cta.href} target="_blank" rel="noopener">{cta.label}</a>
       </div>
       {heroVideo && <Video {...heroVideo} fit="cover" radius="var(--radius-card)" />}
+      {heroImage && (
+        <img
+          class="lhero__photo"
+          src={heroImage.src}
+          width={heroImage.width}
+          height={heroImage.height}
+          alt={heroImage.alt}
+          decoding="async"
+        />
+      )}
     </div>
   </section>
+
+  {whenItHelps && <WhenItHelps title={whenItHelps.title} items={whenItHelps.items} />}
+  {methodology && (
+    <Methodology
+      eyebrow={methodology.eyebrow}
+      title={methodology.title}
+      lede={methodology.lede}
+      items={methodology.items}
+    />
+  )}
+  {closing && <ClosingCta title={closing.title} cta={cta} />}
 
   {group === 'lp' ? (
     <slot />
@@ -47,7 +72,16 @@ const ctaClass = surface === 'sub' ? 'btn btn--violet' : 'btn btn--cta';
 </Base>
 
 <style>
-  .lhero { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  .lhero__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 520 / 360;
+    object-fit: cover;
+    border-radius: var(--radius-sub-card);
+  }
+
+  .lhero { padding-block: clamp(2.5rem, 5vw, 4rem); }
   .lhero__grid { display: grid; gap: 2.5rem; align-items: center; }
   @media (min-width: 980px) {
     .lhero__grid--media { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 3.5rem; }
@@ -56,18 +90,22 @@ const ctaClass = surface === 'sub' ? 'btn btn--violet' : 'btn btn--cta';
     margin: 0 0 1rem;
     font-family: var(--font-ui);
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .lhero--sub .lhero__eyebrow { color: var(--color-sub-eyebrow); }
   .lhero--page .lhero__eyebrow { color: var(--color-muted); }
 
-  .lhero__h1 { margin: 0; line-height: 1.1; }
+  .lhero__h1 { margin: 0; line-height: 1.1; font-family: var(--font-display); }
   .lhero--page .lhero__h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.01em; }
-  .lhero--sub .lhero__h1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 500; letter-spacing: -0.035em; }
+  /* Measured: 64px / 1.04em / -0.035em / 500. The weight is the surprise —
+     these pages set their h1 lighter than the homepage sets its h2. */
+  .lhero--sub .lhero__h1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; }
 
-  .lhero__sub { margin: 1.25rem 0 0; font-size: 1.125rem; line-height: 1.6; max-width: 54ch; }
+  .lhero__sub { margin: 1.5rem 0 0; font-size: 1.125rem; line-height: 1.6; max-width: 46ch; }
+  /* Measured: 20px / 31px. */
+  .lhero--sub .lhero__sub { font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.55; }
   .lhero--sub .lhero__sub { color: var(--color-sub-muted); }
   .lhero--page .lhero__sub { color: var(--color-neutral-dark); }
   .lhero__cta { margin-top: 2rem; }

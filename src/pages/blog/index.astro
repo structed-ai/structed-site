@@ -1,29 +1,60 @@
 ---
 import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
+import Article from '../../layouts/Article.astro';
 
 const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
   (a, b) => b.data.published.valueOf() - a.data.published.valueOf(),
 );
 ---
-<Base
+
+<Article
   title="Blog | Structed"
   description="What we learn running AI discovery interviews at scale: what the agent gets wrong, what the numbers say, and what we changed because of it."
+  heading="Blog"
 >
-  <Header slot="header" />
-  <Footer slot="footer" />
-  <section class="prose">
-    <h1>Blog</h1>
-    {posts.length === 0 && <p>Nothing published yet.</p>}
-    <ul>
-      {posts.map((post) => (
-        <li>
-          <a href={`/blog/${post.id}`}>{post.data.title}</a>
-          <p>{post.data.excerpt}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-</Base>
+  {posts.length === 0 && <p>Nothing published yet.</p>}
+  {
+    posts.length > 0 && (
+      <ul class="posts">
+        {posts.map((post) => (
+          <li>
+            <a href={`/blog/${post.id}`}>{post.data.title}</a>
+            <p>{post.data.excerpt}</p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Article>
+
+<style>
+  .posts {
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .posts li {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .posts li:last-child {
+    border-bottom: 0;
+  }
+  .posts a {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .posts a:hover {
+    text-decoration: underline;
+  }
+  .posts p {
+    margin: 0.375rem 0 0;
+    color: var(--color-muted);
+  }
+</style>

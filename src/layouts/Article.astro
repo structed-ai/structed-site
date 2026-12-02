@@ -1,0 +1,38 @@
+---
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+/**
+ * The shell for a page that is a document rather than a composition: the blog
+ * index, a post, a legal page.
+ *
+ * All three repeated the same Base + Header + Footer + `<article class="prose">`
+ * and all three shipped without a container, so the text ran from the left edge
+ * of the window to the right with no padding at the top. One layout, so the
+ * next document page cannot forget.
+ */
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  /** The dateline under the heading: published, effective, last updated. */
+  meta?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+const { title, description, heading, meta, ogImage, noindex } = Astro.props;
+---
+
+<Base title={title} description={description} ogImage={ogImage} noindex={noindex}>
+  <Header slot="header" />
+  <Footer slot="footer" />
+
+  <section class="page">
+    <article class="wrap wrap--prose prose">
+      <h1>{heading}</h1>
+      {meta && <p class="meta">{meta}</p>}
+      <slot />
+    </article>
+  </section>
+</Base>

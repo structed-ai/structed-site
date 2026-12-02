@@ -1,0 +1,77 @@
+name: Publish to production
+
+# Publishing is a decision, so it is never a side effect of a merge. It is this
+# workflow and nothing else.
+#
+# Two triggers, on purpose. `workflow_dispatch` is the button, and it needs the
+# `workflow` scope on whoever runs it. A tag push needs only git, which is all
+# a remote Claude session is guaranteed to have, so the same job can be started
+# from a machine with no browser and no gh auth:
+#
+#   gh workflow run publish.yml -f ref=staging -f confirm=www.structed.ai
+#   git tag publish-2026-11-30-2200 && git push origin publish-2026-11-30-2200
+#
+# The tag is also the record: it says which commit went live and when, which a
+# branch pointer cannot, because a branch moves.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit, branch or tag to publish. Default: what staging is serving.'
+        default: staging
+        required: true
+      confirm:
+        description: 'Type www.structed.ai to confirm this goes to the live domain'
+        required: true
+  push:
+    tags: ['publish-*']
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # The token lives here, not in repo secrets. Add a required reviewer on this
+    # environment and a publish waits for a human without any change to this
+    # file.
+    environment: production
+    steps:
+      # A typed confirmation on the button; a tag push is its own confirmation,
+      # since nobody creates `publish-...` by accident.
+      - name: Check the confirmation
+        if: github.event_name == 'workflow_dispatch' && inputs.confirm != 'www.structed.ai'
+        run: |
+          echo "confirm was '${{ inputs.confirm }}', expected 'www.structed.ai'." >&2
+          echo "Nothing was published." >&2
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref }}
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+      - name: Say what is about to go live
+        run: |
+          echo "commit:  $(git rev-parse HEAD)"
+          echo "subject: $(git log -1 --pretty=%s)"
+
+      - env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/ship.mjs --production
+
+      # A moving tag, so "what is live" is answerable from a clone with no
+      # access to Cloudflare: `git rev-parse live`.
+      - name: Move the `live` tag
+        run: |
+          git tag -f live "$(git rev-parse HEAD)"
+          git push -f origin live

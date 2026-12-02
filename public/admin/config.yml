@@ -3,51 +3,36 @@
 backend:
   name: github
   repo: structed-ai/structed-site
-  branch: main
-  # Every save opens a pull request instead of committing to main, which is what
-  # gives a copy change a preview URL before anyone sees it in production.
+  # `staging` is the trunk, so that is what the editor writes to. Pointed at
+  # `main` it wrote to the reviewed lane, where the ruleset requires a pull
+  # request — every save would have needed one, and nothing Marina saved would
+  # have reached staging.structed.ai at all.
+  branch: staging
+  # Where the OAuth dance happens. It is this site's own Pages Function
+  # (functions/admin-auth), not a separate Worker, so there is nothing extra
+  # to deploy. The GitHub OAuth App's callback must be
+  # <base_url>/admin-auth/callback, which is why base_url names one host
+  # rather than following whichever origin the editor is open on. Change both
+  # together at the cutover if the editor should live on www.
+  base_url: https://staging.structed.ai
+  auth_endpoint: admin-auth/auth
   open_authoring: false
   squash_merges: true
 
-publish_mode: editorial_workflow
+# No editorial_workflow. It makes every save a pull request, which was right
+# when the editor wrote to `main` and is wrong now: `staging` is the trunk
+# precisely so a copy change does not need a review. A save commits, the
+# deploy runs, staging.structed.ai has it a minute later. Publishing to the
+# live site is still a separate, deliberate act.
 media_folder: public/images/uploads
 public_folder: /images/uploads
 
 collections:
-  - name: landings
-    label: Landing pages
-    folder: src/content/landings
-    extension: mdx
-    format: frontmatter
-    create: true
-    slug: '{{slug}}'
-    preview_path: '{{group}}/{{slug}}'
-    fields:
-      - { name: group, label: Section, widget: select, options: [use-cases, for, lp] }
-      - { name: draft, label: Draft, widget: boolean, default: true }
-      - { name: updated, label: Last updated, widget: datetime, date_format: YYYY-MM-DD, time_format: false }
-      - { name: eyebrow, label: Eyebrow, widget: string, required: false, hint: Three or four words above the headline }
-      - { name: headline, label: Headline, widget: string }
-      - { name: subhead, label: Subhead, widget: text }
-      - name: cta
-        label: Button
-        widget: object
-        fields:
-          - { name: label, label: Button text, widget: string }
-          - { name: href, label: Button link, widget: string }
-      - name: seo
-        label: Search and sharing
-        widget: object
-        fields:
-          # The length limits are the build's limits. Enforcing them here means
-          # the error arrives while the writer is still in the editor, not as a
-          # red cross on a pull request twenty minutes later.
-          - { name: title, label: Page title, widget: string, pattern: ['^.{10,65}$', 'Between 10 and 65 characters, and different from every other page'] }
-          - { name: description, label: Search description, widget: text, pattern: ['^.{50,160}$', 'Between 50 and 160 characters'] }
-          - { name: ogImage, label: Share image, widget: image, required: false }
-          - { name: noindex, label: Hide from search engines, widget: boolean, default: false }
-      - { name: body, label: Page content, widget: markdown }
-
+  # Landing pages are deliberately NOT here. They are design: a landing carries
+  # heroImage, whenItHelps, methodology and closing, structures the editor has
+  # no sensible form for, and the editor writes back only the fields it knows
+  # about. One save on a typo would have taken the rest of the page with it.
+  # They are edited in the repository, by whoever is changing the design.
   - name: blog
     label: Blog
     folder: src/content/blog
@@ -64,6 +49,7 @@ collections:
       - { name: author, label: Author, widget: string, default: Structed }
       - { name: tags, label: Tags, widget: list, required: false }
       - { name: draft, label: Draft, widget: boolean, default: true }
+      - { name: source, label: Source, widget: hidden, required: false }
       - name: seo
         label: Search and sharing
         widget: object

@@ -1,0 +1,24 @@
+name: Workflow lint
+
+# Nothing checked these files. A workflow with a typo in it does not fail —
+# it simply never runs, and the first sign is something that should have
+# happened and did not. actionlint reads the syntax, the expressions and the
+# shell inside every `run:` block.
+
+on:
+  pull_request:
+    paths: ['.github/workflows/**']
+  push:
+    branches: [main, staging]
+    paths: ['.github/workflows/**']
+  workflow_dispatch:
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color

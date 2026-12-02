@@ -1,0 +1,79 @@
+---
+/**
+ * The black full-bleed band under the hero video. A yellow pill, one heading,
+ * and a single sentence whose first clause is yellow.
+ */
+interface Props {
+  id?: string;
+  badge: string;
+  title: string;
+  ledeHighlight?: string;
+  ledeRest?: string;
+}
+const { id, badge, title, ledeHighlight, ledeRest } = Astro.props;
+---
+
+<section class="band" id={id}>
+  <div class="wrap band__inner">
+    <p class="band__badge">{badge}</p>
+    <h2 class="band__title">{title}</h2>
+    {
+      (ledeHighlight || ledeRest) && (
+        <p class="band__lede">
+          {ledeHighlight && <span class="band__hi">{ledeHighlight}</span>}
+          {ledeRest}
+        </p>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .band {
+    background: var(--color-band-black);
+    padding-block: 1.75rem 2rem;
+  }
+
+  .band__inner {
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    text-align: center;
+  }
+
+  .band__badge {
+    margin: 0;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-cta);
+    color: var(--color-cta-ink);
+    font-family: var(--font-ui);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .band__title {
+    margin: 0;
+    max-width: 24ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.6vw, 3.125rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: #ffffff;
+    text-wrap: balance;
+  }
+
+  .band__lede {
+    margin: 0;
+    max-width: 78ch;
+    font-size: clamp(0.9375rem, 1.3vw, 1.0625rem);
+    line-height: 1.5;
+    color: #ffffff;
+  }
+
+  .band__hi {
+    color: var(--color-ticker-highlight);
+  }
+</style>

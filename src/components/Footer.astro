@@ -1,18 +1,145 @@
 ---
 import site from '../../site.config.ts';
+
+/**
+ * The lilac footer: the mark, three link columns, and the company's statutory
+ * details. The registration lines are not decoration — a UK limited company
+ * has to publish them — so they are text, not an image, and they stay even
+ * when the layout is narrow.
+ */
 const year = new Date().getUTCFullYear();
+
+const columns = [
+  {
+    heading: `${site.name.toUpperCase()} on social media`,
+    links: [
+      { label: 'Instagram', href: site.social.instagram, external: true },
+      { label: 'LinkedIn', href: site.social.linkedin, external: true },
+      { label: 'Blog', href: '/blog', external: false },
+    ],
+  },
+  {
+    heading: 'Contacts',
+    links: [
+      { label: site.contact.sales, href: `mailto:${site.contact.sales}`, external: false },
+      { label: site.contact.support, href: `mailto:${site.contact.support}`, external: false },
+    ],
+  },
+  {
+    heading: 'Legal pages',
+    links: [
+      { label: 'Privacy Policy', href: '/legal-pages/privacy-policy', external: false },
+      { label: 'Terms of Service', href: '/legal-pages/terms-of-service', external: false },
+      { label: 'Cookie Policy', href: '/legal-pages/cookie-policy', external: false },
+    ],
+  },
+];
 ---
+
 <footer class="site-footer">
-  <nav aria-label="Footer">
-    <a href="/blog">Blog</a>
-    <a href="/legal-pages/privacy-policy">Privacy policy</a>
-    <a href="/legal-pages/terms-of-service">Terms of service</a>
-    <a href="/legal-pages/cookie-policy">Cookie policy</a>
-  </nav>
-  <nav aria-label="Social">
-    {Object.entries(site.social).map(([name, href]) => (
-      <a href={href} rel="me noopener">{name}</a>
-    ))}
-  </nav>
-  <p>© {year} {site.name}</p>
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__top">
+      <img
+        class="site-footer__mark"
+        src="/images/logo-mark.png"
+        width="160"
+        height="160"
+        alt={`${site.name} logo`}
+        loading="lazy"
+        decoding="async"
+      />
+      {
+        columns.map((column) => (
+          <nav class="site-footer__col" aria-label={column.heading}>
+            <p class="site-footer__heading">{column.heading}</p>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'me noopener' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div class="site-footer__legal">
+      <p>© {year} STRUCTED AI LTD. All rights reserved.</p>
+      <p>
+        STRUCTED AI LTD is registered in England and Wales under company number 16667416.
+      </p>
+      <p>Registered office: 15, The Green, Hackbridge, London, United Kingdom</p>
+    </div>
+  </div>
 </footer>
+
+<style>
+  .site-footer {
+    background: var(--color-footer);
+    padding-block: 2rem;
+  }
+
+  .site-footer__top {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 760px) {
+    .site-footer__top {
+      grid-template-columns: auto repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+      align-items: start;
+    }
+  }
+
+  .site-footer__mark {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .site-footer__heading {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .site-footer__col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .site-footer__col a {
+    font-size: 0.875rem;
+    color: var(--color-neutral-dark);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .site-footer__col a:hover {
+    color: var(--color-violet-deep);
+  }
+
+  .site-footer__legal {
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .site-footer__legal p {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+</style>
