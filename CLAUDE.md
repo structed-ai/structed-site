@@ -98,6 +98,30 @@ project does, and we deploy on every push to every PR. Someone will eventually
 want to simplify this into the git integration. That trade is convenience for a
 hard monthly ceiling.
 
+## Working from a remote session
+
+A cloud session has `git` and the repository, and nothing else is assumed:
+no Cloudflare token, no `gh` with the `workflow` scope, no browser. That is
+deliberate, and it is why publishing is a tag push rather than a dashboard
+click.
+
+| Want to | Do |
+|---|---|
+| Show work to someone | commit, push `staging`, send staging.structed.ai |
+| Publish | `git tag publish-$(date +%Y-%m-%d-%H%M) && git push origin --tags` |
+| Get a review | branch, open a PR, send its `pr-<n>` URL |
+
+What a remote session **cannot** do, by design: create or change Cloudflare
+resources, read or set repository secrets, and repoint a DNS record that
+already exists. Those need credentials a session does not carry. If one of
+them is genuinely required, say so and stop — do not improvise a path around
+it.
+
+Setting it up once, on the account side: connect GitHub to Claude Code, install
+the Claude GitHub App on the `structed-ai` organisation and grant it
+`structed-site`. After that a cloud session can clone, branch, push and tag.
+Nothing in this repository needs to change for it.
+
 ## The gate
 
 `tools/audit/` runs on every PR and every deploy. **Every check in it exists

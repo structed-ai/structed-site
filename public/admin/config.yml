@@ -3,7 +3,11 @@
 backend:
   name: github
   repo: structed-ai/structed-site
-  branch: main
+  # `staging` is the trunk, so that is what the editor writes to. Pointed at
+  # `main` it wrote to the reviewed lane, where the ruleset requires a pull
+  # request — every save would have needed one, and nothing Marina saved would
+  # have reached staging.structed.ai at all.
+  branch: staging
   # Every save opens a pull request instead of committing to main, which is what
   # gives a copy change a preview URL before anyone sees it in production.
   open_authoring: false
