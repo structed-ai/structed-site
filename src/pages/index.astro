@@ -142,6 +142,18 @@ const h1Marked = hero.h1.slice(underlineAt);
     transform: rotate(-1deg);
   }
 
+  /* On a phone the headline takes three lines and the marked words land on the
+     last one, where a 7px rule 0.02em below the baseline crosses the descender
+     of the y. The offset is in em on purpose: the headline is a clamp, so a
+     fixed px would be right at one width only. */
+  @media (max-width: 899px) {
+    .mark::after {
+      bottom: -0.13em;
+      height: 5px;
+      border-radius: 5px;
+    }
+  }
+
   /* Two blocks, not one paragraph: a heavy line that carries the claim and a
      quiet line that lists what you do not have to do. */
   .hero__lead {
@@ -161,7 +173,7 @@ const h1Marked = hero.h1.slice(underlineAt);
   .hero__note {
     margin: 0.875rem 0 0;
     max-width: 80ch;
-    font-size: 0.9375rem;
+    font-size: var(--text-sm);
     line-height: 1.5;
     color: var(--color-muted);
   }

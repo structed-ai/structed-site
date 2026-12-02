@@ -54,7 +54,7 @@ const { title, lede, plans, id = 'pricing' } = Astro.props;
     margin: 0.75rem auto 0;
     max-width: 52ch;
     text-align: center;
-    font-size: 0.9375rem;
+    font-size: var(--text-sm);
     font-weight: 600;
     color: var(--color-pricing-sub);
   }
@@ -76,10 +76,12 @@ const { title, lede, plans, id = 'pricing' } = Astro.props;
   .plan__for { margin: 0.375rem 0 0; font-weight: 600; }
   .plan__price { margin: 1.25rem 0 0; display: flex; align-items: baseline; gap: 0.375rem; }
   .plan__price span { font-family: var(--font-display); font-size: 2.75rem; font-weight: 800; letter-spacing: -0.03em; }
-  .plan__price small { color: var(--color-muted); }
+  /* `<small>` is 0.8em by default, which put the cadence at 12.8px next to a
+     44px price — a size nobody chose, on the most-read element of the page. */
+  .plan__price small { font-size: var(--text-xs); color: var(--color-muted); }
   .plan__quota { margin: 0.25rem 0 0; font-weight: 700; color: var(--color-plan-feature); }
   .plan--pro .plan__quota { color: var(--color-plan-feature-pro); }
   .plan__features { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
-  .plan__features li { color: var(--color-neutral-dark); font-size: 0.9375rem; line-height: 1.5; }
+  .plan__features li { color: var(--color-neutral-dark); font-size: var(--text-sm); line-height: 1.5; }
   .plan__cta { margin-top: 1.75rem; width: 100%; border-radius: var(--radius-pill); }
 </style>

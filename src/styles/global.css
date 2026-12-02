@@ -98,6 +98,16 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-ui: "Switzer", "Inter", ui-sans-serif, system-ui, sans-serif;
 
+  /* Body sizes, named so the next person picks from a set instead of adding
+     a fifth. The page had five: 17, 16, 15, 14 and 12.8 — and the 12.8 was
+     the browser's default for <small>, which nobody chose, sitting next to
+     the price. Headings keep their own measured clamps; this is only the
+     running text. */
+  --text-lg: 1.0625rem;
+  --text-md: 1rem;
+  --text-sm: 0.9375rem;
+  --text-xs: 0.875rem;
+
   --radius-pill: 999px;
   --radius-button: 30px;
   --radius-card: 26px;
@@ -334,7 +344,7 @@ h3 {
 
 .prose .meta {
   margin: 0.75rem 0 0;
-  font-size: 0.875rem;
+  font-size: var(--text-xs);
   color: var(--color-muted);
 }
 
