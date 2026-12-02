@@ -14,11 +14,12 @@ serves a 404 to everyone for as long as it takes someone to notice.
 - [ ] `staging.structed.ai` has been up for long enough that someone other than
       the person who built it has clicked through every page on a phone and on a
       laptop.
-- [ ] **The contact form has been submitted on staging and the mail arrived.**
-      Framer's form posted into Framer. The moment DNS moves, their endpoint is
-      gone, and a form that silently stops delivering is the failure nobody
-      notices for a month. `functions/api/contact.ts` needs `BREVO_API_KEY`,
-      `CONTACT_TO` and `CONTACT_FROM` set on the Pages project.
+- [x] **The contact form.** Resolved by not having one. Framer's form posted
+      into Framer, so it dies at the cutover either way; the replacement needed
+      `BREVO_API_KEY`, `CONTACT_TO` and `CONTACT_FROM`, which were never set, so
+      it answered 503 and accepted messages that went nowhere. `/contact` now
+      gives the two addresses. `functions/api/contact.ts` is still here for
+      whenever the form is worth the three variables.
 - [ ] Analytics confirmed firing on staging: GTM container `GTM-PCZCB6JV` loads
       and reports. Note that Amplitude is **already broken in production** on
       the Framer site, blocked by an SRI hash mismatch that then throws inside
@@ -35,7 +36,8 @@ serves a 404 to everyone for as long as it takes someone to notice.
    expected and resolves itself.
 3. In Cloudflare DNS, point `www` and the apex at the Pages project. Proxy on.
 4. Watch `pnpm audit:live https://www.structed.ai` until it is clean.
-5. Submit the contact form on the live site once, and confirm the mail.
+5. Send a message to the address on `/contact` and confirm it arrives. The
+   mailbox is the contact path now; nothing on the site queues anything.
 
 ## After
 
