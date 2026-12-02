@@ -9,6 +9,7 @@
  * Scenarios live in tools/demos/<scenario>.mjs and export
  * { name, viewport, steps(page) }.
  */
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -63,11 +64,29 @@ try {
   await context.close();
   await browser.close();
   if (video) {
-    const dest = path.join(outDir, `${scenario}.webm`);
-    fs.renameSync(video, dest);
-    console.log(`\nrecorded ${dest}`);
-    console.log('  convert and add a poster frame:');
-    console.log(`  ffmpeg -i ${dest} -vf "fps=30" -c:v libx264 -crf 28 public/demo/${scenario}.mp4`);
-    console.log(`  ffmpeg -i ${dest} -vframes 1 public/demo/${scenario}-poster.jpg`);
+    const webm = path.join(outDir, `${scenario}.webm`);
+    fs.renameSync(video, webm);
+    console.log(`\nrecorded ${webm}`);
+
+    // Printing two ffmpeg commands and trusting someone to run them is how a
+    // site ends up serving a .webm with no poster: Safari will not play every
+    // webm, and a video with no poster is a black rectangle until it buffers.
+    // If ffmpeg is here, finish the job.
+    const mp4 = path.join(outDir, `${scenario}.mp4`);
+    const poster = path.join(outDir, `${scenario}-poster.jpg`);
+    const ff = (args) => spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
+
+    if (spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0) {
+      ff(['-i', webm, '-vf', 'fps=30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-movflags', '+faststart', '-an', mp4]);
+      ff(['-i', webm, '-frames:v', '1', '-q:v', '4', poster]);
+      fs.rmSync(webm);
+      const kb = (f) => `${Math.round(fs.statSync(f).size / 1024)} KB`;
+      console.log(`  ${mp4} (${kb(mp4)})`);
+      console.log(`  ${poster} (${kb(poster)})`);
+    } else {
+      console.log('  ffmpeg is not installed, so the .webm is all you get. To finish it:');
+      console.log(`  ffmpeg -i ${webm} -vf "fps=30" -c:v libx264 -crf 28 ${mp4}`);
+      console.log(`  ffmpeg -i ${webm} -frames:v 1 ${poster}`);
+    }
   }
 }

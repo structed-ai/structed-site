@@ -31,13 +31,33 @@ export default {
 ## Record it
 
 ```bash
-pnpm add -D playwright && npx playwright install chromium   # first time only
+npx playwright install chromium        # first time on a machine
 pnpm demo <name> --url https://app.structed.ai
 ```
 
-Output lands in `public/demo/<name>.webm`, plus the two ffmpeg commands to make
-an `.mp4` and a poster frame. Run both: Safari does not play every webm, and a
-video with no poster shows a black rectangle until it buffers.
+Playwright is a devDependency; only the browser has to be fetched per machine.
+
+Output lands in `public/demo/<name>.mp4` with `<name>-poster.jpg` beside it.
+The tool does the conversion itself and deletes the webm — printing two ffmpeg
+commands and trusting someone to run them is how a site ends up serving a webm
+with no poster, which Safari may not play and which shows a black rectangle
+until it buffers. Without ffmpeg on the machine you get the webm and the two
+commands.
+
+## Record against what
+
+A scenario that drives the product needs a way in, and there are only two:
+
+- **A disposable interview link.** A client interview is reachable by its URL,
+  so `DEMO_INTERVIEW_PATH=/interview/<projectId>/chat` is enough with no
+  sign-in. Use an interview created for this; never a real client's.
+- **A saved session**, for anything behind the login — the setup flow, the
+  brief. Sign in once by hand, save Playwright's `storageState` to a file
+  **outside this repository**, and point the scenario at it. The file is a
+  live session: it never gets committed.
+
+The link itself is a credential too: whoever has it can read that interview.
+Keep it in the environment, not in a scenario file.
 
 ## Put it on the site
 
