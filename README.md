@@ -8,7 +8,34 @@ pnpm install
 pnpm dev          # http://localhost:4321
 ```
 
-## Updating staging
+## Updating staging through Claude
+
+The short version: say what should change and where to look. A session reads
+`CLAUDE.md`, works on `staging`, pushes, and the deploy runs itself.
+
+> Change the Pro price to $39 on the pricing block. Push to staging and tell me
+> when it is live.
+
+> The headline on /for/freelancers is too long. Shorten it, keep the meaning,
+> push to staging.
+
+> Record the client-interview demo again, the setup screen changed.
+
+Worth saying in the request, because it saves a round trip:
+
+- **where** — a URL or a section name beats a file path
+- **push to staging**, if you want it live rather than just written
+- **what you will check** — "and tell me the staging link" gets you one
+
+A session needs nothing but the repository: no Cloudflare token, no `gh` with
+the `workflow` scope, no browser. That is deliberate, and it is why a cloud
+session can do this as well as a local one.
+
+What a session cannot do, and will say so rather than improvise: create or
+change Cloudflare resources, read or set repository secrets, publish to the
+live domain, or repoint a DNS record that already exists.
+
+## Updating staging by hand
 
 `staging` is the trunk and `staging.structed.ai` is what it serves. There is no
 pull request and no review: commit, push, look at it a minute later.
