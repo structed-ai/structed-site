@@ -180,19 +180,45 @@ async function handleCallback(request: Request, env: Env): Promise<Response> {
     return outputError('TOKEN_REQUEST_FAILED', env);
   }
 
+  // Read the body once, as text. Parsing straight to JSON loses the body on a
+  // failure, which is how "malformed data" became a dead end: the message said
+  // the response was wrong without saying what arrived.
+  const raw = await response.text().catch(() => '');
   let result: Record<string, string> | undefined;
   try {
-    result = await response.json();
+    result = JSON.parse(raw);
   } catch {
-    /* falls through to MALFORMED_RESPONSE */
+    /* handled below */
   }
 
   const token = result?.access_token;
   const refreshToken = result?.refresh_token;
   const error = result?.error;
 
-  if (!token && !error) return outputError('MALFORMED_RESPONSE', env);
-  return outputHTML({ env, token, refreshToken, error });
+  if (!token && !error) {
+    // Nothing here is secret: the client secret is sent, never returned. A
+    // snippet of what GitHub actually said beats a generic apology, and this
+    // is an admin tool, not a public page.
+    const snippet = raw.replace(/\s+/g, ' ').slice(0, 160);
+    console.error(`admin-auth: token exchange HTTP ${response.status}: ${snippet}`);
+    return outputHTML({
+      env,
+      error: `GitHub answered ${response.status} with: ${snippet || '(empty body)'}`,
+      errorCode: 'MALFORMED_RESPONSE',
+    });
+  }
+
+  // `error` carries GitHub's own code, e.g. `redirect_uri_mismatch`. Pass the
+  // description too, which is the half that says how to fix it.
+  if (!token) {
+    return outputHTML({
+      env,
+      error: result?.error_description ? `${error}: ${result.error_description}` : error,
+      errorCode: 'TOKEN_REQUEST_FAILED',
+    });
+  }
+
+  return outputHTML({ env, token, refreshToken });
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env, params }) => {
