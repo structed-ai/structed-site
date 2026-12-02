@@ -74,12 +74,18 @@ export default schema.parse({
   sitemap: { exclude: ['/admin', '/404'] },
   audit: {
     // No page needs JavaScript to render. The allowance is not zero because
-    // two things on every page are JavaScript and have to be: the analytics
-    // loader, and the consent banner that decides whether it may run. The
-    // number is sized to those two and nothing else, so a third site-wide
-    // script trips the gate and has to argue for itself here.
+    // three things on every page are JavaScript and have to be: the analytics
+    // loader, the consent banner that decides whether it may run, and the
+    // nav. The number is sized to those three and nothing else, so a fourth
+    // site-wide script trips the gate and has to argue for itself here.
+    //
+    // The nav is the one that argued. `name="hdr-menu"` makes the two
+    // dropdowns exclusive for free, but nothing closes the last open one
+    // without a script, and a menu that stays open while you read the page
+    // under it is what a visitor reports as broken. 230 bytes: a click
+    // listener and an Escape listener, no framework, no island.
     budgets: {
-      jsBytes: 2_800,
+      jsBytes: 2_900,
       pageBytes: 600_000,
       /**
        * Everything a page pulls in as <video> or <img>, added up. The number

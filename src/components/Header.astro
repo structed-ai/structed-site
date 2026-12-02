@@ -4,6 +4,13 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
 /**
  * Zero JavaScript, and sticky, as the original was.
  *
+ * The two dropdowns share `name="hdr-menu"`, so the browser closes one when
+ * the other opens: an exclusive accordion, no script. The script below is the
+ * other half — Escape and a click outside — because a menu that only closes
+ * when you click its own summary again is the thing people photograph and
+ * send back as a bug. It is the third site-wide script, so it argues for
+ * itself in site.config.ts against the JS budget.
+ *
  * The dropdowns are <details>, not a hover-only CSS menu. A hover menu works
  * for a mouse and, through :focus-within, for a keyboard — but there is no
  * hover on a touch screen, and a tablet in landscape is wider than this
@@ -37,7 +44,7 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
         {primary.map((item) =>
           item.menu ? (
             <li class="hdr__item hdr__item--has-menu">
-              <details class="hdr__details">
+              <details class="hdr__details" name="hdr-menu">
                 <summary class="hdr__link">{item.label}</summary>
                 <ul class="hdr__menu">
                   {item.menu.map((sub) => (
@@ -67,6 +74,12 @@ import { primary, signIn, tryNow } from '../data/nav.ts';
     </nav>
   </header>
 </div>
+
+<script is:inline>
+  var m = function (f) { document.querySelectorAll('.hdr__details[open]').forEach(f); };
+  addEventListener('click', function (e) { m(function (d) { if (!d.contains(e.target)) d.open = false; }); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') m(function (d) { d.open = false; }); });
+</script>
 
 <style>
   .hdr-sticky {
