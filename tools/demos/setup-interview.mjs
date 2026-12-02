@@ -7,48 +7,51 @@
  *   pnpm demo:login
  *   DEMO_STORAGE_STATE_PATH=~/.structed-demo-session.json pnpm demo setup-interview
  *
- * It fills the form and stops before Continue. Recording the creation of a
- * real project on every run would leave a trail of junk in production, and the
- * frame the site needs is the form being filled, not what happens after.
+ * The labels are the ones **production** shows, which is not the same as the
+ * ones in the app repository: main has already renamed this question to
+ * "Whose requirements do you need to gather?" as part of the organizations
+ * work, and app.structed.ai still asks "What are you working on for your
+ * client?". A demo records what is deployed, so it is written against what is
+ * deployed, and it fails loudly rather than quietly when that changes.
  *
- * The labels below are the app's own, from
- * frontend/src/app/components/generate-interview/generate-interview.component.html.
- * When that screen changes this scenario breaks loudly, which is the point: a
- * demo of an interface the product no longer has is worse than no demo.
+ * It stops after the services appear. Going further means Continue and a
+ * project-details step, and a recording that walks to the end of the wizard
+ * on every run leaves a trail of junk projects in production. The beat the
+ * site needs is the one beat this has: an empty form, a choice, and the
+ * product filling in the rest by itself.
  */
 export default {
   name: 'Setting up an interview',
   viewport: { width: 1280, height: 860 },
 
   async steps(page, { baseURL }) {
-    await page.goto(`${baseURL}/generate-interview`, { waitUntil: 'networkidle' });
+    await page.goto(`${baseURL}/generate-interview`, { waitUntil: 'domcontentloaded' });
 
-    // A saved session that has expired lands on the sign-in screen, and the
-    // recording would be of a login form. Say so instead.
+    // An expired session lands on sign-in, and the recording would be of a
+    // login form. Say which it is instead of timing out on a missing label.
     if (page.url().includes('/sign-in')) {
       throw new Error(
         'The saved session has expired: the app redirected to sign-in. Run `pnpm demo:login` again.',
       );
     }
 
-    await page.getByText('Whose requirements do you need to gather?').waitFor({ timeout: 20_000 });
-    await page.waitForTimeout(1200);
+    await page
+      .getByText('What are you working on for your client?')
+      .waitFor({ state: 'visible', timeout: 25_000 });
+    await page.waitForTimeout(1600);
 
-    const pick = async (placeholder, option) => {
-      await page.getByPlaceholder(placeholder).click();
-      await page.waitForTimeout(700);
-      await page.getByRole('option', { name: option, exact: false }).first().click();
-      await page.waitForTimeout(900);
-    };
+    await page.getByText('Select a category').click();
+    await page.waitForTimeout(1400);
 
-    await pick('Select a category', 'Marketing');
-    await page.waitForTimeout(600);
+    const category = page.getByRole('option', { name: 'Writing & copy', exact: false }).first();
+    await category.waitFor({ state: 'visible', timeout: 10_000 });
+    await category.click();
 
-    const name = page.getByPlaceholder('e.g. Ferrari');
-    await name.click();
-    // Typed, because the keystrokes are what make it read as somebody working.
-    await name.pressSequentially('Autumn campaign', { delay: 45 });
-
-    await page.waitForTimeout(2000);
+    // The services for that category are fetched and rendered: the moment the
+    // form stops being empty is the one worth holding on.
+    await page.getByText('Service', { exact: true }).first().waitFor({ timeout: 15_000 });
+    await page.waitForTimeout(2600);
+    await page.mouse.wheel(0, 320);
+    await page.waitForTimeout(2600);
   },
 };

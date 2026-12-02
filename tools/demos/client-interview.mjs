@@ -32,7 +32,7 @@ export default {
       );
     }
 
-    await page.goto(`${baseURL}${path}`, { waitUntil: 'networkidle' });
+    await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
 
     // The agent's opening question is the first thing worth seeing, so wait for
     // it rather than for a fixed delay: a timeout here records a blank panel.

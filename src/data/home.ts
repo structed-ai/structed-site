@@ -79,12 +79,15 @@ export const steps = [
     mediaSide: 'start' as const,
     media: {
       type: 'video' as const,
-      src: '/demo/interview.mp4',
-      poster: '/demo/interview-poster.jpg',
-      width: 1920,
-      height: 1080,
+      // Recorded against the live product by `pnpm demo setup-interview`, not
+      // carried over from Framer: 145 KB against the original's 2.1 MB, and
+      // re-recordable in a minute when the screen changes.
+      src: '/demo/setup-interview.mp4',
+      poster: '/demo/setup-interview-poster.jpg',
+      width: 1280,
+      height: 860,
       label:
-        'The setup screen: choosing the deliverable, adding context, and copying the interview link.',
+        'The setup screen: choosing a category, and the services for it appearing — long-form B2B content, email copywriting, landing pages and the rest.',
     },
   },
   {

@@ -97,14 +97,24 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 
+let failed;
 try {
   await def.steps(page, { baseURL: flag('url', 'https://app.structed.ai') });
+} catch (err) {
+  // Keep going to the finally block so the browser closes, but remember: a
+  // recording of a scenario that threw is a video of the failure, and in CI
+  // the next step would commit it to the site.
+  failed = err;
 } finally {
   await page.close();
   const video = await page.video()?.path();
   await context.close();
   await browser.close();
-  if (video) {
+  if (video && failed) {
+    fs.rmSync(video, { force: true });
+    console.error(`\nthe scenario failed, so nothing was kept:\n${failed.message}`);
+    process.exitCode = 1;
+  } else if (video) {
     const webm = path.join(outDir, `${scenario}.webm`);
     fs.renameSync(video, webm);
     console.log(`\nrecorded ${webm}`);
@@ -119,7 +129,15 @@ try {
 
     if (spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0) {
       ff(['-i', webm, '-vf', 'fps=30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-movflags', '+faststart', '-an', mp4]);
-      ff(['-i', webm, '-frames:v', '1', '-q:v', '4', poster]);
+      // The poster must be a frame with something on it. Frame zero is the
+      // page before it has rendered — the first run produced a poster that
+      // was 1280x860 of white, which is exactly the black-rectangle problem
+      // the poster exists to prevent, in a different colour. Four fifths of
+      // the way in is the state the demo ends on.
+      const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', webm], { encoding: 'utf8' });
+      const seconds = Number.parseFloat(probe.stdout) || 0;
+      const at = seconds > 1 ? (seconds * 0.8).toFixed(2) : '0';
+      ff(['-ss', at, '-i', webm, '-frames:v', '1', '-q:v', '4', poster]);
       fs.rmSync(webm);
       const kb = (f) => `${Math.round(fs.statSync(f).size / 1024)} KB`;
       console.log(`  ${mp4} (${kb(mp4)})`);
