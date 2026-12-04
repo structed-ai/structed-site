@@ -2,6 +2,11 @@ name: Health
 
 # The site is the only thing a prospect sees before they trust us with an
 # interview. A broken link or an expired page is found here, not by them.
+#
+# It checks staging, because www.structed.ai is still the Framer site: this
+# gate is ours and the old site does not pass it, so every Monday it went red
+# for a reason nobody was going to act on, which is how a check stops being
+# read. Point it back at www at the cutover — `docs/CUTOVER.md` says so too.
 on:
   schedule: [{ cron: '0 7 * * 1' }]
   workflow_dispatch:
@@ -15,4 +20,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: node tools/audit/cli.mjs live https://www.structed.ai
+      - run: node tools/audit/cli.mjs live https://staging.structed.ai

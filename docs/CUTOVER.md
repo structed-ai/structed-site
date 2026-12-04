@@ -41,6 +41,8 @@ serves a 404 to everyone for as long as it takes someone to notice.
 
 ## After
 
+- [ ] Point `health.yml` back at `https://www.structed.ai`. It checks staging
+      while the live domain is still Framer, which does not pass our own gate.
 - [ ] Re-submit the sitemap in Google Search Console. The new one is at
       `/sitemap-index.xml`, not `/sitemap.xml`.
 - [ ] Check Search Console's Coverage a week later. A 301 that was missed shows
