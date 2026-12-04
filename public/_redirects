@@ -1,6 +1,12 @@
 # 301s from the Framer site. A URL that earned anything keeps it only if it
 # redirects; a 404 throws that away.
 #
+# The two campaign pages sat at the root on Framer and are under /lp/ here.
+# These are the URLs that go into ads, emails and posts, so without these two
+# lines the cutover 404s exactly the traffic somebody paid for.
+/make-perfect-brief             /lp/make-perfect-brief             301
+/briefing-is-eating-your-margin /lp/briefing-is-eating-your-margin 301
+
 # The eight posts under /blog/ came with the purchased Draftr template, were
 # never ours, and are not recreated. They go to the blog index rather than
 # being rebuilt.
