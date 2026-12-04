@@ -14,13 +14,21 @@ const needed = Boolean(gtm || ga4);
  *
  * Rendered only when a tag is actually configured. With no analytics there is
  * nothing to consent to, and a banner asking anyway is theatre.
+ *
+ * Granting does not unlock a container that is already running: it loads one
+ * that was never on the page. Consent Mode governs only the tags that
+ * implement it, and the ones in this container do not. Measured on staging
+ * before anyone had answered: `_fbp` and `AMP_*` set, and requests out to
+ * connect.facebook.net, www.facebook.com and api2.amplitude.com. See
+ * Analytics.astro.
  */
 ---
 {needed && (
   <div id="consent" class="consent" hidden role="dialog" aria-live="polite" aria-label="Cookies">
     <p>
-      We use analytics cookies to see which pages people read. Nothing is set
-      until you choose. <a href="/legal-pages/cookie-policy">Cookie policy</a>
+      We use analytics and advertising cookies to see which pages people read.
+      Nothing loads and nothing is set until you choose.
+      <a href="/legal-pages/cookie-policy">Cookie policy</a>
     </p>
     <div class="consent__actions">
       <button type="button" data-consent="denied">Reject non-essential</button>
@@ -39,6 +47,7 @@ const needed = Boolean(gtm || ga4);
       function apply(state) {
         dl.push({ event: 'consent_update', analytics_storage: state, ad_storage: state });
         if (window.gtag) window.gtag('consent', 'update', { analytics_storage: state, ad_storage: state });
+        if (state === 'granted') window.__loadGtm && window.__loadGtm();
       }
 
       var stored;

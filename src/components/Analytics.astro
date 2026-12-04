@@ -6,49 +6,71 @@ const { gtm, ga4, cloudflareToken } = site.analytics;
 // runs for everyone and keeps reporting the numbers that matter even when a
 // visitor declines the rest.
 //
-// GTM and GA4 start denied. Consent.astro is what moves them: it reads the
-// stored answer, honours Global Privacy Control, and otherwise asks. Without
-// that component nothing ever grants consent, which is the state this site
-// shipped in while both policies described a banner that did not exist.
+// **The GTM container is not loaded until consent is granted.** The previous
+// version pushed `default_consent: denied` and then loaded it anyway, on the
+// reasoning that a denied default stops anything firing. That is only true of
+// tags that implement Google's Consent Mode. Measured on staging, before the
+// visitor had touched the banner: `_fbp` set, `AMP_*` set, and requests to
+// connect.facebook.net, www.facebook.com and api2.amplitude.com — the
+// container's Facebook Pixel and Amplitude tags had fired and were sending,
+// while the banner on screen said nothing is set until you choose.
+//
+// Gating the container is the only fix that lives in this repository. Making
+// each tag respect consent is a change inside the GTM container, which is in
+// someone's Google account, not here — and a site should not depend on that
+// being done correctly to keep its own promise.
 ---
-{cloudflareToken && (
-  <script
-    defer
-    src="https://static.cloudflareinsights.com/beacon.min.js"
-    data-cf-beacon={`{"token": "${cloudflareToken}"}`}
-  />
-)}
 
-{gtm && (
-  <script is:inline define:vars={{ gtm }}>
-    window.dataLayer = window.dataLayer || [];
-    // Default to denied, so nothing fires before a choice is made. Google reads
-    // this before any tag runs; setting it after the tag has fired is too late.
-    window.dataLayer.push({
-      event: 'default_consent',
-      analytics_storage: 'denied',
-      ad_storage: 'denied',
-    });
-    if (localStorage.getItem('consent') === 'granted') {
-      window.dataLayer.push({ event: 'consent_granted', analytics_storage: 'granted' });
-    }
-    (function (w, d, s, i) {
-      w[d.readyState ? 'addEventListener' : 'attachEvent'];
-      var f = document.getElementsByTagName(s)[0];
-      var j = document.createElement(s);
-      j.async = true;
-      j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i;
-      f.parentNode.insertBefore(j, f);
-    })(window, document, 'script', gtm);
-  </script>
-)}
+{
+  cloudflareToken && (
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={`{"token": "${cloudflareToken}"}`}
+    />
+  )
+}
 
-{ga4 && !gtm && (
-  <script is:inline define:vars={{ ga4 }}>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('consent', 'default', { analytics_storage: 'denied' });
-    gtag('js', new Date());
-    gtag('config', ga4);
-  </script>
-)}
+{
+  gtm && (
+    <script is:inline define:vars={{ gtm }}>
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'default_consent',
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+      });
+      window.__loadGtm = function () {
+        if (window.__gtmLoaded) return;
+        window.__gtmLoaded = true;
+        var f = document.getElementsByTagName('script')[0];
+        var j = document.createElement('script');
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + gtm;
+        f.parentNode.insertBefore(j, f);
+      };
+    </script>
+  )
+}
+
+{
+  ga4 && !gtm && (
+    <script is:inline define:vars={{ ga4 }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', { analytics_storage: 'denied' });
+      window.__loadGtm = function () {
+        if (window.__gtmLoaded) return;
+        window.__gtmLoaded = true;
+        var j = document.createElement('script');
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtag/js?id=' + ga4;
+        document.head.appendChild(j);
+        gtag('js', new Date());
+        gtag('config', ga4);
+      };
+    </script>
+  )
+}
