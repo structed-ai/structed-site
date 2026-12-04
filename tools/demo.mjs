@@ -30,7 +30,8 @@ const flag = (n, d) => (rest.indexOf(`--${n}`) === -1 ? d : rest[rest.indexOf(`-
 
 if (!scenario) {
   const available = fs.existsSync('tools/demos')
-    ? fs.readdirSync('tools/demos').filter((f) => f.endsWith('.mjs')).map((f) => f.replace(/\.mjs$/, ''))
+    // `_name.mjs` is a helper shared by scenarios, not a scenario.
+    ? fs.readdirSync('tools/demos').filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).map((f) => f.replace(/\.mjs$/, ''))
     : [];
   console.error('usage: pnpm demo <scenario> [--url <base>] [--headed]');
   console.error(available.length ? `scenarios: ${available.join(', ')}` : 'no scenarios in tools/demos yet');

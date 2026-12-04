@@ -1,3 +1,5 @@
+import { requireSignedIn } from './_pointer.mjs';
+
 /**
  * "Set up the interview in 60 seconds" — the first step on the homepage, and
  * the only one of the three whose video is still a re-encoded Framer original.
@@ -29,15 +31,7 @@ export default {
 
     // An expired session lands on sign-in, and the recording would be of a
     // login form. Say which it is instead of timing out on a missing label.
-    if (page.url().includes('/sign-in')) {
-      throw new Error(
-        'The saved session has expired: the app redirected to sign-in. Run `pnpm demo:login` again.',
-      );
-    }
-
-    await page
-      .getByText('What are you working on for your client?')
-      .waitFor({ state: 'visible', timeout: 25_000 });
+    await requireSignedIn(page, page.getByText('What are you working on for your client?'));
     await page.waitForTimeout(1600);
 
     await page.getByText('Select a category').click();
