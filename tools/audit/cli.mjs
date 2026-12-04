@@ -90,15 +90,29 @@ function readArtifact(dir) {
 async function readLive(origin) {
   const { request } = await import('undici');
   const base = new URL(origin);
+  // A sitemap carries canonical URLs, which on a staging copy point at the
+  // production domain — and that domain is not this site. Following them
+  // literally fetched the old Framer site, found no sitemap there, crawled one
+  // page, and then reported every internal link on it as resolving to nothing.
+  // Keep the path, use the origin that was asked for.
+  const here = (loc) => {
+    try {
+      return new URL(new URL(loc).pathname + new URL(loc).search, base).href;
+    } catch {
+      return null;
+    }
+  };
   const res = await request(new URL('/sitemap-index.xml', base).href).catch(() => null);
   let urls = [];
   if (res?.statusCode === 200) {
     const xml = await res.body.text();
-    const maps = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    const maps = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => here(m[1])).filter(Boolean);
     for (const m of maps) {
       const r = await request(m);
       const inner = await r.body.text();
-      urls.push(...[...inner.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]));
+      urls.push(
+        ...[...inner.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => here(x[1])).filter(Boolean),
+      );
     }
   }
   if (!urls.length) urls = [base.href];
