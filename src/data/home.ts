@@ -270,8 +270,8 @@ export const tools = {
         },
         {
           title: 'Claude connector',
-          body: 'Run interviews and read briefs from Claude Desktop.',
-          status: 'soon' as ToolStatus,
+          body: 'Run interviews and read briefs and transcripts from Claude, Claude Code or Cursor.',
+          status: 'available' as ToolStatus,
         },
         {
           title: 'Team workspace',
@@ -341,7 +341,7 @@ export const pricing = {
         'Everything in Pro',
         'Team workspace with shared projects',
         'Research studies: one link, many respondents (beta)',
-        'Coming soon: Claude connector',
+        'Claude connector for Claude, Claude Code and Cursor',
       ],
       cta: { label: 'Talk to us', href: '/contact' },
     },
