@@ -23,7 +23,7 @@ const { title, lede, plans, id = 'pricing' } = Astro.props;
   <div class="wrap">
     <h2 class="plans__title">{title}</h2>
     {lede && <p class="plans__lede">{lede}</p>}
-    <div class="plans__grid">
+    <div class="plans__grid" style={`--plan-count: ${plans.length}`}>
       {plans.map((p) => (
         <article class={`plan ${p.emphasis ? 'plan--pro' : ''}`}>
           <h3 class="plan__name">{p.name}</h3>
@@ -33,7 +33,9 @@ const { title, lede, plans, id = 'pricing' } = Astro.props;
           <ul class="plan__features">
             {p.features.map((f) => <li>{f}</li>)}
           </ul>
-          <a class={`btn ${p.emphasis ? 'btn--deep' : 'btn--cta'} plan__cta`} href={p.cta.href} target="_blank" rel="noopener">{p.cta.label}</a>
+          {p.cta.href.startsWith('http')
+            ? <a class={`btn ${p.emphasis ? 'btn--deep' : 'btn--cta'} plan__cta`} href={p.cta.href} target="_blank" rel="noopener">{p.cta.label}</a>
+            : <a class={`btn ${p.emphasis ? 'btn--deep' : 'btn--cta'} plan__cta`} href={p.cta.href}>{p.cta.label}</a>}
         </article>
       ))}
     </div>
@@ -59,7 +61,9 @@ const { title, lede, plans, id = 'pricing' } = Astro.props;
     color: var(--color-pricing-sub);
   }
   .plans__grid { margin-top: 2rem; max-width: 1080px; margin-inline: auto; display: grid; gap: 1.25rem; }
-  @media (min-width: 820px) { .plans__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  /* One column per plan, so a third tier does not wrap onto its own row. The
+     count comes from the data (`--plan-count`), not a hard-coded 2. */
+  @media (min-width: 820px) { .plans__grid { grid-template-columns: repeat(var(--plan-count, 2), minmax(0, 1fr)); align-items: start; } }
   .plan {
     padding: 1.75rem;
     border-radius: var(--radius-card);

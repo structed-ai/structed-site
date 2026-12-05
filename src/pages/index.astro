@@ -8,10 +8,11 @@ import Band from '../components/sections/Band.astro';
 import HomeSteps from '../components/sections/HomeSteps.astro';
 import PainCards from '../components/sections/PainCards.astro';
 import Plans from '../components/sections/Plans.astro';
+import ToolGrid from '../components/sections/ToolGrid.astro';
 import Marquee from '../components/sections/Marquee.astro';
 import Faq from '../components/sections/Faq.astro';
 import site from '../../site.config.ts';
-import { hero, adapt, steps, pains, pricing, credentials, faq } from '../data/home.ts';
+import { hero, adapt, steps, pains, tools, pricing, credentials, faq } from '../data/home.ts';
 
 /**
  * The page is a sequence of full-bleed bands — white, black, violet wash,
@@ -84,6 +85,8 @@ const h1Marked = hero.h1.slice(underlineAt);
   </section>
 
   <PainCards title={pains.title} items={pains.items} />
+
+  <ToolGrid badge={tools.badge} title={tools.title} lede={tools.lede} stages={tools.stages} />
 
   <Plans title={pricing.title} lede={pricing.lede} plans={pricing.plans} />
 

@@ -1,0 +1,196 @@
+---
+/**
+ * The toolkit, as stages of one project rather than a menu of products.
+ * Every card carries its status, because docs/WRITING.md holds the site to
+ * "a feature described in the present tense exists today": a tool that has not
+ * shipped says so on the card, not in a footnote.
+ *
+ * Static markup only. No page on this site needs JavaScript to render.
+ */
+import type { ToolStatus } from '../../data/home.ts';
+
+interface Tool {
+  title: string;
+  body: string;
+  status: ToolStatus;
+}
+interface Stage {
+  name: string;
+  items: Tool[];
+}
+interface Props {
+  badge: string;
+  title: string;
+  lede: string;
+  stages: Stage[];
+  id?: string;
+}
+const { badge, title, lede, stages, id = 'tools' } = Astro.props;
+
+const statusLabel: Record<ToolStatus, string> = {
+  available: 'Available',
+  beta: 'Beta',
+  soon: 'Coming soon',
+};
+---
+
+<section id={id} class="tools">
+  <div class="wrap">
+    <p class="tools__badge">{badge}</p>
+    <h2 class="tools__title">{title}</h2>
+    <p class="tools__lede">{lede}</p>
+
+    <ol class="tools__stages">
+      {
+        stages.map((stage, i) => (
+          <li class="stage">
+            <h3 class="stage__name">
+              <span class="stage__num">{i + 1}</span>
+              {stage.name}
+            </h3>
+            <ul class="stage__grid">
+              {stage.items.map((tool) => (
+                <li class={`tool tool--${tool.status}`}>
+                  <p class={`tool__status tool__status--${tool.status}`}>{statusLabel[tool.status]}</p>
+                  <h4 class="tool__title">{tool.title}</h4>
+                  <p class="tool__body">{tool.body}</p>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .tools {
+    background: var(--wash-hero);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .tools__badge {
+    margin: 0;
+    text-align: center;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--color-violet-deep);
+  }
+
+  .tools__title {
+    margin: 0.5rem auto 0;
+    max-width: 22ch;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.6vw, 3.125rem);
+    font-weight: 800;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .tools__lede {
+    margin: 0.75rem auto 0;
+    max-width: 52ch;
+    text-align: center;
+    font-size: var(--text-md);
+    color: var(--color-muted);
+  }
+
+  .tools__stages {
+    margin: clamp(1.75rem, 3vw, 2.5rem) auto 0;
+    padding: 0;
+    max-width: var(--container-content);
+    list-style: none;
+    display: grid;
+    gap: clamp(1.5rem, 2.5vw, 2rem);
+  }
+
+  .stage__name {
+    margin: 0 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .stage__num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-violet-deep);
+    color: var(--color-surface);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+
+  .stage__grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  @media (min-width: 720px) {
+    .stage__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .tool {
+    padding: 1.125rem 1.25rem 1.25rem;
+    border-radius: var(--radius-sub-card);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-plan);
+  }
+
+  /* Not shipped yet: present, but visibly quieter than what you can use today. */
+  .tool--soon {
+    background: var(--color-surface-light);
+    box-shadow: none;
+  }
+
+  .tool__status {
+    display: inline-block;
+    margin: 0;
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .tool__status--available {
+    background: var(--color-cta);
+    color: var(--color-cta-ink);
+  }
+
+  .tool__status--beta {
+    background: var(--color-violet);
+    color: var(--color-surface);
+  }
+
+  .tool__status--soon {
+    background: var(--color-border);
+    color: var(--color-neutral-dark);
+  }
+
+  .tool__title {
+    margin: 0.625rem 0 0;
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  .tool__body {
+    margin: 0.375rem 0 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-neutral-dark);
+  }
+</style>

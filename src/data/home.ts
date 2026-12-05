@@ -163,9 +163,139 @@ export const pains = {
   ],
 };
 
+/**
+ * The tools around the interview, in the order a provider uses them on one
+ * project. This is how the toolkit is sold: one chain, not a menu of separate
+ * products (two products behind one button confused people at the agency
+ * launch, structed-app #878).
+ *
+ * `status` is what keeps this honest. docs/WRITING.md: a feature described in
+ * the present tense exists today. Anything not shipped says "Coming soon", and
+ * moves to "Available" only in the commit that follows the release.
+ */
+export type ToolStatus = 'available' | 'beta' | 'soon';
+
+export const tools = {
+  badge: 'TOOLS',
+  title: 'From the first client conversation to an agreed plan',
+  lede: 'Structed started with the interview. These are the tools around it, in the order you use them on a project.',
+  stages: [
+    {
+      name: 'Interview',
+      items: [
+        {
+          title: 'AI discovery interview',
+          body: 'Send one link. The agent asks, follows up, and digs into what this project needs.',
+          status: 'available' as ToolStatus,
+        },
+        {
+          title: 'Voice or text, any language',
+          body: 'Clients speak or type in their own language, whenever suits them.',
+          status: 'available' as ToolStatus,
+        },
+        {
+          title: 'Research studies',
+          body: 'One link, many respondents, each in their own interview. Export reports and transcripts.',
+          status: 'beta' as ToolStatus,
+        },
+      ],
+    },
+    {
+      name: 'Brief',
+      items: [
+        {
+          title: 'Project brief',
+          body: 'A structured brief with gaps and assumptions flagged.',
+          status: 'available' as ToolStatus,
+        },
+        {
+          title: 'Follow-up questions',
+          body: 'What is still open, ready for your next client call.',
+          status: 'available' as ToolStatus,
+        },
+        {
+          title: 'Transcripts and export',
+          body: 'Every answer in full. Brief and transcript as PDF, Markdown or HTML.',
+          status: 'available' as ToolStatus,
+        },
+      ],
+    },
+    {
+      name: 'Estimate and plan',
+      items: [
+        {
+          title: 'Estimate by deliverable',
+          body: 'Tasks and hour ranges for each deliverable, priced at your rate.',
+          status: 'soon' as ToolStatus,
+        },
+        {
+          title: 'Work plan with a Gantt chart',
+          body: 'Phases, durations and dependencies on one timeline.',
+          status: 'soon' as ToolStatus,
+        },
+        {
+          title: 'Additional work',
+          body: 'Related deliverables the client has not asked for yet.',
+          status: 'soon' as ToolStatus,
+        },
+      ],
+    },
+    {
+      name: 'With your client',
+      items: [
+        {
+          title: 'Client page',
+          body: 'Your client sees the estimate, the plan and the status behind one link.',
+          status: 'soon' as ToolStatus,
+        },
+        {
+          title: 'Status updates',
+          body: 'Brief ready, estimate sent, phase done. Your client hears it as it happens.',
+          status: 'soon' as ToolStatus,
+        },
+        {
+          title: 'Follow-up interviews',
+          body: 'A second interview that asks only what is still open.',
+          status: 'soon' as ToolStatus,
+        },
+      ],
+    },
+    {
+      name: 'Around the project',
+      items: [
+        {
+          title: 'Project assistant',
+          body: 'Suggests the next step on each project and starts it for you.',
+          status: 'soon' as ToolStatus,
+        },
+        {
+          title: 'Claude connector',
+          body: 'Run interviews and read briefs from Claude Desktop.',
+          status: 'soon' as ToolStatus,
+        },
+        {
+          title: 'Team workspace',
+          body: 'Colleagues work on the same projects, with seats you control.',
+          status: 'available' as ToolStatus,
+        },
+      ],
+    },
+  ],
+};
+
+/**
+ * DRAFT PRICING, staging only (2026-12-05). The numbers and quotas are a
+ * starting point to be set on staging with Marina before anything is
+ * published to www. The app does not enforce interview quotas yet: that is the
+ * Stripe work in structed-app, designed but not built.
+ *
+ * Removed on purpose: "Interview yourself" (self-interview is switched off in
+ * the app since #878) and "buy extra credits / credits never expire" (the app
+ * has no credits). Put them back only when the app does them.
+ */
 export const pricing = {
   title: 'Let Structed do the work',
-  lede: 'Start with 3 free discovery interviews. Upgrade when you need more.',
+  lede: 'Start with 3 free discovery interviews a month. Upgrade when you need more.',
   plans: [
     {
       name: 'Free',
@@ -174,28 +304,46 @@ export const pricing = {
       cadence: '/ month',
       quota: '3 interviews a month',
       features: [
-        'AI-led discovery interviews and detailed project briefs',
-        'Interview yourself, your clients or your stakeholders',
+        'AI-led discovery interviews by voice or text',
+        'Detailed project brief with gaps flagged',
+        'Follow-up questions for your next client call',
+        'Transcripts and PDF export',
         'No credit card required',
       ],
       cta: { label: 'Start free', href: 'https://app.structed.ai/sign-up' },
     },
     {
       name: 'Pro',
-      forWhom: 'For regular use and multiple projects',
+      forWhom: 'For freelancers running client projects every month',
       price: '$29',
       cadence: '/ month',
       quota: '15 interviews a month',
       features: [
         'Everything in Free',
-        'Buy extra credits any time',
-        'Purchased credits never expire',
+        'Coming soon: estimate and work plan with a Gantt chart',
+        'Coming soon: client page with status updates',
+        'Coming soon: follow-up interviews that build on earlier answers',
       ],
       cta: {
         label: 'Upgrade for $29',
         href: 'https://buy.stripe.com/fZudRb6OG8Vke8GcfK1Jm08',
       },
       emphasis: true,
+    },
+    {
+      name: 'Agency',
+      forWhom: 'For teams that run discovery for many clients',
+      // DRAFT: placeholder price, to be set on staging.
+      price: '$99',
+      cadence: '/ month',
+      quota: '3 seats, 50 interviews a month',
+      features: [
+        'Everything in Pro',
+        'Team workspace with shared projects',
+        'Research studies: one link, many respondents (beta)',
+        'Coming soon: Claude connector',
+      ],
+      cta: { label: 'Talk to us', href: '/contact' },
     },
   ],
 };
@@ -272,7 +420,9 @@ export const faq = [
   {
     q: 'Can I use Structed for internal projects, not just clients?',
     a: [
-      "Yes. You can interview a client, collect requirements from colleagues or stakeholders, or answer the questions yourself when planning a new project. Structed adapts the interview to the work you're doing, whether it's a website, a marketing campaign, a content strategy, or something else.",
+      // CORRECTED (staging, 2026-12-05): dropped "or answer the questions
+      // yourself". The self-interview path is switched off in the app (#878).
+      "Yes. You can interview a client, or collect requirements from colleagues and stakeholders. Structed adapts the interview to the work you're doing, whether it's a website, a marketing campaign, a content strategy, or something else.",
     ],
   },
   {
@@ -288,8 +438,9 @@ export const faq = [
     // interviews a month. Of the two, the pricing block is what we charge.
     q: 'How many clients and projects can I run?',
     a: [
-      'There is no limit on how many different clients or projects you use Structed for. What the plan sets is how many interviews you run each month: 3 on Free, 15 on Pro.',
-      'On Pro you can buy extra credits at any time, and purchased credits never expire.',
+      // CORRECTED (staging, 2026-12-05): the credits sentence is gone. The app
+      // has no credits; it comes back if the Stripe work adds them.
+      'There is no limit on how many different clients or projects you use Structed for. What the plan sets is how many interviews you run each month: 3 on Free, 15 on Pro, 50 on Agency.',
     ],
   },
   {
