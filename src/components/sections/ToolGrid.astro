@@ -6,6 +6,13 @@
  * shipped says so on the card, not in a footnote.
  *
  * Static markup only. No page on this site needs JavaScript to render.
+ *
+ * **Available carries no mark.** It is the default, and marking the default
+ * means marking seven of the fifteen cards — in the yellow this site uses for
+ * "press this", which is how a section with one button ended up with seven
+ * things louder than it. A card with no mark is available; only the two
+ * exceptions say anything, and they say it quietly, after the name rather
+ * than above it, so each card leads with what the thing is.
  */
 import type { ToolStatus } from '../../data/home.ts';
 
@@ -27,8 +34,7 @@ interface Props {
 }
 const { badge, title, lede, stages, id = 'tools' } = Astro.props;
 
-const statusLabel: Record<ToolStatus, string> = {
-  available: 'Available',
+const statusLabel: Partial<Record<ToolStatus, string>> = {
   beta: 'Beta',
   soon: 'Coming soon',
 };
@@ -51,8 +57,14 @@ const statusLabel: Record<ToolStatus, string> = {
             <ul class="stage__grid">
               {stage.items.map((tool) => (
                 <li class={`tool tool--${tool.status}`}>
-                  <p class={`tool__status tool__status--${tool.status}`}>{statusLabel[tool.status]}</p>
-                  <h4 class="tool__title">{tool.title}</h4>
+                  <h4 class="tool__title">
+                    {tool.title}
+                    {statusLabel[tool.status] && (
+                      <span class={`tool__mark tool__mark--${tool.status}`}>
+                        {statusLabel[tool.status]}
+                      </span>
+                    )}
+                  </h4>
                   <p class="tool__body">{tool.body}</p>
                 </li>
               ))}
@@ -156,35 +168,36 @@ const statusLabel: Record<ToolStatus, string> = {
     box-shadow: none;
   }
 
-  .tool__status {
-    display: inline-block;
-    margin: 0;
-    padding: 0.125rem 0.625rem;
-    border-radius: var(--radius-pill);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-
-  .tool__status--available {
-    background: var(--color-cta);
-    color: var(--color-cta-ink);
-  }
-
-  .tool__status--beta {
-    background: var(--color-violet);
-    color: var(--color-surface);
-  }
-
-  .tool__status--soon {
-    background: var(--color-border);
-    color: var(--color-neutral-dark);
-  }
-
   .tool__title {
-    margin: 0.625rem 0 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
     font-size: var(--text-lg);
     font-weight: 700;
+  }
+
+  /* One mark, two colours, no fill. A filled chip is as loud as a button and
+     these are not buttons. */
+  .tool__mark {
+    flex: none;
+    padding: 0.0625rem 0.4375rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .tool__mark--beta {
+    color: var(--color-violet-deep);
+  }
+
+  .tool__mark--soon {
+    color: var(--color-muted);
   }
 
   .tool__body {
