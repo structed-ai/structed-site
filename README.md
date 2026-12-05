@@ -19,7 +19,11 @@ The short version: say what should change and where to look. A session reads
 > The headline on /for/freelancers is too long. Shorten it, keep the meaning,
 > push to staging.
 
-> Record the client-interview demo again, the setup screen changed.
+> Record the setup demo again, the category list changed. I logged in just now.
+
+Demos are the exception to "a session needs nothing but the repository": one
+behind the login needs a session saved that same day, because the token lasts
+24 hours. Say that you have just logged in, or expect to be asked for it.
 
 Worth saying in the request, because it saves a round trip:
 

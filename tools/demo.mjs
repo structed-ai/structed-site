@@ -20,6 +20,7 @@
  * repository and it is never committed.
  */
 import { spawnSync } from 'node:child_process';
+import { sessionExpiry, relative } from './session-expiry.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -71,7 +72,7 @@ function storageState() {
   const inline = process.env.DEMO_STORAGE_STATE;
   if (inline) {
     try {
-      return JSON.parse(inline);
+      return { value: JSON.parse(inline), from: 'the DEMO_STORAGE_STATE secret' };
     } catch {
       console.error('DEMO_STORAGE_STATE is set but is not valid JSON.');
       process.exit(2);
@@ -85,11 +86,35 @@ function storageState() {
     console.error('Make one with: pnpm demo:login');
     process.exit(2);
   }
-  return resolved;
+  return { value: resolved, from: resolved };
 }
 
-const session = storageState();
-if (session) console.log('· using a saved session');
+const saved = storageState();
+const session = saved?.value;
+
+/**
+ * Refuse a dead session here, where it costs nothing, instead of letting the
+ * browser launch and record the sign-in page. The token is a 24-hour one, so
+ * this is the ordinary case on any day but the day of the login, and a
+ * scenario behind the login has no other way to fail that reads correctly.
+ */
+if (saved) {
+  const state =
+    typeof session === 'string' ? JSON.parse(fs.readFileSync(session, 'utf8')) : session;
+  const expiry = sessionExpiry(state);
+  if (expiry?.expired) {
+    console.error(`The saved session expired ${relative(expiry.exp)} (${expiry.exp.toISOString()}).`);
+    console.error(`It came from ${saved.from}.`);
+    console.error('Sign in again with `pnpm demo:login`, and update the');
+    console.error('DEMO_STORAGE_STATE secret from the new file if this is going to run in CI.');
+    process.exit(2);
+  }
+  console.log(
+    expiry
+      ? `· using a saved session, good ${relative(expiry.exp)}`
+      : '· using a saved session (no expiry to read)',
+  );
+}
 
 const browser = await chromium.launch({ headless: !rest.includes('--headed') });
 const context = await browser.newContext({
