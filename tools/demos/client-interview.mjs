@@ -6,16 +6,21 @@ import { installPointer, pointerClick } from './_pointer.mjs';
  * on — it is the hero video — and the file serving it today is a re-encode of
  * a Framer original that nobody can re-make.
  *
- * It needs an interview link, and the link is not in this repository on
+ * It needs an interview, and the ordinary way to get one is to make it:
+ *
+ *   pnpm demo client-interview --url http://127.0.0.1:4300 --fixture
+ *
+ * `--fixture` builds a fresh interview through the API against a local stack
+ * and nobody signs in anywhere. See tools/demo-fixture.mjs.
+ *
+ * An existing link still works, and the link is not in this repository on
  * purpose: a client-interview URL carries a token that opens that interview to
- * whoever holds it. Pass it in the environment:
+ * whoever holds it.
  *
  *   DEMO_INTERVIEW_PATH=/interview/<projectId>/chat pnpm demo client-interview
  *
- * Use a disposable interview. Never a real customer's: a frame showing a real
- * client's answers is a data incident that is already published by the time
- * anyone notices. A local stack is the cheapest way to have one — the product
- * is the same product and the data is yours. `--url http://localhost:4200`.
+ * Never a real customer's: a frame showing a real client's answers is a data
+ * incident that is already published by the time anyone notices.
  *
  * **The fixture must be a fresh interview, nobody's first answer given yet.**
  * The answer below is scripted and the agent is not: it is written to fit the
@@ -38,6 +43,49 @@ import { installPointer, pointerClick } from './_pointer.mjs';
 const ANSWER =
   "We're a 12-person agency and most briefs arrive as a paragraph in an email.";
 
+/**
+ * Resolves once the agent has actually finished its turn.
+ *
+ * Three conditions, and each one is here because the two before it were not
+ * enough. Measured on a local stack, the second after a client message sends:
+ *
+ *   0.0s  len=275  streaming=0  thinking=3     <- the agent is thinking
+ *   2.9s  len=270  streaming=1  thinking=0     <- the reply starts arriving
+ *   4.9s  len=380  streaming=0  thinking=0     <- done
+ *
+ * Quiescence alone returns at 1.5s, in the middle of the first line: nothing
+ * had changed, because nothing had started. The streaming flag alone has the
+ * same hole, being 0 both before and after. And waiting for the new turn to
+ * appear does not help either, since the thinking indicator is itself inside
+ * a message element.
+ *
+ * So: the text has to have moved off what it was before the send, nothing may
+ * be thinking or streaming, and it all has to hold still. The recording ended
+ * mid-sentence three times before this.
+ */
+async function settle(page, locator, { quiet = 1500, timeout = 90_000, from = null } = {}) {
+  const busy = page.locator('.client-chat__message--streaming, [class*="thinking"]');
+  const deadline = Date.now() + timeout;
+  let last = null;
+  let since = Date.now();
+  while (Date.now() < deadline) {
+    const now = (await locator.allInnerTexts()).join('\u0000');
+    if (now !== last) {
+      last = now;
+      since = Date.now();
+    } else if (
+      now.trim().length > 40 &&
+      (from === null || now !== from) &&
+      Date.now() - since >= quiet &&
+      (await busy.count()) === 0
+    ) {
+      return now;
+    }
+    await page.waitForTimeout(200);
+  }
+  throw new Error(`the agent was still talking after ${timeout}ms, or never started`);
+}
+
 /** The agent's turns. The client's carry `--user`. */
 const AGENT_TURNS = '.client-chat__message:not(.client-chat__message--user)';
 
@@ -48,13 +96,10 @@ export default {
    * `client-interview.mp4` would leave a new file next to the `hero.mp4` the
    * page actually plays, and the run would report success while the site
    * carried on showing the Framer original.
-   *
-   * One follow-up the first real recording needs, and only the first:
-   * `hero.video` in src/data/home.ts still declares 848×624, the size of the
-   * file being replaced. The aspect is the same so nothing moves, but the
-   * numbers should become 1024×754 in the commit that lands the recording.
    */
   output: 'hero',
+  /** The page is blank for about this long while the app boots. */
+  trimStart: 0.6,
   /**
    * Measured against the app's own stylesheet, not chosen.
    *
@@ -75,14 +120,16 @@ export default {
    */
   viewport: { width: 1024, height: 754 },
 
-  async steps(page, { baseURL }) {
+  async steps(page, { baseURL, fixture }) {
     await installPointer(page);
 
-    const path = process.env.DEMO_INTERVIEW_PATH;
+    // `--fixture` made one; otherwise someone handed us a link.
+    const path = fixture?.path ?? process.env.DEMO_INTERVIEW_PATH;
     if (!path) {
       throw new Error(
-        'DEMO_INTERVIEW_PATH is not set. Point it at a disposable interview, ' +
-          'e.g. /interview/<projectId>/chat — never a real client.',
+        'No interview to record. Either pass --fixture against a local stack, ' +
+          'or set DEMO_INTERVIEW_PATH to a disposable interview ' +
+          '(/interview/<projectId>/chat) — never a real client.',
       );
     }
 
@@ -91,19 +138,25 @@ export default {
     const box = page.getByPlaceholder('Type your message here...');
     const agent = page.locator(AGENT_TURNS);
 
-    // The opening question is the first thing worth seeing, and it arrives
-    // from a live agent, so wait for the text rather than for the element:
-    // an empty bubble is on the page for about a second before it fills, and
-    // a fixed delay here records a blank panel.
     await box.waitFor({ state: 'visible', timeout: 40_000 });
-    await agent.first().waitFor({ state: 'visible', timeout: 60_000 });
-    await page.waitForFunction(
-      (sel) => (document.querySelector(sel)?.textContent ?? '').trim().length > 40,
-      AGENT_TURNS,
-      { timeout: 60_000 },
-    );
 
-    const asked = await agent.count();
+    // No scroll fix here, deliberately. The violet header looks cut off at the
+    // top of the frame and it is not: `client-interview-layout.component.scss`
+    // gives it `border-radius: 0 0 18px 18px`, square on top by design, and
+    // the messages area below it is its own `overflow-y: auto` box sized to
+    // `100dvh - header`. The window itself never scrolls, so a
+    // `window.scrollTo(0, 0)` here is a no-op dressed up as a fix.
+
+    // Wait for the agent to stop talking, not for it to start.
+    //
+    // The first version waited for one turn to hold more than forty
+    // characters, which is true a second into a stream that runs for ten, and
+    // true again while a second opening turn is still arriving. Both produced
+    // a recording that types over the agent mid-sentence. `settle` watches the
+    // text of every agent turn and returns once it has not changed for a
+    // while, which is the only definition of "it has finished" that does not
+    // assume how many turns there are or how long they take.
+    const opening = await settle(page, agent, { quiet: 2000, timeout: 90_000 });
 
     // Long enough to read the question. A viewer who has not read it has no
     // reason to care what the answer is.
@@ -122,20 +175,13 @@ export default {
       settle: 400,
     });
 
-    // Wait for the next question, not for a duration: the reply is a live LLM
-    // turn and takes anywhere from three seconds to thirty.
-    await agent.nth(asked).waitFor({ state: 'visible', timeout: 90_000 });
-    await page.waitForFunction(
-      ([sel, n]) => {
-        const el = document.querySelectorAll(sel)[n];
-        return (el?.textContent ?? '').trim().length > 40;
-      },
-      [AGENT_TURNS, asked],
-      { timeout: 90_000 },
-    );
+    // The follow-up, in full. A live turn takes anywhere from three seconds to
+    // thirty, and `from` is what stops this returning during the pause before
+    // it starts.
+    await settle(page, agent, { quiet: 1800, timeout: 120_000, from: opening });
 
     // Held on the follow-up, so the loop restarts on the beat that matters
     // rather than mid-animation.
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(2200);
   },
 };

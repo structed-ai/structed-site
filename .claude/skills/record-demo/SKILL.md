@@ -46,7 +46,28 @@ commands.
 
 ## Record against what
 
-A scenario that drives the product needs a way in, and there are only two:
+A scenario that drives the product needs a way in. Three, in the order you
+should want them:
+
+- **A local stack and `--fixture`**, which needs no credential at all and is
+  the only one of the three that is re-runnable on any day:
+
+  ```
+  pnpm demo client-interview --url http://127.0.0.1:4300 --fixture
+  ```
+
+  `tools/demo-fixture.mjs` signs in as a local account, creates a project,
+  claims it as the client and drives the opening turn, all over HTTP, then
+  hands the scenario the interview path and the client token to put in
+  `sessionStorage`. Six calls, no browser, nobody logging in. The one-time
+  account comes from `pnpm demo:account --url http://127.0.0.1:4300
+  --backend-log <path>`, which writes it to `~/.structed-demo-local.json`
+  with owner-only permissions and never prints the password.
+
+  It **refuses any host that is not local**, and that is the point: it makes a
+  project, a client row, a chat and a live LangGraph thread on every run, which
+  is a few cents of tokens locally and a trail of junk projects in the customer
+  database anywhere else.
 
 - **A disposable interview link.** A client interview is reachable by its URL,
   so `DEMO_INTERVIEW_PATH=/interview/<projectId>/chat` is enough with no
@@ -66,10 +87,14 @@ therefore a same-day job: log in, record, done. `pnpm demo` reads the expiry
 before it launches anything and refuses with the date, because the alternative
 is a run that drives itself to the sign-in page and records that.
 
-This is why the two credentials are not equivalent, and why the interview link
-is the one worth having: it needs no sign-in, so it keeps working. A session
-that is asked to re-record a demo should check which kind the scenario needs
-before promising anything.
+So the three are not equivalent, and the order above is the order of how long
+they keep working: the fixture forever, a link until someone deletes the
+interview, a session until tomorrow. A session that is asked to re-record a
+demo should check which kind the scenario needs before promising anything.
+
+What the fixture does not yet cover is the provider's own screens — the setup
+flow, the brief — because those are behind the login rather than behind a
+link. The same local account could carry them; nobody has written it.
 
 ## Put it on the site
 

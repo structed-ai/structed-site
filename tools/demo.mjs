@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * pnpm demo <scenario> [--url https://app.structed.ai] [--headed]
+ * pnpm demo <scenario> [--url https://app.structed.ai] [--headed] [--fixture]
  *
  * Drives the real product with Playwright and records it, so a demo on the site
  * is reproducible: when the UI changes, re-run the scenario instead of booking
@@ -21,6 +21,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { sessionExpiry, relative } from './session-expiry.mjs';
+import { provisionInterview } from './demo-fixture.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -132,6 +133,20 @@ if (saved) {
   );
 }
 
+const baseURL = flag('url', 'https://app.structed.ai');
+
+/**
+ * `--fixture` makes the interview to record against instead of being handed
+ * one. It only works against a local stack, and it is the reason a recording
+ * no longer starts with a person signing in: see tools/demo-fixture.mjs.
+ */
+let fixture;
+if (rest.includes('--fixture')) {
+  fixture = await provisionInterview({ baseURL });
+  console.log(`· fixture interview ${fixture.path}`);
+  console.log(`  ${Object.values(fixture.taxonomy).join(' / ')}`);
+}
+
 const browser = await chromium.launch({ headless: !rest.includes('--headed') });
 const context = await browser.newContext({
   viewport,
@@ -145,9 +160,21 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 
+// The client's interview token lives in sessionStorage, which `storageState`
+// does not carry. Put it there before the first navigation and the recording
+// opens straight into the conversation — no landing page, no form, no sign-in.
+if (fixture) {
+  await page.addInitScript(
+    ({ key, token }) => {
+      sessionStorage.setItem(key, token);
+    },
+    { key: fixture.storageKey, token: fixture.token },
+  );
+}
+
 let failed;
 try {
-  await def.steps(page, { baseURL: flag('url', 'https://app.structed.ai') });
+  await def.steps(page, { baseURL, fixture });
 } catch (err) {
   // Keep going to the finally block so the browser closes, but remember: a
   // recording of a scenario that threw is a video of the failure, and in CI

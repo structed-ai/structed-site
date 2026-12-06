@@ -21,9 +21,12 @@ The short version: say what should change and where to look. A session reads
 
 > Record the setup demo again, the category list changed. I logged in just now.
 
-Demos are the exception to "a session needs nothing but the repository": one
-behind the login needs a session saved that same day, because the token lasts
-24 hours. Say that you have just logged in, or expect to be asked for it.
+Demos are the exception to "a session needs nothing but the repository", and
+only half of one now. The hero video — a client answering an interview — is
+recorded against a local stack that builds its own interview, so it needs no
+login and can be re-made on any day. The provider's own screens are still
+behind the sign-in, and the token lasts 24 hours, so for those say that you
+have just logged in or expect to be asked for it.
 
 Worth saying in the request, because it saves a round trip:
 

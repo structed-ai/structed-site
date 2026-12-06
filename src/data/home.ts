@@ -34,10 +34,15 @@ export const hero = {
   },
   note: 'Built for 100+ marketing specialisations',
   video: {
+    // Recorded against the real product by
+    // `pnpm demo client-interview --url http://127.0.0.1:4300 --fixture`,
+    // which builds its own interview and signs nobody in. 1024x754 keeps the
+    // aspect of the 2.0 MB Framer original it replaces, so this block's height
+    // on the page is unchanged.
     src: '/demo/hero.mp4',
     poster: '/demo/hero-poster.jpg',
-    width: 848,
-    height: 624,
+    width: 1024,
+    height: 754,
     label:
       'A Structed interview in progress: the agent asks a question and the client answers in their own words.',
   },
