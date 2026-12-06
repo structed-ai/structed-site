@@ -85,6 +85,28 @@ before promising anything.
 `preload="none"` matters. The page budget in `site.config.ts` does not count the
 video, and a demo that autoloads turns a fast page into a slow one on a phone.
 
+## Show the clicks
+
+`tools/demos/_pointer.mjs` draws a cursor that travels to each target and a
+ring that pulses on the press. Without it the viewer sees a menu open and a
+field fill with nothing connecting the two, and it reads as the interface
+doing things by itself. Use `pointerClick` rather than `locator.click()`, and
+`installPointer(page)` before the first navigation.
+
+Two traps, both of which shipped once and were invisible in the run:
+
+- **The overlay is installed by `addInitScript`, which runs before the
+  document exists.** Building DOM nodes at that moment throws on
+  `document.documentElement` being null, the error goes to the page rather
+  than to the run, and every recording came out with no pointer while
+  reporting success. The nodes are now built on first use. `pointerClick`
+  throws if the overlay is missing, so this fails loudly now instead of
+  quietly.
+- **A CSS animation beats an inline style.** The press ring is positioned with
+  `left`/`top` because its keyframes animate `transform`; positioning it with
+  `translate(x, y)` put every pulse in the top-left corner of the page while
+  the click happened somewhere else.
+
 ## Rules
 
 - **Never record against a real customer's data.** Use a persona interview or a

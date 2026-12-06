@@ -82,6 +82,12 @@ export const steps = [
       // Recorded against the live product by
       // `pnpm demo setup-interview-phone`. Shot as a phone on purpose: see
       // Video.astro. 85 KB against the Framer original's 2.1 MB.
+      //
+      // Worth re-recording: this file was made while the demo pointer overlay
+      // was silently failing to install, so the tap that opens the category
+      // list happens with nothing on screen to show a finger did it. The
+      // overlay is fixed; the recording predates the fix and needs a session
+      // to redo.
       src: '/demo/setup-interview-phone.mp4',
       poster: '/demo/setup-interview-phone-poster.jpg',
       width: 390,
