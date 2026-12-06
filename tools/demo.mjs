@@ -57,6 +57,22 @@ const def = (await import(pathToFileURL(file).href)).default;
 const outDir = path.resolve('public/demo');
 fs.mkdirSync(outDir, { recursive: true });
 
+/**
+ * What the recording is called on disk, which is a slot on the site and not
+ * the scenario's own name.
+ *
+ * Without this a re-recording lands beside the file the page actually serves
+ * instead of replacing it: `client-interview` would write
+ * public/demo/client-interview.mp4 while the homepage goes on playing
+ * hero.mp4, and the run looks like it worked. The audit gate cannot catch it
+ * either — both files exist and both are referenced by nothing and something
+ * respectively.
+ *
+ * A scenario that fills a named slot declares it. One that does not is its
+ * own slot, which is what every scenario did before.
+ */
+const slot = def.output ?? scenario;
+
 const viewport = def.viewport ?? { width: 1440, height: 900 };
 // A phone-shaped recording is not a narrow desktop one: the app renders its
 // own mobile layout only when it is told it is on a phone, and that layout is
@@ -147,7 +163,7 @@ try {
     console.error(`\nthe scenario failed, so nothing was kept:\n${failed.message}`);
     process.exitCode = 1;
   } else if (video) {
-    const webm = path.join(outDir, `${scenario}.webm`);
+    const webm = path.join(outDir, `${slot}.webm`);
     fs.renameSync(video, webm);
     console.log(`\nrecorded ${webm}`);
 
@@ -155,8 +171,8 @@ try {
     // site ends up serving a .webm with no poster: Safari will not play every
     // webm, and a video with no poster is a black rectangle until it buffers.
     // If ffmpeg is here, finish the job.
-    const mp4 = path.join(outDir, `${scenario}.mp4`);
-    const poster = path.join(outDir, `${scenario}-poster.jpg`);
+    const mp4 = path.join(outDir, `${slot}.mp4`);
+    const poster = path.join(outDir, `${slot}-poster.jpg`);
     const ff = (args) => spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 
     if (spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0) {

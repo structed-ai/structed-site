@@ -44,6 +44,18 @@ const AGENT_TURNS = '.client-chat__message:not(.client-chat__message--user)';
 export default {
   name: 'A client answers an interview',
   /**
+   * The homepage hero, replaced in place. Recording this to
+   * `client-interview.mp4` would leave a new file next to the `hero.mp4` the
+   * page actually plays, and the run would report success while the site
+   * carried on showing the Framer original.
+   *
+   * One follow-up the first real recording needs, and only the first:
+   * `hero.video` in src/data/home.ts still declares 848×624, the size of the
+   * file being replaced. The aspect is the same so nothing moves, but the
+   * numbers should become 1024×754 in the commit that lands the recording.
+   */
+  output: 'hero',
+  /**
    * Measured against the app's own stylesheet, not chosen.
    *
    * 1024 is a floor, not a preference: `client-interview-chat.component.scss`
