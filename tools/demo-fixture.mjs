@@ -200,3 +200,51 @@ async function startInterview(baseURL, chatId, projectId, clientToken) {
     if (done) break;
   }
 }
+
+/**
+ * A signed-in provider, as a Playwright `storageState`, with nobody logging in.
+ *
+ * The scenarios that record the provider's own screens — the setup flow — are
+ * behind the app's login, and the product signs in by magic link, which a
+ * scenario cannot click in an inbox. That is what `pnpm demo:login` was for,
+ * and why those recordings were a same-day job.
+ *
+ * Locally there is no inbox to wait on: the account made by `pnpm demo:account`
+ * has an ordinary password, so this is one POST. The app keeps the token in
+ * localStorage under `accessToken` (`AuthService`), so the state it returns is
+ * the one the browser would have built itself.
+ *
+ * Local only, for the same reason as the rest of this file: signing in is
+ * harmless, but these are credentials on disk, and a demo run should never be
+ * holding a production one.
+ */
+export async function providerSession({ baseURL, credentials = CREDENTIALS } = {}) {
+  if (!LOCAL.test(baseURL)) {
+    throw new Error(
+      `refusing to sign in to ${baseURL} from the credentials file. ` +
+        'It is for a local stack; use DEMO_STORAGE_STATE_PATH for anything else.',
+    );
+  }
+  if (!fs.existsSync(credentials)) {
+    throw new Error(
+      `no local provider account at ${credentials}.\n` + 'Make one with: pnpm demo:account --url ' + baseURL,
+    );
+  }
+  const { email, password } = JSON.parse(fs.readFileSync(credentials, 'utf8'));
+  const { accessToken } = await call(baseURL, 'POST', '/auth/sign-in', { body: { email, password } });
+  return {
+    cookies: [],
+    origins: [
+      {
+        origin: baseURL,
+        localStorage: [
+          { name: 'accessToken', value: accessToken },
+          // Onboarding gate. The account has been through it; saying so here
+          // keeps the scenario off the survey screen it would otherwise land
+          // on, which is not the screen anyone asked to record.
+          { name: 'surveyPassed', value: 'true' },
+        ],
+      },
+    ],
+  };
+}

@@ -84,21 +84,22 @@ export const steps = [
     mediaSide: 'start' as const,
     media: {
       type: 'video' as const,
-      // Recorded against the live product by
-      // `pnpm demo setup-interview-phone`. Shot as a phone on purpose: see
-      // Video.astro. 85 KB against the Framer original's 2.1 MB.
+      // Recorded against the real product by
+      // `pnpm demo setup-interview-phone --url http://127.0.0.1:4300
+      // --local-session`, which signs in to a local stack over HTTP and needs
+      // no magic link. Shot as a phone on purpose: see Video.astro.
       //
-      // Worth re-recording: this file was made while the demo pointer overlay
-      // was silently failing to install, so the tap that opens the category
-      // list happens with nothing on screen to show a finger did it. The
-      // overlay is fixed; the recording predates the fix and needs a session
-      // to redo.
+      // It stops before "Create interview link" — the clip ends on the button
+      // turning violet, not on a project being made.
       src: '/demo/setup-interview-phone.mp4',
       poster: '/demo/setup-interview-phone-poster.jpg',
       width: 390,
       height: 844,
+      // Describes what is on screen, so it tracks the recording: the second
+      // question really does read "Choose a category first" until the one
+      // above it is answered.
       label:
-        'The setup screen: choosing a category, and the services for it appearing — long-form B2B content, email copywriting, landing pages and the rest.',
+        'The setup screen on a phone: picking Writing & copy, the next question changing from "Choose a category first" to the services for it, Email & newsletters chosen, and the short form filled in.',
     },
   },
   {

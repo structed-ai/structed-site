@@ -92,9 +92,20 @@ they keep working: the fixture forever, a link until someone deletes the
 interview, a session until tomorrow. A session that is asked to re-record a
 demo should check which kind the scenario needs before promising anything.
 
-What the fixture does not yet cover is the provider's own screens — the setup
-flow, the brief — because those are behind the login rather than behind a
-link. The same local account could carry them; nobody has written it.
+The provider's own screens — the setup flow — are behind the login rather than
+behind a link, and they use the same local account through `--local-session`:
+
+```
+pnpm demo setup-interview-phone --url http://127.0.0.1:4300 --local-session
+```
+
+That signs in over HTTP and hands Playwright the `storageState` a browser
+would have built. It goes through the same expiry check as a saved session
+rather than around it, so nothing special happens when it is the one in use.
+Its `--url` default is production's, deliberately: a local default would mint
+a session for 127.0.0.1 while the scenario navigated to production, and a
+`storageState` whose origin does not match is not applied and does not
+complain.
 
 ## Put it on the site
 
