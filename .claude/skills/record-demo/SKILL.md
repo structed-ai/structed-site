@@ -87,6 +87,22 @@ therefore a same-day job: log in, record, done. `pnpm demo` reads the expiry
 before it launches anything and refuses with the date, because the alternative
 is a run that drives itself to the sign-in page and records that.
 
+**Record against what the visitor can reach.** The fixture and
+`--local-session` make a local stack the easy option, and for the provider's
+screens it is the wrong one: a checkout can be dozens of commits from what is
+deployed, and the setup form is one of the screens that has diverged. A video
+of a screen nobody can reach is a false claim on a marketing page, and nothing
+here catches it — the run is green and the frames look right. Checking costs
+one request, because the labels ship in the app's own bundle:
+
+```
+curl -s https://app.structed.ai/ | grep -o 'main-[A-Za-z0-9]*\.js'
+# then grep the chunk-*.js files it loads for the label the scenario waits on
+```
+
+The client interview is the one screen confirmed to be the same in both, which
+is why the hero video is recorded locally and the setup video is not.
+
 So the three are not equivalent, and the order above is the order of how long
 they keep working: the fixture forever, a link until someone deletes the
 interview, a session until tomorrow. A session that is asked to re-record a
