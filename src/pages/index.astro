@@ -6,13 +6,18 @@ import Video from '../components/Video.astro';
 import DeviceFrame from '../components/DeviceFrame.astro';
 import Band from '../components/sections/Band.astro';
 import HomeSteps from '../components/sections/HomeSteps.astro';
-import PainCards from '../components/sections/PainCards.astro';
-import Plans from '../components/sections/Plans.astro';
-import ToolGrid from '../components/sections/ToolGrid.astro';
 import Marquee from '../components/sections/Marquee.astro';
 import Faq from '../components/sections/Faq.astro';
+import Situations from '../components/home/Situations.astro';
+import Jobs from '../components/home/Jobs.astro';
+import Compromises from '../components/home/Compromises.astro';
+import Proof from '../components/home/Proof.astro';
+import ClientSafety from '../components/home/ClientSafety.astro';
 import site from '../../site.config.ts';
-import { hero, adapt, steps, pains, tools, pricing, credentials, faq } from '../data/home.ts';
+import {
+  hero, adapt, steps, situations, jobs, compromises, proof, clientSafety, closing,
+  credentials, homeFaq,
+} from '../data/home.ts';
 
 /**
  * The page is a sequence of full-bleed bands — white, black, violet wash,
@@ -70,6 +75,18 @@ const h1Marked = hero.h1.slice(underlineAt);
     </div>
   </section>
 
+  <!--
+    The page is a chain, agreed with Marina on 2026-12-09:
+    pain (situations) -> what you do today (jobs) -> why it fails
+    (compromises) -> how Structed works (3 steps) -> proof -> is it safe
+    -> FAQ -> button. Pricing lives on /pricing, as on Hinto.
+  -->
+  <Situations {...situations} />
+
+  <Jobs {...jobs} />
+
+  <Compromises {...compromises} />
+
   <Band
     id="how-it-works"
     badge={adapt.badge}
@@ -84,17 +101,23 @@ const h1Marked = hero.h1.slice(underlineAt);
     <a class="btn btn--cta" href={hero.cta.href} target="_blank" rel="noopener">{hero.cta.label}</a>
   </section>
 
-  <PainCards title={pains.title} items={pains.items} />
+  <Proof {...proof}>
+    <Marquee items={credentials.items} label={credentials.label} />
+  </Proof>
 
-  <ToolGrid badge={tools.badge} title={tools.title} lede={tools.lede} stages={tools.stages} />
-
-  <Plans title={pricing.title} lede={pricing.lede} plans={pricing.plans} />
-
-  <Marquee items={credentials.items} label={credentials.label} />
+  <ClientSafety {...clientSafety} />
 
   <section class="faq-section">
     <div class="wrap">
-      <Faq items={faq} title="Frequently Asked Questions" />
+      <Faq items={homeFaq} title="Questions before your first interview" />
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap final__inner">
+      <h2 class="h2 final__title">{closing.title}</h2>
+      <a class="btn btn--cta" href={hero.cta.href} target="_blank" rel="noopener">{hero.cta.label}</a>
+      <p class="final__note">{closing.note}</p>
     </div>
   </section>
 </Base>
@@ -210,6 +233,27 @@ const h1Marked = hero.h1.slice(underlineAt);
     display: grid;
     justify-items: center;
     padding-block: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  /* --- closing ----------------------------------------------------------- */
+
+  .final {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    background: var(--wash-hero);
+  }
+  .final__inner {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    text-align: center;
+  }
+  .final__title {
+    margin: 0;
+  }
+  .final__note {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
   }
 
   /* --- FAQ ------------------------------------------------------------- */

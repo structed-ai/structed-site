@@ -1,0 +1,53 @@
+---
+/**
+ * Block 2: the situations. Six cards, each a moment a visitor recognises:
+ * a label, the situation in their words, what it costs them, and what
+ * Structed hands back. Static markup, no JavaScript.
+ */
+interface Item { label: string; title: string; pain: string; outcome: string; href?: string }
+interface Props { badge: string; title: string; lede: string; items: Item[] }
+const { badge, title, lede, items } = Astro.props;
+---
+<section class="sit" id="situations">
+  <div class="wrap wrap--wide">
+    <p class="kicker">{badge}</p>
+    <h2 class="h2">{title}</h2>
+    <p class="lede">{lede}</p>
+    <ul class="sit__grid">
+      {items.map((item) => (
+        <li class="sit__card">
+          <p class="sit__label">{item.label}</p>
+          <h3 class="sit__title">{item.title}</h3>
+          <p class="sit__pain">{item.pain}</p>
+          <p class="sit__outcome">{item.outcome}</p>
+          {item.href && <a class="sit__link" href={item.href}>See how it works<span aria-hidden="true"> →</span></a>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .sit { padding-block: clamp(3rem, 7vw, 5rem); background: var(--wash-hero); }
+  .sit__grid {
+    display: grid; gap: 1rem; margin-top: 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+  .sit__card {
+    display: flex; flex-direction: column; gap: 0.5rem;
+    padding: 1.5rem; border-radius: 18px; background: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+  .sit__label {
+    margin: 0; font-family: var(--font-ui); font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-violet-deep);
+  }
+  .sit__title { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+  .sit__pain { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-muted); }
+  .sit__outcome {
+    margin: auto 0 0; padding-top: 0.75rem; font-size: var(--text-sm); font-weight: 600;
+    color: #067429;
+  }
+  .sit__link { font-size: var(--text-sm); font-weight: 600; color: var(--color-violet-deep); text-decoration: none; }
+  .sit__link:hover { text-decoration: underline; }
+</style>

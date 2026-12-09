@@ -23,10 +23,10 @@ export const roles = [
 
 export const primary = [
   { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Tools', href: '/#tools' },
+  { label: 'Tools', href: '/pricing#tools' },
   { label: 'Use cases', menu: useCases },
   { label: 'Roles', menu: roles },
-  { label: 'Price', href: '/#pricing' },
+  { label: 'Price', href: '/pricing' },
 ];
 
 export const signIn = { label: 'Sign in', href: site.app.signIn };

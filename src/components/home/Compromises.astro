@@ -1,0 +1,41 @@
+---
+/**
+ * Block 4: the three usual ways, each with who pays for it, and the line that
+ * hands over to "how it works".
+ */
+interface Item { way: string; cost: string; body: string }
+interface Props { badge: string; title: string; items: Item[]; closing: string }
+const { badge, title, items, closing } = Astro.props;
+---
+<section class="comp" id="why">
+  <div class="wrap wrap--wide">
+    <p class="kicker">{badge}</p>
+    <h2 class="h2">{title}</h2>
+    <ul class="comp__grid">
+      {items.map((item) => (
+        <li class="comp__card">
+          <p class="comp__way">{item.way}</p>
+          <h3 class="comp__cost">{item.cost}</h3>
+          <p class="comp__body">{item.body}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="comp__closing">{closing}</p>
+  </div>
+</section>
+
+<style>
+  .comp { padding-block: clamp(3rem, 7vw, 5rem); background: var(--color-surface-light); }
+  .comp__grid {
+    display: grid; gap: 1rem; margin-top: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+  .comp__card { padding: 1.5rem; border-radius: 18px; background: var(--color-surface); }
+  .comp__way { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
+  .comp__cost { margin: 0.5rem 0 0; font-size: 1.375rem; font-weight: 800; line-height: 1.2; color: #bd0a0a; }
+  .comp__body { margin: 0.625rem 0 0; font-size: var(--text-sm); line-height: 1.55; color: var(--color-muted); }
+  .comp__closing {
+    margin: 2rem 0 0; max-width: 40ch; font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.2vw, 1.625rem); font-weight: 700; line-height: 1.3;
+  }
+</style>

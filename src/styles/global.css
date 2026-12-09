@@ -454,3 +454,26 @@ body[data-surface="sub"] .prose h3 {
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 :target, [id] { scroll-margin-top: 6rem; }
+
+/* The homepage section header, used by the blocks in src/components/home:
+   a small violet kicker, the heading, and the lede under it. One definition so
+   six sections cannot end up with six slightly different headers. */
+.kicker {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-violet-deep);
+}
+.h2 {
+  margin: 0.5rem 0 0;
+  max-width: 24ch;
+  font-size: clamp(1.75rem, 3.6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.kicker + .h2 + .lede {
+  margin-top: 1rem;
+}

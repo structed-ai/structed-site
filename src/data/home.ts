@@ -25,14 +25,14 @@ export const hero = {
    *  with the word "Structed" in violet, then a 15px grey line under it. The
    *  first rebuild merged them and lost the hierarchy. */
   subheadBrand: 'Structed',
-  subheadLead: ' gathers their needs through AI-led interviews and turns them into requirements.',
+  subheadLead: ' interviews your client for you and brings back the scope, an estimate and a plan.',
   subheadNote:
     'No questionnaires to create. No discovery calls to run. No briefs to write from scratch.',
   cta: {
     label: 'Get Structed for free',
     href: 'https://app.structed.ai/sign-up',
   },
-  note: 'Built for 100+ marketing specialisations',
+  note: 'Free to start. No credit card.',
   video: {
     // Recorded against the real product by
     // `pnpm demo client-interview --url http://127.0.0.1:4300 --fixture`,
@@ -56,9 +56,9 @@ export const hero = {
  */
 export const adapt = {
   badge: 'HOW STRUCTED WORKS',
-  title: 'Not a scripted chat bot. Built to adapt.',
-  ledeHighlight: '91% of requirements captured in one interview,',
-  ledeRest: ' tailored to any industry and marketing deliverable.',
+  title: 'Three steps. You only do the first one.',
+  ledeHighlight: 'A minute to set up.',
+  ledeRest: ' Structed runs the interview and does the write-up.',
 };
 
 /**
@@ -73,12 +73,12 @@ export const adapt = {
  */
 export const steps = [
   {
-    title: 'Set up interview in 60 seconds',
-    body: 'Choose your project type, add a little context, and share the interview link. Structed handles the rest.',
+    title: 'Tell Structed about the project',
+    body: 'Choose your specialisation and the deliverable, add a line of context, and send one link to your client.',
     points: [
-      'Choose category and deliverable',
-      'Add a quick context, no prompts required',
-      'Share the interview link',
+      'Choose the specialisation and deliverable',
+      'Add context in your own words, no prompts',
+      'Send one link',
     ],
     tone: 'violet' as const,
     mediaSide: 'start' as const,
@@ -107,12 +107,12 @@ export const steps = [
     },
   },
   {
-    title: 'Let Structed talk to clients or team',
-    body: 'Send the link and get back to your work. Structed leads the conversation, asks relevant follow-up questions, and uncovers the details your project needs.',
+    title: 'Structed interviews your client',
+    body: 'Your client talks or types. Structed asks why, follows up on vague answers and notices when two answers contradict each other, the way a senior researcher would.',
     points: [
-      'Speak or type, anywhere, anytime',
-      '1,200+ marketing deliverables, 300 business scenarios, 100,000 parameters, all built in',
-      '15 to 20 minutes, with no unnecessary questions',
+      'Voice or text, in their own language',
+      'Asks why, not only what',
+      'Flags contradictions instead of guessing',
     ],
     tone: 'plain' as const,
     mediaSide: 'end' as const,
@@ -126,12 +126,12 @@ export const steps = [
     },
   },
   {
-    title: 'Get a project brief with clear requirements',
-    body: 'After the interview, Structed reviews the answers and writes your project brief, using its marketing knowledge to make sense of the details.',
+    title: 'Know what to deliver, what to charge and how long it takes',
+    body: 'You get the requirements and the scope, with gaps flagged and the questions still open. The estimate and the plan price the work at your hourly rate.',
     points: [
-      'The full picture, with gaps and assumptions flagged',
-      'Suggested follow-up questions for your next client call',
-      'Every detail traceable to the original answers',
+      'Requirements and scope, gaps flagged',
+      'Estimate by deliverable at your rate (coming soon)',
+      'Work plan with phases and dates (coming soon)',
     ],
     tone: 'amber' as const,
     mediaSide: 'start' as const,
@@ -177,6 +177,161 @@ export const pains = {
       alt: 'A team channel where a client took two calls and a long email thread to scope the work, then stopped replying.',
     },
   ],
+};
+
+
+/**
+ * BLOCK 2. The pains, written as moments people recognise rather than as a
+ * list of complaints (the Segmentable pattern, agreed with Marina 2026-12-09).
+ * These are the site's words, not the product's archetypes: the archetypes are
+ * internal and are never shown to a visitor.
+ *
+ * DRAFT COPY. Written from the customer portrait on the Miro board, not yet
+ * checked against real interviews.
+ *
+ * `href` points at the closest existing page. A situation without its own
+ * page yet carries none, rather than a link to something that does not exist.
+ */
+export const situations = {
+  badge: 'WHEN PEOPLE SEND STRUCTED',
+  title: 'You know this moment',
+  lede: 'Different projects, same problem: the work cannot start until someone finds out what the client actually needs.',
+  items: [
+    {
+      label: 'New client',
+      title: 'A new client wants to start next week',
+      pain: 'You spend unpaid hours on calls before you can even quote.',
+      outcome: 'Scope and estimate before the first call',
+      href: '/use-cases/client-discovery',
+    },
+    {
+      label: 'Vague request',
+      title: 'The client cannot explain what they want',
+      pain: '"Make it pop." You guess, deliver, and redo it three times.',
+      outcome: 'Requirements, with gaps and contradictions flagged',
+      href: '/use-cases/scope-clarity',
+    },
+    {
+      label: 'Proposal',
+      title: 'You need to send a proposal by Friday',
+      pain: 'You price it by feel and find out the real scope after the fee is agreed.',
+      outcome: 'Deliverables and hours, priced at your rate',
+    },
+    {
+      label: 'Outside your expertise',
+      title: 'The request is outside what you usually do',
+      pain: 'You do not know which questions matter, so you miss the ones that cost you later.',
+      outcome: 'The questions a specialist would ask, asked for you',
+    },
+    {
+      label: 'Handover',
+      title: 'You are handing the client to your team',
+      pain: 'What the client said lives in your head and in a call nobody recorded.',
+      outcome: 'One document the whole team works from',
+      href: '/use-cases/project-kickoffs',
+    },
+    {
+      label: 'Internal request',
+      title: 'A stakeholder needs something "by Monday"',
+      pain: 'Everyone has an opinion and nobody has written down what success looks like.',
+      outcome: 'Agreed requirements without another meeting',
+      href: '/use-cases/stakeholder-alignment',
+    },
+  ],
+};
+
+/**
+ * BLOCK 3. The jobs people already do by hand before the work starts. Each
+ * one is a search people already make ("client intake form template"), which
+ * is why each will get its own /tools page. Until those exist, no links.
+ *
+ * DRAFT COPY.
+ */
+export const jobs = {
+  badge: 'WHAT YOU DO TODAY',
+  title: 'Before any project starts, you do the same jobs by hand',
+  lede: 'On every project, for every client. Structed starts all of them from one interview.',
+  items: [
+    { title: 'Client brief', body: 'Write it yourself from notes, or wait for the client to fill one in.' },
+    { title: 'Questionnaire', body: 'Write the questions, send them, chase the answers.' },
+    { title: 'Client intake form', body: 'The same form for every client, whatever the project.' },
+    { title: 'Discovery call', body: 'An hour on the call, another hour writing it up.' },
+    { title: 'Scope of work', body: 'Decide what is in, what is out and who provides what.' },
+    { title: 'Estimate', body: 'Break the work into tasks and guess the hours.' },
+  ],
+};
+
+/**
+ * BLOCK 4. Why the usual ways fail. Builds on block 3: the questionnaire,
+ * the call and the chatbot are the jobs above, judged by who pays for them.
+ *
+ * DRAFT COPY.
+ */
+export const compromises = {
+  badge: 'WHY IT KEEPS HAPPENING',
+  title: 'Until now there were three ways, and each one costs someone',
+  items: [
+    {
+      way: 'A questionnaire or template',
+      cost: 'Your client does your job',
+      body: 'They answer only the questions you thought of, often in one word. Nobody asks the follow-up.',
+    },
+    {
+      way: 'A discovery call',
+      cost: 'You pay with your time',
+      body: 'Hours on calls before anyone has paid, then more hours writing it up.',
+    },
+    {
+      way: 'ChatGPT',
+      cost: 'It fills the gaps itself',
+      body: 'It writes a confident brief from whatever it was given and guesses the rest.',
+    },
+  ],
+  closing: 'Structed is a fourth way: it talks to your client like a senior researcher, and you read the result.',
+};
+
+/**
+ * BLOCK 6. Proof. There are no customer quotes on the site yet, and
+ * docs/WRITING.md holds every number to a source named on the page. Until both
+ * exist this block renders a visible DRAFT note on staging, so it cannot be
+ * published by accident looking finished.
+ */
+export const proof = {
+  badge: 'WHAT PEOPLE GOT BACK',
+  title: 'What freelancers and agencies say',
+  stat: { value: '91%', label: 'of requirements captured in one interview' },
+  draftNote:
+    'DRAFT: needs 2 to 3 real customer quotes, and a source for the 91% figure, before this is published.',
+};
+
+/**
+ * BLOCK 7. The two fears left before signing up: will my client mind, and is
+ * their data safe. The data lines repeat the FAQ answer already on the site
+ * word for word, because a new data claim is a legal claim (WRITING.md).
+ */
+export const clientSafety = {
+  title: 'Your client just talks. Their answers stay private.',
+  client: {
+    heading: 'For your client',
+    points: [
+      'No forms to fill in and no jargon to learn.',
+      'They speak or type in their own language, whenever suits them.',
+      'They can stop and come back later. Their progress is saved.',
+    ],
+  },
+  data: {
+    heading: 'For their data',
+    points: [
+      'All conversations and project data are encrypted.',
+      "We don't use your client's confidential information to train public AI models.",
+    ],
+  },
+};
+
+/** BLOCK 8, after the FAQ. */
+export const closing = {
+  title: 'Send Structed to your next client',
+  note: 'Free to start. No credit card.',
 };
 
 /**
@@ -498,3 +653,24 @@ export const faq = [
     ],
   },
 ];
+
+/**
+ * The homepage shows seven of the questions; the rest stay in `faq` for
+ * /llms.txt and the pricing page. Picked by question so a reworded answer
+ * keeps its place, and a renamed question fails the build instead of
+ * silently dropping out.
+ */
+const HOME_FAQ = [
+  'How is Structed different from ChatGPT or other AI tools?',
+  'Why not just send my client a questionnaire?',
+  'How does Structed know what questions to ask?',
+  'Will my clients understand how to use it, or do they need instructions?',
+  'What if my client gets interrupted during the interview?',
+  'What languages does Structed support?',
+  'Can I try Structed for free?',
+];
+export const homeFaq = HOME_FAQ.map((q) => {
+  const item = faq.find((f) => f.q === q);
+  if (!item) throw new Error(`Homepage FAQ: no question "${q}" in faq`);
+  return item;
+});
