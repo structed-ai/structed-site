@@ -74,6 +74,7 @@ export const adapt = {
 export const steps = [
   {
     title: 'Tell Structed about the project',
+    mark: 'about the project',
     body: 'Choose your specialisation and the deliverable, add a line of context, and send one link to your client.',
     points: [
       'Choose the specialisation and deliverable',
@@ -108,6 +109,7 @@ export const steps = [
   },
   {
     title: 'Structed interviews your client',
+    mark: 'interviews',
     body: 'Your client talks or types. Structed asks why, follows up on vague answers and notices when two answers contradict each other, the way a senior researcher would.',
     points: [
       'Voice or text, in their own language',
@@ -127,6 +129,7 @@ export const steps = [
   },
   {
     title: 'Know what to deliver, what to charge and how long it takes',
+    mark: 'what to charge',
     body: 'You get the requirements and the scope, with gaps flagged and the questions still open. The estimate and the plan price the work at your hourly rate.',
     points: [
       'Requirements and scope, gaps flagged',
@@ -200,6 +203,8 @@ export const situations = {
     {
       label: 'New client',
       title: 'A new client wants to start next week',
+      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
+      mark: 'next week',
       pain: 'You spend unpaid hours on calls before you can even quote.',
       outcome: 'Scope and estimate before the first call',
       href: '/use-cases/client-discovery',
@@ -207,6 +212,8 @@ export const situations = {
     {
       label: 'Vague request',
       title: 'The client cannot explain what they want',
+      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
+      mark: 'explain',
       pain: '"Make it pop." You guess, deliver, and redo it three times.',
       outcome: 'Requirements, with gaps and contradictions flagged',
       href: '/use-cases/scope-clarity',
@@ -214,18 +221,24 @@ export const situations = {
     {
       label: 'Proposal',
       title: 'You need to send a proposal by Friday',
+      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
+      mark: 'by Friday',
       pain: 'You price it by feel and find out the real scope after the fee is agreed.',
       outcome: 'Deliverables and hours, priced at your rate',
     },
     {
       label: 'Outside your expertise',
       title: 'The request is outside what you usually do',
+      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
+      mark: 'outside',
       pain: 'You do not know which questions matter, so you miss the ones that cost you later.',
       outcome: 'The questions a specialist would ask, asked for you',
     },
     {
       label: 'Handover',
       title: 'You are handing the client to your team',
+      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
+      mark: 'handing',
       pain: 'What the client said lives in your head and in a call nobody recorded.',
       outcome: 'One document the whole team works from',
       href: '/use-cases/project-kickoffs',
@@ -233,6 +246,8 @@ export const situations = {
     {
       label: 'Internal request',
       title: 'A stakeholder needs something "by Monday"',
+      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
+      mark: '"by Monday"',
       pain: 'Everyone has an opinion and nobody has written down what success looks like.',
       outcome: 'Agreed requirements without another meeting',
       href: '/use-cases/stakeholder-alignment',

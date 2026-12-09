@@ -1,15 +1,18 @@
 ---
 /**
  * Block 4: the three usual ways, each with who pays for it, and the line that
- * hands over to "how it works".
+ * hands over to "how it works". The cost is the headline of each column, the
+ * handover line carries the one hand-drawn mark (design system, 2026-12-09).
  */
+import Mark from '../Mark.astro';
 interface Item { way: string; cost: string; body: string }
 interface Props { badge: string; title: string; items: Item[]; closing: string }
-const { badge, title, items, closing } = Astro.props;
+const { title, items, closing } = Astro.props;
+const marked = 'a fourth way';
+const at = closing.indexOf(marked);
 ---
 <section class="comp" id="why">
   <div class="wrap wrap--wide">
-    <p class="kicker">{badge}</p>
     <h2 class="h2">{title}</h2>
     <ul class="comp__grid">
       {items.map((item) => (
@@ -20,22 +23,29 @@ const { badge, title, items, closing } = Astro.props;
         </li>
       ))}
     </ul>
-    <p class="comp__closing">{closing}</p>
+    <p class="comp__closing">
+      {at < 0 ? closing : (
+        <Fragment>{closing.slice(0, at)}<Mark shape="wave">{marked}</Mark>{closing.slice(at + marked.length)}</Fragment>
+      )}
+    </p>
   </div>
 </section>
 
 <style>
-  .comp { padding-block: clamp(3rem, 7vw, 5rem); background: var(--color-surface-light); }
+  .comp { padding-block: clamp(4rem, 8vw, 6.5rem); }
   .comp__grid {
-    display: grid; gap: 1rem; margin-top: 2rem;
+    display: grid; gap: 20px; margin: 3rem 0 0; padding: 0; list-style: none;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   }
-  .comp__card { padding: 1.5rem; border-radius: 18px; background: var(--color-surface); }
-  .comp__way { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
-  .comp__cost { margin: 0.5rem 0 0; font-size: 1.375rem; font-weight: 800; line-height: 1.2; color: #bd0a0a; }
-  .comp__body { margin: 0.625rem 0 0; font-size: var(--text-sm); line-height: 1.55; color: var(--color-muted); }
+  .comp__card { padding: 1.75rem 1.75rem 1.875rem; border-radius: 22px; background: var(--color-plate); }
+  .comp__way { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--color-neutral-dark); }
+  .comp__cost {
+    margin: 0.625rem 0 0; font-size: clamp(1.5rem, 2.2vw, 1.875rem); font-weight: 800;
+    line-height: 1.12; letter-spacing: -0.03em; color: var(--color-ink);
+  }
+  .comp__body { margin: 0.75rem 0 0; font-size: 1rem; font-weight: 500; line-height: 1.55; color: var(--color-neutral-dark); }
   .comp__closing {
-    margin: 2rem 0 0; max-width: 40ch; font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.2vw, 1.625rem); font-weight: 700; line-height: 1.3;
+    margin: 3rem 0 0; max-width: 30ch; font-family: var(--font-display);
+    font-size: clamp(1.625rem, 2.8vw, 2.375rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.03em;
   }
 </style>

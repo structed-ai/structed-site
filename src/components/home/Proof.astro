@@ -1,34 +1,53 @@
 ---
 /**
- * Block 6: proof. Until real quotes and a sourced number exist, it says so in
- * a visible draft note rather than looking finished.
+ * Block 6: proof. The figure is drawn as typography, circled by hand (Numbers
+ * in the design system, 2026-12-09). Until real quotes and a sourced number
+ * exist, it says so in a visible draft note rather than looking finished.
  */
 interface Props {
   badge: string; title: string;
   stat: { value: string; label: string };
   draftNote?: string;
 }
-const { badge, title, stat, draftNote } = Astro.props;
+const { title, stat, draftNote } = Astro.props;
 ---
 <section class="proof" id="proof">
   <div class="wrap wrap--wide">
-    <p class="kicker">{badge}</p>
-    <h2 class="h2">{title}</h2>
-    <p class="proof__stat"><span class="proof__value">{stat.value}</span> {stat.label}</p>
+    <div class="proof__grid">
+      <h2 class="h2">{title}</h2>
+      <div class="proof__figure">
+        <p class="proof__value"><span class="proof__n">{stat.value}<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M30 14 C80 2 170 8 192 44 C210 76 150 98 96 96 C40 94 4 80 6 52 C8 26 40 10 84 8 C110 7 134 10 150 16" /></svg></span></p>
+        <p class="proof__label">{stat.label}</p>
+      </div>
+    </div>
     {draftNote && <p class="proof__draft">{draftNote}</p>}
     <slot />
   </div>
 </section>
 
 <style>
-  .proof { padding-block: clamp(3rem, 7vw, 5rem); }
-  .proof__stat { margin: 1.5rem 0 0; font-size: 1.125rem; color: var(--color-muted); }
-  .proof__value {
-    display: block; font-family: var(--font-display); font-size: clamp(3rem, 7vw, 4.5rem);
-    font-weight: 800; line-height: 1; color: var(--color-violet-deep);
+  .proof { padding-block: clamp(4rem, 8vw, 6.5rem); }
+  .proof__grid {
+    display: grid; gap: 3rem; align-items: center;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   }
+  @media (max-width: 820px) { .proof__grid { grid-template-columns: 1fr; } }
+  .proof__value { margin: 0; }
+  .proof__n {
+    position: relative; display: inline-block; z-index: 0;
+    font-family: var(--font-display); font-size: clamp(6.5rem, 13vw, 11.5rem); font-weight: 800;
+    line-height: 0.9; letter-spacing: -0.06em; color: var(--color-ink);
+  }
+  .proof__n svg {
+    position: absolute; z-index: -1; left: -10%; top: -16%; width: 122%; height: 136%; overflow: visible;
+  }
+  .proof__n path {
+    fill: none; stroke: var(--color-cta); stroke-width: 7px; stroke-linecap: round;
+    stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  }
+  .proof__label { margin: 2.25rem 0 0; max-width: 22ch; font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
   .proof__draft {
-    margin: 1.5rem 0 0; padding: 1rem 1.25rem; border: 2px dashed #ff6464;
+    margin: 2.5rem 0 0; padding: 1rem 1.25rem; border: 2px dashed #ff6464;
     border-radius: 12px; font-size: var(--text-sm); font-weight: 600; color: #bd0a0a;
   }
 </style>

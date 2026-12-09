@@ -14,11 +14,12 @@
  */
 @theme {
   /* --- shared --- */
-  --color-ink: #101011;
+  /* Aubergine, the colour of the word in the logo (design system, 2026-12-09). */
+  --color-ink: #220f42;
   --color-ink-80: #101011cc;
   --color-ink-40: #10101166;
-  --color-neutral-dark: #2b2b2c;
-  --color-muted: #606266;
+  --color-neutral-dark: #4a4356;
+  --color-muted: #4a4356;
   /* Darkened from the measured #a7a7a7, which is 2.4:1 on white and fails
      WCAG AA for text of any size. It carries the footnote under the
      "18 unpaid hours" figure, which is the one line on that section a
@@ -34,7 +35,7 @@
 
   --color-violet: #8771ff;
   --color-violet-deep: #5235ef;
-  --color-footer: #5235ef33;
+  --color-footer: #f4f4f5;
 
   /* The full-bleed bands. Each is a measured section background, not a tint of
      something else, and the page reads as this sequence of bands more than as
@@ -72,7 +73,7 @@
   /* The yellow is one full-bleed section and the CTA fill, not the page. */
   --color-cta: #ffc526;
   --color-cta-border: #fac020;
-  --color-cta-ink: #101011;
+  --color-cta-ink: #220f42;
   --color-yellow-deep: #f7b602;
   /* The homepage's own deep-violet CTA, on the Pro plan button. It is NOT the
      violet the subpages use; the two systems each have their own. */
@@ -93,10 +94,11 @@
      Fontshare's. Both are self-hosted from /fonts: a <link> to a third party is
      a request from the visitor's browser to someone else, and a layout shift
      when it is slow. */
-  --font-display:
-    "Inter Display", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-ui: "Switzer", "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* One family since 2026-12-09: Manrope, the logo's own. The Inter and
+     Switzer files stay in /fonts until every page has been moved over. */
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   /* Body sizes, named so the next person picks from a set instead of adding
      a fifth. The page had five: 17, 16, 15, 14 and 12.8 — and the 12.8 was
@@ -148,7 +150,7 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 
 /* Keyboard users need to see where they are. A focus ring removed for looks is
@@ -230,9 +232,9 @@ h3 {
   padding: 0.75rem 1.75rem;
   border-radius: var(--radius-button);
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.125rem;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: 0;
   text-decoration: none;
   transition:
     transform 140ms ease,
@@ -248,9 +250,9 @@ h3 {
 
 .btn--cta {
   background: var(--color-cta);
-  border: 1px solid var(--color-cta-border);
+  border: 0;
   color: var(--color-cta-ink);
-  box-shadow: var(--shadow-button);
+  border-radius: var(--radius-pill);
 }
 .btn--cta:hover {
   background: var(--color-yellow-deep);
@@ -467,13 +469,118 @@ html { scroll-behavior: smooth; }
   color: var(--color-violet-deep);
 }
 .h2 {
-  margin: 0.5rem 0 0;
-  max-width: 24ch;
-  font-size: clamp(1.75rem, 3.6vw, 3rem);
+  margin: 0;
+  max-width: 22ch;
+  font-size: clamp(2.125rem, 4.2vw, 3.625rem);
   font-weight: 800;
-  line-height: 1.12;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   text-wrap: balance;
+}
+.h2 + .lede {
+  margin-top: 1.125rem;
 }
 .kicker + .h2 + .lede {
   margin-top: 1rem;
+}
+
+
+/* ---------------------------------------------------------------------------
+   The new visual direction, agreed 2026-12-09 (the Structed design system
+   artifact: "Pictures and marks", Steps, Numbers, SituationCards).
+--------------------------------------------------------------------------- */
+
+:root {
+  --color-plate: #f4f4f5;
+  --color-line: #ebe8f0;
+  --shadow-card: 0 18px 50px 0 rgba(34, 15, 66, 0.08);
+  --shadow-card-hover: 0 24px 60px 0 rgba(34, 15, 66, 0.14);
+}
+
+.lede {
+  color: var(--color-neutral-dark);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+/* A hand-drawn mark: an inline SVG behind a short phrase, in yellow. The SVG
+   stretches to the phrase and the line keeps its weight. One to three words:
+   a mark does not break across lines. */
+.hand {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  z-index: 0;
+}
+.hand > svg {
+  position: absolute;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+  left: -6%;
+  top: -16%;
+  width: 112%;
+  height: 132%;
+}
+.hand > svg path {
+  fill: none;
+  stroke: var(--color-cta);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.hand--under > svg {
+  left: -3%;
+  top: 14%;
+  width: 106%;
+  height: 100%;
+}
+
+/* A yellow diamond, the bullet of every list on the homepage. */
+.dia {
+  flex: none;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--color-cta);
+  transform: rotate(45deg);
+}
+
+/* Black and white, by the page: the files stay in colour. */
+.bw {
+  position: relative;
+  overflow: hidden;
+  border-radius: 34px;
+  background: var(--color-plate);
+}
+.bw img,
+.bw video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.08) brightness(1.04);
+}
+
+/* The FAQ in the new direction: ink title, open rows split by ink rules. */
+.faq__title {
+  color: var(--color-ink) !important;
+  letter-spacing: -0.035em;
+}
+.faq__list {
+  gap: 0 !important;
+  border-top: 1.5px solid var(--color-ink);
+}
+.faq__item {
+  background: transparent !important;
+  border-radius: 0 !important;
+  border-bottom: 1.5px solid var(--color-ink);
+}
+.faq__item summary {
+  font-size: 1.0625rem !important;
+  font-weight: 700 !important;
+  padding-block: 1.125rem !important;
 }

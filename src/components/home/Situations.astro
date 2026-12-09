@@ -1,26 +1,41 @@
 ---
 /**
  * Block 2: the situations. Six cards, each a moment a visitor recognises:
- * a label, the situation in their words, what it costs them, and what
- * Structed hands back. Static markup, no JavaScript.
+ * the situation in their words with one phrase marked by hand, what it costs
+ * them, and what Structed hands back. SituationCards in the design system of
+ * 2026-12-09. Static markup, no JavaScript.
  */
-interface Item { label: string; title: string; pain: string; outcome: string; href?: string }
+import Mark from '../Mark.astro';
+interface Item { label: string; title: string; mark?: string; pain: string; outcome: string; href?: string }
 interface Props { badge: string; title: string; lede: string; items: Item[] }
-const { badge, title, lede, items } = Astro.props;
+const { title, lede, items } = Astro.props;
+const shapes = ['circle', 'wave', 'box', 'double', 'zig', 'bracket'] as const;
+const split = (t: string, m?: string) => {
+  const i = m ? t.indexOf(m) : -1;
+  return i < 0 ? [t, '', ''] : [t.slice(0, i), m as string, t.slice(i + (m as string).length)];
+};
 ---
 <section class="sit" id="situations">
   <div class="wrap wrap--wide">
-    <p class="kicker">{badge}</p>
     <h2 class="h2">{title}</h2>
     <p class="lede">{lede}</p>
     <ul class="sit__grid">
-      {items.map((item) => (
-        <li class="sit__card">
-          <p class="sit__label">{item.label}</p>
-          <h3 class="sit__title">{item.title}</h3>
-          <p class="sit__pain">{item.pain}</p>
-          <p class="sit__outcome">{item.outcome}</p>
-          {item.href && <a class="sit__link" href={item.href}>See how it works<span aria-hidden="true"> →</span></a>}
+      {items.map((item, i) => (
+        <li class="sit__item">
+          {item.href ? (
+            <a class="sit__card" href={item.href}>
+              <h3 class="sit__title">{split(item.title, item.mark)[0]}{item.mark && split(item.title, item.mark)[1] && <Mark shape={shapes[i % shapes.length]}>{item.mark}</Mark>}{split(item.title, item.mark)[2]}</h3>
+              <p class="sit__pain">{item.pain}</p>
+              <p class="sit__outcome"><span class="dia" aria-hidden="true"></span><span>{item.outcome}</span></p>
+              <span class="sit__go"><span class="sit__go-text">See how it works</span><span class="sit__arrow" aria-hidden="true">→</span></span>
+            </a>
+          ) : (
+            <div class="sit__card">
+              <h3 class="sit__title">{split(item.title, item.mark)[0]}{item.mark && split(item.title, item.mark)[1] && <Mark shape={shapes[i % shapes.length]}>{item.mark}</Mark>}{split(item.title, item.mark)[2]}</h3>
+              <p class="sit__pain">{item.pain}</p>
+              <p class="sit__outcome"><span class="dia" aria-hidden="true"></span><span>{item.outcome}</span></p>
+            </div>
+          )}
         </li>
       ))}
     </ul>
@@ -28,26 +43,42 @@ const { badge, title, lede, items } = Astro.props;
 </section>
 
 <style>
-  .sit { padding-block: clamp(3rem, 7vw, 5rem); background: var(--wash-hero); }
+  .sit { padding-block: clamp(4rem, 8vw, 6.5rem); }
   .sit__grid {
-    display: grid; gap: 1rem; margin-top: 2rem;
+    display: grid; gap: 20px; margin: 3rem 0 0; padding: 0; list-style: none;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   }
+  .sit__item { display: flex; }
   .sit__card {
-    display: flex; flex-direction: column; gap: 0.5rem;
-    padding: 1.5rem; border-radius: 18px; background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    flex: 1; display: flex; flex-direction: column; gap: 0.75rem;
+    padding: 2rem 1.875rem 1.625rem; border-radius: 26px; background: var(--color-surface);
+    box-shadow: var(--shadow-card); color: var(--color-ink); text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .sit__label {
-    margin: 0; font-family: var(--font-ui); font-size: 0.75rem; font-weight: 600;
-    letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-violet-deep);
+  a.sit__card:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+  .sit__title {
+    margin: 0 0 0.25rem; font-size: clamp(1.375rem, 1.9vw, 1.625rem); font-weight: 800;
+    line-height: 1.18; letter-spacing: -0.025em;
   }
-  .sit__title { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
-  .sit__pain { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-muted); }
+  .sit__pain { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.5; color: var(--color-neutral-dark); }
   .sit__outcome {
-    margin: auto 0 0; padding-top: 0.75rem; font-size: var(--text-sm); font-weight: 600;
-    color: #067429;
+    margin: auto 0 0; padding-top: 0.75rem; display: flex; gap: 0.625rem; align-items: baseline;
+    font-size: 1rem; font-weight: 700; line-height: 1.45;
   }
-  .sit__link { font-size: var(--text-sm); font-weight: 600; color: var(--color-violet-deep); text-decoration: none; }
-  .sit__link:hover { text-decoration: underline; }
+  .sit__go {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    margin-top: 0.875rem; padding-top: 1rem; border-top: 1px solid var(--color-line);
+    font-size: 0.9375rem; font-weight: 800;
+  }
+  .sit__go-text {
+    background: linear-gradient(var(--color-cta), var(--color-cta)) 0 92% / 0 4px no-repeat;
+    transition: background-size 0.25s ease;
+  }
+  a.sit__card:hover .sit__go-text { background-size: 100% 4px; }
+  .sit__arrow {
+    width: 34px; height: 34px; border-radius: 999px; border: 1.5px solid var(--color-ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  a.sit__card:hover .sit__arrow { background: var(--color-cta); border-color: var(--color-cta); }
 </style>

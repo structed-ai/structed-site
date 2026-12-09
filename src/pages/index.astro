@@ -2,8 +2,6 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Video from '../components/Video.astro';
-import DeviceFrame from '../components/DeviceFrame.astro';
 import Band from '../components/sections/Band.astro';
 import HomeSteps from '../components/sections/HomeSteps.astro';
 import Marquee from '../components/sections/Marquee.astro';
@@ -20,6 +18,10 @@ import {
 } from '../data/home.ts';
 
 /**
+ * Redrawn on 2026-12-09 in the new visual direction (the Structed design
+ * system: white pages, Manrope, black-and-white video with hand-drawn marks).
+ * The note below describes the Framer layout this page was first copied from.
+ *
  * The page is a sequence of full-bleed bands — white, black, violet wash,
  * white, amber wash, violet, yellow, lilac — and that sequence is most of what
  * makes it recognisable. The first rebuild rendered every section on white
@@ -47,31 +49,47 @@ const h1Marked = hero.h1.slice(underlineAt);
   <Footer slot="footer" />
 
   <section class="hero">
-    <div class="wrap hero__inner">
-      <h1 class="hero__h1">{h1Lead}<span class="mark">{h1Marked}</span></h1>
-      <p class="hero__lead">
-        <span class="hero__brand">{hero.subheadBrand}</span>{hero.subheadLead}
-      </p>
-      <p class="hero__note">{hero.subheadNote}</p>
-      <a class="btn btn--cta hero__cta" href={hero.cta.href} target="_blank" rel="noopener">
-        {hero.cta.label}
-      </a>
-      <p class="hero__eyebrow">{hero.note}</p>
-    </div>
-  </section>
+    <div class="wrap wrap--wide hero__inner">
+      <div class="hero__text">
+        <p class="hero__eyebrow"><span class="dia" aria-hidden="true"></span>{hero.note}</p>
+        <h1 class="hero__h1">{h1Lead}<span class="mark">{h1Marked}</span></h1>
+        <p class="hero__lead">
+          {hero.subheadBrand}{hero.subheadLead}
+        </p>
+        <p class="hero__note">{hero.subheadNote}</p>
+        <a class="btn btn--cta hero__cta" href={hero.cta.href} target="_blank" rel="noopener">
+          {hero.cta.label}
+        </a>
+      </div>
 
-  <section class="hero-media">
-    <div class="wrap hero-media__inner">
-      <DeviceFrame radius="34px" inset="12px" ledge>
-        <Video
-          src={hero.video.src}
-          poster={hero.video.poster}
-          width={hero.video.width}
-          height={hero.video.height}
-          label={hero.video.label}
-          radius="0"
-        />
-      </DeviceFrame>
+      <div class="hero__media">
+        <div class="bw hero__video">
+          <video
+            src="/demo/client-demo.mp4"
+            poster="/demo/client-demo-poster.jpg"
+            width="720"
+            height="900"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            aria-label="A client answering a Structed interview by voice on her phone."
+          ></video>
+          <svg class="hero__marks" viewBox="0 0 400 500" aria-hidden="true" focusable="false">
+            <path d="M64 74 C112 62 158 92 156 150 C154 206 118 236 76 232 C30 228 4 190 8 146 C12 100 44 74 88 70 C112 68 132 76 144 88" />
+            <path d="M150 150 l18 -14 M154 170 l24 -2 M150 190 l18 12" />
+            <path d="M176 52 v24 M164 64 h24" />
+            <path d="M30 420 c14 -14 28 14 42 0 s28 14 42 0 s28 14 42 0" />
+          </svg>
+        </div>
+        <div class="icard" aria-hidden="true">
+          <span class="icard__live">Live interview</span>
+          <p class="icard__q">What should a new visitor do first on your site?</p>
+          <p class="icard__a">Book a call, I think. Or buy straight away?</p>
+          <p class="icard__q">Which matters more this quarter: booked calls or online sales?</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -123,108 +141,169 @@ const h1Marked = hero.h1.slice(underlineAt);
 </Base>
 
 <style>
-  /* --- hero ------------------------------------------------------------ */
+  /* --- hero: headline left, black-and-white video with hand-drawn marks
+     and the live interview card right (design system, 2026-12-09) --- */
 
   .hero {
-    padding-block: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 2.5vw, 2.25rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3.5rem, 7vw, 5.5rem);
   }
-
   .hero__inner {
     display: grid;
-    justify-items: center;
-    text-align: center;
+    gap: 3rem;
+    align-items: center;
+  }
+  @media (min-width: 960px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    }
+  }
+
+  .hero__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0 0 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-neutral-dark);
   }
 
   .hero__h1 {
     margin: 0;
-    max-width: 990px;
     font-family: var(--font-display);
-    font-size: clamp(2.125rem, 4.6vw, 3.6875rem);
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
     font-weight: 800;
-    line-height: 1.25;
-    letter-spacing: -0.005em;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
     text-wrap: balance;
-    /* Measured on the original. Barely visible at this weight, but it is there
-       and someone diffing screenshots will notice its absence. */
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   }
 
-  /* The yellow rule under the last few words, anchored to the text rather than
-     to the hard-coded top/left the original used, so it survives a copy edit
-     or a font fallback. */
+  /* The marked words: a hand-drawn wave under them, repeated so it follows
+     the words when they wrap. Yellow on the homepage. */
   .mark {
-    position: relative;
-    white-space: pre-wrap;
-  }
-  .mark::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: -0.15em;
-    bottom: -0.02em;
-    height: 7px;
-    border-radius: 7px;
-    background: rgba(255, 199, 38, 0.95);
-    transform: rotate(-1deg);
+    padding-bottom: 0.06em;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12'%3E%3Cpath d='M1 7 C10 2 20 11 30 6 S50 2 59 7' fill='none' stroke='%23ffc526' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 0.9em 0.2em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
-  /* On a phone the headline takes three lines and the marked words land on the
-     last one, where a 7px rule 0.02em below the baseline crosses the descender
-     of the y. The offset is in em on purpose: the headline is a clamp, so a
-     fixed px would be right at one width only. */
-  @media (max-width: 899px) {
-    .mark::after {
-      bottom: -0.13em;
-      height: 5px;
-      border-radius: 5px;
-    }
-  }
-
-  /* Two blocks, not one paragraph: a heavy line that carries the claim and a
-     quiet line that lists what you do not have to do. */
   .hero__lead {
     margin: 1.5rem 0 0;
-    max-width: 44ch;
+    max-width: 30ch;
     font-family: var(--font-display);
-    font-size: clamp(1.125rem, 2.1vw, 1.875rem);
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
     font-weight: 800;
-    line-height: 1.25;
-    letter-spacing: -0.005em;
-  }
-
-  .hero__brand {
-    color: var(--color-violet);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
   }
 
   .hero__note {
     margin: 0.875rem 0 0;
-    max-width: 80ch;
-    font-size: var(--text-sm);
-    line-height: 1.5;
-    color: var(--color-muted);
-  }
-
-  .hero__cta {
-    margin-top: 1.5rem;
-  }
-
-  .hero__eyebrow {
-    margin: 0.875rem 0 0;
-    font-size: 0.8125rem;
+    max-width: 46ch;
+    font-size: 1rem;
     font-weight: 500;
+    line-height: 1.5;
     color: var(--color-neutral-dark);
   }
 
-  /* --- hero video ------------------------------------------------------ */
-
-  .hero-media {
-    /* White into the faint lilac the band below starts from. */
-    background: var(--wash-hero);
-    padding-block: 0 clamp(2rem, 3.5vw, 3.25rem);
+  .hero__cta {
+    margin-top: 1.75rem;
   }
 
-  .hero-media__inner {
-    max-width: 1140px;
+  .hero__media {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    justify-self: end;
+    padding-bottom: 3rem;
+  }
+  .hero__video {
+    aspect-ratio: 4 / 5;
+  }
+  .hero__marks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .hero__marks path {
+    fill: none;
+    stroke: var(--color-cta);
+    stroke-width: 6px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icard {
+    position: absolute;
+    right: -1.75rem;
+    bottom: 0;
+    width: min(340px, 78%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 1.125rem;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(34, 15, 66, 0.18);
+  }
+  .icard p {
+    margin: 0;
+    padding: 0.625rem 0.875rem;
+    border-radius: 16px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  .icard__live {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .icard__live::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #e5484d;
+  }
+  .icard__q {
+    align-self: flex-start;
+    max-width: 90%;
+    border: 1.5px solid var(--color-ink);
+  }
+  .icard__a {
+    align-self: flex-end;
+    max-width: 80%;
+    background: var(--color-cta);
+  }
+
+  @media (max-width: 959px) {
+    .hero__media {
+      justify-self: stretch;
+      max-width: none;
+      padding-bottom: 0;
+    }
+    .icard {
+      position: relative;
+      right: auto;
+      width: auto;
+      margin: -7rem 0.875rem 0;
+    }
   }
 
   /* --- the CTA between the steps and the pain cards -------------------- */
@@ -238,8 +317,7 @@ const h1Marked = hero.h1.slice(underlineAt);
   /* --- closing ----------------------------------------------------------- */
 
   .final {
-    padding-block: clamp(3rem, 7vw, 5rem);
-    background: var(--wash-hero);
+    padding-block: clamp(4rem, 8vw, 6.5rem);
   }
   .final__inner {
     display: grid;

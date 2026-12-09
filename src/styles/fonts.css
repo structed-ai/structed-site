@@ -189,3 +189,15 @@
   font-display: swap;
   src: url('/fonts/switzer-700.woff2') format('woff2');
 }
+
+/* Manrope, the family of the word in the logo, from Google Fonts' OFL release
+ * (variable, 200 to 800, Latin and Cyrillic). Added by hand on 2026-12-09 with
+ * the new visual direction (the Structed design system artifact); it is not in
+ * the Framer font inventory this file is otherwise generated from. */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/manrope-variable.ttf') format('truetype');
+}
