@@ -42,7 +42,21 @@ const h1 = split(s.h1, s.h1Mark);
     </div>
   </section>
 
-  <section class="sp-section">
+  {s.questionPairs ? (
+    <section class="sp-section">
+      <div class="wrap">
+        <h2 class="h2">The difference is in the question</h2>
+        <div class="sp-vs sp-vs--q" role="table" aria-label="The usual question and a researcher's">
+          <div class="sp-vs__row sp-vs__head" role="row"><span role="columnheader">How it's usually asked</span><span role="columnheader">How a researcher asks</span></div>
+          {s.questionPairs.map((p) => (
+            <div class="sp-vs__row" role="row"><span class="sp-vs__usual" role="cell">{p.usual}</span><span class="sp-vs__with" role="cell">{p.researcher}</span></div>
+          ))}
+        </div>
+        <p class="sp-after">Questions like these, built live for each project.</p>
+      </div>
+    </section>
+  ) : (
+    <section class="sp-section">
     <div class="wrap sp-recognise">
       <div>
         <h2 class="sp-h3">Recognise yourself?</h2>
@@ -56,6 +70,7 @@ const h1 = split(s.h1, s.h1Mark);
       </div>
     </div>
   </section>
+  )}
 
   <section class="sp-section" id="what-you-get">
     <div class="wrap">
@@ -159,6 +174,11 @@ const h1 = split(s.h1, s.h1Mark);
   .sp-vs__head span:last-child { color: var(--color-ink); }
   .sp-vs__now { color: #9a94a6; font-weight: 600; text-decoration: line-through; text-decoration-color: rgba(154, 148, 166, 0.6); }
   .sp-vs__with { font-weight: 700; }
+  .sp-vs--q { margin-top: 2.5rem; padding-inline: 2rem; }
+  .sp-vs--q .sp-vs__row { grid-template-columns: 1fr 1.6fr; padding: 1.25rem 0; }
+  .sp-vs__usual { color: #9a94a6; font-weight: 600; }
+  .sp-vs--q .sp-vs__with { font-size: 1.0625rem; line-height: 1.45; }
+  .sp-after { margin: 1.25rem 0 0; font-weight: 700; }
 
   .sp-why { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); margin-top: 2.5rem; }
 

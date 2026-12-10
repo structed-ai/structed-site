@@ -25,6 +25,8 @@ export interface Situation {
   /** Example specialisations, then a count of the rest (70 in total, see specialisations.ts). */
   roles: string[];
   facts: string[];
+  /** Replaces "Recognise yourself" + now/with on a page: the usual question beside a researcher's. */
+  questionPairs?: { usual: string; researcher: string }[];
   recognise: string[];
   /** Column headings for the comparison; default "Now" / "With Structed". */
   vsLabels?: [string, string];
@@ -280,6 +282,26 @@ export const situations: Situation[] = [
     lede: "Structed starts with the client's goal, then works through the 7Ps of the marketing mix: product, price, place, promotion, people, process and physical evidence. Each interview is built live for the project.",
     roles: ['Technical SEO', 'Email automation & platform setup', 'Short-form video scripting'],
     facts: ['Two-minute setup', 'Interview in 15–20 minutes', 'Brief right after'],
+    questionPairs: [
+      {
+        usual: 'What tone do you want?',
+        researcher:
+          'Should these emails sound like a personal note from a private broker, or a polished announcement from the dealership?',
+      },
+      {
+        usual: 'Who is your target audience?',
+        researcher:
+          'Think of the last three customers who booked. What were they looking for when they found you?',
+      },
+      {
+        usual: 'Who are your competitors?',
+        researcher: 'When a customer goes with someone else, who is it, and what do they say about why?',
+      },
+      {
+        usual: "What's the goal of the page?",
+        researcher: 'When people leave the page without booking, what do you think stops them?',
+      },
+    ],
     recognise: [
       "You're not sure what to ask beyond the basics",
       "The client's answer sounds fine, so you move on",
