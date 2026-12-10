@@ -29,7 +29,7 @@ const h1 = split(s.h1, s.h1Mark);
 
   <section class="sp-hero">
     <div class="wrap">
-      <p class="sp-crumb"><a href="/#situations">← All situations</a><span class="sp-badge">{s.badge}</span></p>
+      <p class="sp-crumb"><a href="/#situations">← All situations</a><span class="sp-sep" aria-hidden="true">/</span><span class="sp-badge"><span class="dia" aria-hidden="true"></span>{s.badge}</span></p>
       <h1 class="sp-h1">{h1[0]}{h1[1] && <span class="wave">{h1[1]}</span>}{h1[2]}</h1>
       <p class="sp-lede">{s.lede}</p>
       <ul class="sp-roles">{s.roles.map((r) => <li>{r}</li>)}</ul>
@@ -43,17 +43,15 @@ const h1 = split(s.h1, s.h1Mark);
 
   <section class="sp-section">
     <div class="wrap sp-recognise">
-      <div class="sp-card">
+      <div>
         <h2 class="sp-h3">Recognise yourself?</h2>
         <ul class="sp-checks">{s.recognise.map((r) => <li><span class="dia" aria-hidden="true"></span>{r}</li>)}</ul>
       </div>
-      <div class="sp-col sp-col--now">
-        <p class="sp-col__label">Now</p>
-        <ul>{s.now.map((r) => <li>{r}</li>)}</ul>
-      </div>
-      <div class="sp-col sp-col--with">
-        <p class="sp-col__label">With Structed</p>
-        <ul>{s.withStructed.map((r) => <li>{r}</li>)}</ul>
+      <div class="sp-vs" role="table" aria-label="Now and with Structed">
+        <div class="sp-vs__row sp-vs__head" role="row"><span role="columnheader">Now</span><span role="columnheader">With Structed</span></div>
+        {s.now.map((n, i) => (
+          <div class="sp-vs__row" role="row"><span class="sp-vs__now" role="cell">{n}</span><span class="sp-vs__with" role="cell">{s.withStructed[i]}</span></div>
+        ))}
       </div>
     </div>
   </section>
@@ -121,7 +119,8 @@ const h1 = split(s.h1, s.h1Mark);
   .sp-hero { padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem); text-align: center; }
   .sp-crumb { display: flex; justify-content: center; align-items: center; gap: 0.75rem; margin: 0 0 1.75rem; font-size: 0.9375rem; font-weight: 700; }
   .sp-crumb a { color: var(--color-ink); text-decoration: none; }
-  .sp-badge { padding: 0.375rem 0.875rem; border-radius: 999px; border: 1px solid var(--color-line); font-size: 0.875rem; }
+  .sp-sep { color: #c9c4d2; }
+  .sp-badge { display: inline-flex; align-items: baseline; gap: 0.5rem; }
   .sp-h1 {
     margin: 0 auto; max-width: 18ch; font-size: clamp(2.5rem, 5.6vw, 4.5rem); font-weight: 800;
     line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance;
@@ -146,14 +145,16 @@ const h1 = split(s.h1, s.h1Mark);
   .sp-h4 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 800; letter-spacing: -0.015em; }
   .sp-card p { margin: 0; line-height: 1.55; color: var(--color-neutral-dark); }
 
-  .sp-recognise { display: grid; gap: 20px; grid-template-columns: 1.6fr 1fr 1fr; }
-  .sp-checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
-  .sp-checks li { display: flex; gap: 0.625rem; align-items: baseline; font-weight: 600; line-height: 1.45; }
-  .sp-col { padding: 1.75rem; border-radius: 26px; background: var(--color-plate); }
-  .sp-col--with { background: #fff8e1; }
-  .sp-col__label { margin: 0 0 1rem; font-size: 0.875rem; font-weight: 800; color: #9a94a6; }
-  .sp-col--with .sp-col__label { color: var(--color-ink); }
-  .sp-col ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.625rem; font-weight: 600; line-height: 1.4; }
+  .sp-recognise { display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: 1fr 1.15fr; align-items: start; }
+  .sp-checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.875rem; }
+  .sp-checks li { display: flex; gap: 0.625rem; align-items: baseline; font-size: 1.0625rem; font-weight: 600; line-height: 1.45; }
+  .sp-vs { padding: 0.5rem 1.75rem; border-radius: 26px; background: var(--color-plate); }
+  .sp-vs__row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1rem 0; }
+  .sp-vs__row + .sp-vs__row { border-top: 1px solid #e4e1ea; }
+  .sp-vs__head { font-size: 0.875rem; font-weight: 800; color: #9a94a6; }
+  .sp-vs__head span:last-child { color: var(--color-ink); }
+  .sp-vs__now { color: #9a94a6; font-weight: 600; text-decoration: line-through; text-decoration-color: rgba(154, 148, 166, 0.6); }
+  .sp-vs__with { font-weight: 700; }
 
   .sp-why { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); margin-top: 2.5rem; }
 
@@ -178,5 +179,6 @@ const h1 = split(s.h1, s.h1Mark);
 
   @media (max-width: 860px) {
     .sp-recognise, .sp-why, .sp-trace { grid-template-columns: 1fr; }
+    .sp-vs__row { gap: 1rem; }
   }
 </style>
