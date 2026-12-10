@@ -212,6 +212,7 @@ export const situations = {
       mark: 'AI slop',
       pain: 'The client asked ChatGPT for a brief, and digging the meaning out of it is your headache.',
       outcome: 'AI interviewer + structured brief',
+      href: '/situations/generated-by-llm',
     },
     {
       label: 'No time',
