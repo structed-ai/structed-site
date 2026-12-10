@@ -194,4 +194,45 @@ export const situations: Situation[] = [
       { q: 'Do I need to be there?', a: ['No. You get the brief when they finish.'] },
     ],
   },
+  {
+    slug: 'unpaid-hours',
+    badge: 'Unpaid hours',
+    result: 'Two-minute interview setup',
+    seoTitle: 'When discovery eats hours nobody pays for | Structed',
+    seoDescription:
+      'Discovery that takes two minutes of your time: set up an interview, and Structed talks to the client and builds the brief, estimate and plan at your rate.',
+    h1: 'Discovery that takes two minutes of your time',
+    h1Mark: 'two minutes',
+    lede: 'You need your hours in paid work, not in calls and messages. Set up an interview in two minutes, and Structed talks to the client and builds the brief, the estimate and the plan.',
+    roles: ['Website UX/UI design', 'Messaging framework', 'Funnel build & tracking'],
+    facts: ['Two-minute setup', 'Interview in 15–20 minutes', 'Brief right after'],
+    recognise: [
+      'A "quick call" turns into an hour',
+      'Messages keep coming after the fee is agreed',
+      'Admin and follow-ups never make it into the invoice',
+      "The month is full, the income isn't",
+    ],
+    now: ['Hours of unpaid calls', 'Back and forth in messages', 'Estimating from memory'],
+    withStructed: [
+      'Two minutes to set up the interview',
+      'The client answers in one sitting',
+      'An estimate from their answers, at your rate',
+    ],
+    why: whyNotSlop,
+    trace: exampleTrace,
+    faq: [
+      {
+        q: 'What do I do in those two minutes?',
+        a: ['Describe the project and send the client the link. Structed does the rest.'],
+      },
+      {
+        q: 'Does the estimate use my rate?',
+        a: ["Yes. You set your rate, and the estimate is built from the client's answers."],
+      },
+      {
+        q: 'Do I still need a call with the client?',
+        a: ['Only if you want one. The brief tells you what is still open.'],
+      },
+    ],
+  },
 ];

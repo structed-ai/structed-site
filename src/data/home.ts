@@ -228,6 +228,7 @@ export const situations = {
       mark: 'less',
       pain: 'Calls, messages and back and forth eat hours that never make it into the price.',
       outcome: 'Two-minute interview setup',
+      href: '/situations/unpaid-hours',
     },
     {
       label: 'Researcher by force',
