@@ -1,5 +1,5 @@
 {
   "_why": "The share image is a screenshot of src/pages/og-card.astro, and a screenshot does not change when the page does. On 2026-12-02 the hero headline changed and the card went on promising the old one to everyone who shared a link. This records the headline the PNG was rendered from; a test fails when they differ. Regenerate with the recipe in src/pages/og-card.astro, then update this file.",
-  "h1": "Know what to deliver, how much to charge and how long it will take",
-  "renderedAt": "2026-12-04"
+  "h1": "Get the scope, the estimate and the plan from one client interview",
+  "renderedAt": "2026-12-10"
 }
