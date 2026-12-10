@@ -13,7 +13,7 @@ const SIGN_UP = 'https://app.structed.ai/sign-up';
 ---
 
 <Base
-  title={`${SPECIALISATIONS_TOTAL} specialisations the interview is built for | Structed`}
+  title={`Requirements gathering for ${SPECIALISATIONS_TOTAL} specialisations | Structed`}
   description="Every marketing specialisation Structed interviews clients for, from email copywriting to technical SEO, with when each one fits."
 >
   <Header slot="header" />
@@ -22,8 +22,8 @@ const SIGN_UP = 'https://app.structed.ai/sign-up';
   <section class="sl-hero">
     <div class="wrap">
       <p class="sl-badge"><span class="dia" aria-hidden="true"></span>Specialisations</p>
-      <h1 class="sl-h1">An interview built for <span class="wave">{SPECIALISATIONS_TOTAL} specialisations</span></h1>
-      <p class="sl-lede">Structed asks the questions a specialist in that work would ask. Find yours.</p>
+      <h1 class="sl-h1">Requirements gathered for <span class="wave">{SPECIALISATIONS_TOTAL} specialisations</span></h1>
+      <p class="sl-lede">Structed builds each interview in real time, from the specialisation, the client's situation and every answer they give.</p>
       <nav class="sl-jump" aria-label="Services">
         {specGroups.map((g) => <a href={`#${slug(g.service)}`}>{g.service}</a>)}
       </nav>
