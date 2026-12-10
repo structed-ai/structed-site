@@ -22,7 +22,7 @@ export interface Situation {
   /** Words in the h1 that get the hand-drawn wave. */
   h1Mark: string;
   lede: string;
-  /** Example specialisations, then a count of the rest (180 in total). */
+  /** Example specialisations, then a count of the rest (70 in total, see specialisations.ts). */
   roles: string[];
   facts: string[];
   recognise: string[];
@@ -42,7 +42,7 @@ export interface Situation {
 const whyNotSlop = [
   {
     q: 'Where do the questions come from?',
-    a: '1,200+ business situations and 180 specialisations, mapped by discovery experts.',
+    a: '70 specialisations, each with the questions an expert in that work would ask.',
   },
   { q: 'What if the answer is vague?', a: 'It asks again. The truth is rarely in the first answer.' },
   {

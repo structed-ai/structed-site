@@ -202,7 +202,7 @@ export const situations = {
   /**
    * Agreed with Marina 2026-12-10. Each card: the situation (label), the
    * label spelled out (title), why it hurts (pain), and the product feature
-   * that answers it (outcome). "180 specialisations" is the figure to use
+   * that answers it (outcome). "70 specialisations" is the figure to use
    * everywhere on the site.
    */
   items: [
@@ -233,7 +233,7 @@ export const situations = {
       title: 'You run discovery nobody trained you for',
       mark: 'nobody trained you',
       pain: "The questions you didn't know to ask come back later as revisions.",
-      outcome: 'Agent trained for 180 specialisations',
+      outcome: 'Agent trained for 70 specialisations',
     },
     {
       label: 'Pricing',

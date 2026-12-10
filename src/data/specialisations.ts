@@ -1,12 +1,11 @@
 /**
  * The specialisations a client interview can run on, as the provider sees
  * them on the app's provider screen (STRUCTED_Marketing_provider_screen_2026-11-11).
- * Grouped by service. Marketing only so far: Marina is sending the other
- * domains, which bring the total to the 180 the site quotes everywhere.
+ * Grouped by service. Agreed with Marina 2026-12-10: the site says "70
+ * specialisations" everywhere, and the figure is counted from this list.
  */
 export interface Specialisation { key: string; name: string; when: string; kind: string }
 export interface SpecGroup { service: string; items: Specialisation[] }
-export const SPECIALISATIONS_TOTAL = 180;
 
 export const specGroups: SpecGroup[] = [
   {
@@ -130,3 +129,6 @@ export const specGroups: SpecGroup[] = [
     ],
   },
 ];
+
+/** The figure the whole site quotes. Counted, so it cannot drift from the list. */
+export const SPECIALISATIONS_TOTAL = specGroups.reduce((n, g) => n + g.items.length, 0);
