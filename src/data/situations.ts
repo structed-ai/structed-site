@@ -112,7 +112,7 @@ export const situations: Situation[] = [
     h1: 'A brief where every line came from the client',
     h1Mark: 'came from the client',
     lede: "You need the client's real requirements, not generated text. Structed interviews them and builds the brief from their own answers, along with the estimate and the plan.",
-    roles: ['Landing page copywriting', 'Email design', 'Brand identity design', '+ 177 more'],
+    roles: ['Landing page copywriting', 'Email design', 'Brand identity design'],
     facts: ['Two-minute setup', 'Interview in 15–20 minutes', 'Brief right after'],
     recognise: [
       'The brief is long, polished, and could fit any company',

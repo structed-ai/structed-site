@@ -4,6 +4,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Faq from '../../components/sections/Faq.astro';
 import { situations, type Situation } from '../../data/situations.ts';
+import { SPECIALISATIONS_TOTAL } from '../../data/specialisations.ts';
 
 /**
  * A situation page: the breakdown behind one card of the homepage Situations
@@ -32,7 +33,7 @@ const h1 = split(s.h1, s.h1Mark);
       <p class="sp-crumb"><a href="/#situations">← All situations</a><span class="sp-sep" aria-hidden="true">/</span><span class="sp-badge"><span class="dia" aria-hidden="true"></span>{s.result}</span></p>
       <h1 class="sp-h1">{h1[0]}{h1[1] && <span class="wave">{h1[1]}</span>}{h1[2]}</h1>
       <p class="sp-lede">{s.lede}</p>
-      <ul class="sp-roles">{s.roles.map((r) => <li>{r}</li>)}</ul>
+      <ul class="sp-roles">{s.roles.map((r) => <li>{r}</li>)}<li class="sp-roles__more"><a href="/specialisations">+ {SPECIALISATIONS_TOTAL - s.roles.length} more</a></li></ul>
       <div class="sp-ctas">
         <a class="btn btn--cta" href={SIGN_UP}>Get Structed for free</a>
         <a class="sp-link" href="#what-you-get">What you get <span aria-hidden="true">›</span></a>
@@ -134,6 +135,9 @@ const h1 = split(s.h1, s.h1Mark);
   .sp-lede { margin: 1.5rem auto 0; max-width: 46ch; font-size: 1.1875rem; line-height: 1.55; color: var(--color-neutral-dark); }
   .sp-roles { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
   .sp-roles li { padding: 0.375rem 0.875rem; border-radius: 999px; border: 1px solid var(--color-line); font-size: 0.875rem; font-weight: 600; }
+  .sp-roles__more { border-color: transparent !important; padding: 0 !important; }
+  .sp-roles__more a { display: inline-block; padding: 0.375rem 0.875rem; border-radius: 999px; background: #6d28d9; color: #fff; text-decoration: none; }
+  .sp-roles__more a:hover { background: #5b21b6; }
   .sp-ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.25rem; margin-top: 2rem; }
   .sp-link { color: var(--color-ink); font-weight: 700; text-decoration: none; }
   .sp-facts { margin: 1.5rem 0 0; font-size: 0.9375rem; color: var(--color-neutral-dark); }
