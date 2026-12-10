@@ -155,4 +155,43 @@ export const situations: Situation[] = [
       },
     ],
   },
+  {
+    slug: 'no-time',
+    badge: 'No time',
+    result: 'Voice or text interview, any time',
+    seoTitle: "When clients can't find time to brief you | Structed",
+    seoDescription:
+      'Get a full brief without finding a time to talk: Structed interviews your client whenever suits them, by voice or text, and builds the brief, estimate and plan.',
+    h1: 'A full brief without finding a time to talk',
+    h1Mark: 'finding a time to talk',
+    lede: "You need the client's requirements, not another slot in their calendar. Structed interviews them whenever suits them, by voice or text, and builds the brief, the estimate and the plan from their answers.",
+    roles: ['Paid campaign setup', 'Website copywriting', 'LinkedIn ghostwriting'],
+    facts: ['Two-minute setup', 'Interview in 15–20 minutes', 'Brief right after'],
+    recognise: [
+      'The call has moved three times',
+      'The client is eight hours ahead',
+      'You start on guesses to keep the deadline',
+      'Answers arrive in pieces across chat and email',
+    ],
+    now: ['Chasing a slot in their calendar', 'Notes from a rushed call', 'Waiting to start'],
+    withStructed: [
+      'The client answers when it suits them',
+      'Every answer recorded and structured',
+      'Brief, estimate and plan as soon as they finish',
+    ],
+    why: whyNotSlop,
+    trace: exampleTrace,
+    faq: [
+      {
+        q: 'How long does the interview take?',
+        a: ['15 to 20 minutes, and the client can pause and come back.'],
+      },
+      { q: 'Can my client answer by voice?', a: ['Yes, by voice or in text, whichever is easier.'] },
+      {
+        q: 'Does it work across time zones?',
+        a: ['Yes. The interview runs whenever the client opens the link.'],
+      },
+      { q: 'Do I need to be there?', a: ['No. You get the brief when they finish.'] },
+    ],
+  },
 ];

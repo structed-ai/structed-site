@@ -220,6 +220,7 @@ export const situations = {
       mark: 'find time',
       pain: "And without their requirements, you can't start the work.",
       outcome: 'Voice or text interview, any time',
+      href: '/situations/no-time',
     },
     {
       label: 'Unpaid hours',
