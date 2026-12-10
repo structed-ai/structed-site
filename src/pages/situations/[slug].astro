@@ -59,7 +59,7 @@ const h1 = split(s.h1, s.h1Mark);
     <section class="sp-section">
     <div class="wrap sp-recognise">
       <div>
-        <h2 class="sp-h3">Recognise yourself?</h2>
+        <h2 class="sp-h3">{s.recogniseTitle ?? 'Recognise yourself?'}</h2>
         <ul class="sp-checks">{s.recognise.map((r) => <li><span class="dia" aria-hidden="true"></span>{r}</li>)}</ul>
       </div>
       <div class="sp-vs" role="table" aria-label="Now and with Structed">

@@ -27,6 +27,8 @@ export interface Situation {
   facts: string[];
   /** Replaces "Recognise yourself" + now/with on a page: the usual question beside a researcher's. */
   questionPairs?: { usual: string; researcher: string }[];
+  /** Heading over the recognise list; default "Recognise yourself?". */
+  recogniseTitle?: string;
   recognise: string[];
   /** Column headings for the comparison; default "Now" / "With Structed". */
   vsLabels?: [string, string];
@@ -389,6 +391,40 @@ export const situations: Situation[] = [
         a: ['Yes. The estimate is a draft you edit before you send it.'],
       },
       { q: 'What does the plan show?', a: ['Tasks grouped into phases, on a timeline.'] },
+    ],
+  },
+  {
+    slug: 'expert-not-freelancer',
+    badge: 'Expert, not freelancer',
+    result: 'Advanced AI in your process',
+    seoTitle: 'Look like the expert you are from the first message | Structed',
+    seoDescription:
+      'Give clients a structured interview instead of a list of questions, and come back with the brief, the estimate and the plan. Advanced AI in your process.',
+    h1: 'Look like the expert you are, from the first message',
+    h1Mark: 'the expert you are',
+    lede: "You're good at what you do. Structed makes the first impression match: your client gets a structured interview instead of a list of questions, and you come back with the brief, the estimate and the plan.",
+    roles: ['Brand identity design', 'Presentation design', 'Messaging framework'],
+    facts: ['Two-minute setup', 'Interview in 15–20 minutes', 'Brief right after'],
+    recogniseTitle: 'What your client sees',
+    recognise: [
+      'One link, no sign-up',
+      'Questions that show you understand their business',
+      'Voice or text, at their own pace',
+      'A brief you can send as a PDF',
+    ],
+    now: ['Questions in a long email', 'Notes from the call', 'A quote in a message'],
+    withStructed: ['A guided interview', 'A structured brief', 'An estimate and plan you can show'],
+    why: whyNotSlop,
+    trace: exampleTrace,
+    faq: [
+      {
+        q: 'What will my client think of an AI interview?',
+        a: ['A short, clear interview: one question at a time, in their own words, at their own pace.'],
+      },
+      {
+        q: 'Does the brief look professional?',
+        a: ["It's structured by section, with every detail taken from the client's answers, and exports as a PDF."],
+      },
     ],
   },
 ];

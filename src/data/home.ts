@@ -252,6 +252,7 @@ export const situations = {
       mark: 'an expert',
       pain: "You're good at what you do. Clients should see it from day one.",
       outcome: 'Advanced AI in your process',
+      href: '/situations/expert-not-freelancer',
     },
   ],
 };
