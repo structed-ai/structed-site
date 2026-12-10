@@ -16,18 +16,18 @@
  */
 
 export const hero = {
-  h1: 'Know what to deliver, how much to charge and how long it will take',
+  h1: 'Get the scope, the estimate and the plan from one client interview',
   /** Underlined in the original with an absolutely-positioned div pinned to
    *  hard-coded pixel offsets. Here the span is wrapped around the words, so
    *  it still lines up when the copy or the font changes. */
-  h1Underline: 'how long it will take',
+  h1Underline: 'from one client interview',
   /** Two separate blocks on the original, not one paragraph: a 30px/800 line
    *  with the word "Structed" in violet, then a 15px grey line under it. The
    *  first rebuild merged them and lost the hierarchy. */
-  subheadBrand: 'Structed',
-  subheadLead: ' interviews your client for you and brings back the scope, an estimate and a plan.',
+  subheadBrand: '',
+  subheadLead: "Even if your client can't explain what they want. Structed talks to them while you get on with your work.",
   subheadNote:
-    'No questionnaires to create. No discovery calls to run. No briefs to write from scratch.',
+    'No questionnaires, no discovery calls, no notes to turn into a brief. Try it on your next client.',
   cta: {
     label: 'Get Structed for free',
     href: 'https://app.structed.ai/sign-up',
@@ -133,8 +133,8 @@ export const steps = [
     body: 'You get the requirements and the scope, with gaps flagged and the questions still open. The estimate and the plan price the work at your hourly rate.',
     points: [
       'Requirements and scope, gaps flagged',
-      'Estimate by deliverable at your rate (coming soon)',
-      'Work plan with phases and dates (coming soon)',
+      'Estimate by deliverable at your rate',
+      'Work plan with phases and dates',
     ],
     tone: 'amber' as const,
     mediaSide: 'start' as const,
