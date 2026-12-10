@@ -34,6 +34,8 @@ export interface Situation {
   withStructed: string[];
   /** Kicker and heading over the why cards; default "Why it works" / "Why this brief isn't slop". */
   whyHeading?: [string, string];
+  /** Real product screenshots for this situation, shown after the recognise block. */
+  product?: { title: string; shots: { src: string; width: number; height: number; alt: string; caption: string }[] };
   why: { q: string; a: string }[];
   trace: {
     /** The interview, in order. `mark` is the client's words the brief uses. */
@@ -340,21 +342,41 @@ export const situations: Situation[] = [
       'Stop paying for hours you never quoted: Structed collects the client requirements in one interview and turns them into an estimate at your rate and a work plan.',
     h1: "The hours you didn't quote come out of your pocket",
     h1Mark: 'out of your pocket',
-    lede: "It isn't that you can't count. The requirements arrive for free, in pieces, and something always gets lost before the quote. Structed collects them in one interview and turns them into an estimate at your rate and a work plan.",
+    lede: 'Projects run over because the complexity hides in what nobody asked: a detail the client assumed, a gap you filled with a default. Structed interviews the client until the scope is clear, then builds an estimate by deliverable at your rate and a work plan.',
     roles: ['Website build & CMS setup', 'Landing page design', 'Campaign asset design'],
     facts: ['Two-minute setup', 'Interview in 15–20 minutes', 'Brief right after'],
     recognise: [
-      'You gather requirements on unpaid calls',
-      'Answers end up in chats, emails and your notes',
-      'Something the client said gets lost before you quote',
-      'You price by feel because the full picture is nowhere',
+      'The project turned out bigger than it looked',
+      'The client assumed something you never discussed',
+      'You filled a gap with a default, and it was the wrong one',
+      'Extras appear after the price is agreed',
     ],
-    now: ['Requirements on unpaid calls', 'Scattered across chats and notes', 'A price by feel'],
+    now: ['Complexity found mid-project', 'Gaps filled with defaults', 'A price for what you assumed'],
     withStructed: [
-      'The client answers on their own time',
-      'Every answer in one brief',
-      'An estimate and plan from those answers, at your rate',
+      'Complexity surfaced in the interview',
+      'Gaps flagged before you quote',
+      'A price for what the client said',
     ],
+    /** Screenshots of the live Estimate & Plan tab from Marina's test project, 2026-12-10. */
+    product: {
+      title: "From the client's answers to a price",
+      shots: [
+        {
+          src: '/images/situations/estimate.png',
+          width: 1002,
+          height: 900,
+          alt: 'The Estimate & Plan tab: tasks grouped by phase with minimum and maximum hours, days and cost at an hourly rate of 40 USD.',
+          caption: 'An estimate by deliverable, at your rate. Edit any line before you send it.',
+        },
+        {
+          src: '/images/situations/plan.png',
+          width: 950,
+          height: 400,
+          alt: 'The plan: the same tasks on a timeline of 11 working days, with the critical path outlined and the client task marked.',
+          caption: 'A work plan with phases on a timeline, built from the same answers.',
+        },
+      ],
+    },
     why: whyNotSlop,
     trace: exampleTrace,
     faq: [
