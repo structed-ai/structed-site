@@ -49,7 +49,7 @@ const h1 = split(s.h1, s.h1Mark);
         <ul class="sp-checks">{s.recognise.map((r) => <li><span class="dia" aria-hidden="true"></span>{r}</li>)}</ul>
       </div>
       <div class="sp-vs" role="table" aria-label="Now and with Structed">
-        <div class="sp-vs__row sp-vs__head" role="row"><span role="columnheader">Now</span><span role="columnheader">With Structed</span></div>
+        <div class="sp-vs__row sp-vs__head" role="row"><span role="columnheader">{s.vsLabels?.[0] ?? 'Now'}</span><span role="columnheader">{s.vsLabels?.[1] ?? 'With Structed'}</span></div>
         {s.now.map((n, i) => (
           <div class="sp-vs__row" role="row"><span class="sp-vs__now" role="cell">{n}</span><span class="sp-vs__with" role="cell">{s.withStructed[i]}</span></div>
         ))}

@@ -236,6 +236,7 @@ export const situations = {
       mark: 'nobody trained you',
       pain: "The questions you didn't know to ask come back later as revisions.",
       outcome: 'Requirements gathered for 70 specialisations',
+      href: '/situations/researcher-by-force',
     },
     {
       label: 'Pricing',

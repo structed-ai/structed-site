@@ -26,6 +26,8 @@ export interface Situation {
   roles: string[];
   facts: string[];
   recognise: string[];
+  /** Column headings for the comparison; default "Now" / "With Structed". */
+  vsLabels?: [string, string];
   now: string[];
   withStructed: string[];
   why: { q: string; a: string }[];
@@ -233,6 +235,47 @@ export const situations: Situation[] = [
         q: 'Do I still need a call with the client?',
         a: ['Only if you want one. The brief tells you what is still open.'],
       },
+    ],
+  },
+  {
+    slug: 'researcher-by-force',
+    badge: 'Researcher by force',
+    result: 'Requirements gathered for 70 specialisations',
+    seoTitle: 'Discovery that asks like a researcher | Structed',
+    seoDescription:
+      'Structed asks like a researcher, not like a chatbot: a goal-oriented interview through the 7Ps of the marketing mix, built live for each project.',
+    h1: 'Asks like a researcher, not like a chatbot',
+    h1Mark: 'not like a chatbot',
+    lede: "Structed starts with the client's goal, then works through the 7Ps of the marketing mix: product, price, place, promotion, people, process and physical evidence. Each interview is built live for the project.",
+    roles: ['Technical SEO', 'Email automation & platform setup', 'Short-form video scripting'],
+    facts: ['Two-minute setup', 'Interview in 15–20 minutes', 'Brief right after'],
+    recognise: [
+      "You're not sure what to ask beyond the basics",
+      "The client's answer sounds fine, so you move on",
+      'Revisions bring up things nobody asked about',
+      'You rebuild the question list on every project',
+    ],
+    vsLabels: ['A chatbot', 'Structed'],
+    now: ['Answers whatever you ask', 'Takes the first answer', 'Fills gaps with guesses'],
+    withStructed: [
+      'Asks what the project needs',
+      'Digs past the first answer',
+      'Leaves gaps open and flags them',
+    ],
+    why: whyNotSlop,
+    trace: exampleTrace,
+    faq: [
+      {
+        q: 'Do I need discovery experience to use it?',
+        a: ['No. Structed runs the interview; you read the brief.'],
+      },
+      {
+        q: 'What if the project is outside my usual work?',
+        a: [
+          "The interview is built for the project's specialisation and situation, so the questions fit the work, not your habits.",
+        ],
+      },
+      { q: 'Can I see what it asked?', a: ['Yes. The full transcript sits next to the brief.'] },
     ],
   },
 ];
