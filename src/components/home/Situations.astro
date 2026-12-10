@@ -8,7 +8,7 @@
 import Mark from '../Mark.astro';
 interface Item { label: string; title: string; mark?: string; pain: string; outcome: string; href?: string }
 interface Props { badge: string; title: string; lede: string; items: Item[] }
-const { title, lede, items } = Astro.props;
+const { badge, title, lede, items } = Astro.props;
 const shapes = ['circle', 'wave', 'box', 'double', 'zig', 'bracket'] as const;
 const split = (t: string, m?: string) => {
   const i = m ? t.indexOf(m) : -1;
@@ -17,6 +17,7 @@ const split = (t: string, m?: string) => {
 ---
 <section class="sit" id="situations">
   <div class="wrap wrap--wide">
+    <p class="sit__badge">{badge}</p>
     <h2 class="h2">{title}</h2>
     <p class="lede">{lede}</p>
     <ul class="sit__grid">
@@ -28,7 +29,7 @@ const split = (t: string, m?: string) => {
               <h3 class="sit__title">{split(item.title, item.mark)[0]}{item.mark && split(item.title, item.mark)[1] && <Mark shape={shapes[i % shapes.length]}>{item.mark}</Mark>}{split(item.title, item.mark)[2]}</h3>
               <p class="sit__pain">{item.pain}</p>
               <p class="sit__outcome"><span class="dia" aria-hidden="true"></span><span>{item.outcome}</span></p>
-              <span class="sit__go"><span class="sit__go-text">See how it works</span><span class="sit__arrow" aria-hidden="true">→</span></span>
+              <span class="sit__go"><span class="sit__go-text">See the breakdown</span><span class="sit__arrow" aria-hidden="true">→</span></span>
             </a>
           ) : (
             <div class="sit__card">
@@ -58,6 +59,10 @@ const split = (t: string, m?: string) => {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
   a.sit__card:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+  .sit__badge {
+    display: inline-block; margin: 0 0 1.25rem; padding: 0.375rem 0.875rem; border-radius: 999px;
+    border: 1px solid var(--color-line); font-size: 0.875rem; font-weight: 700; color: var(--color-ink);
+  }
   .sit__label { margin: 0; font-size: 0.875rem; font-weight: 700; color: #9a94a6; }
   .sit__title {
     margin: 0 0 0.25rem; font-size: clamp(1.375rem, 1.9vw, 1.625rem); font-weight: 800;
