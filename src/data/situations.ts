@@ -42,7 +42,7 @@ export interface Situation {
 const whyNotSlop = [
   {
     q: 'Where do the questions come from?',
-    a: '70 specialisations, each with the questions an expert in that work would ask.',
+    a: 'Built live for each project, across 70 specialisations.',
   },
   { q: 'What if the answer is vague?', a: 'It asks again. The truth is rarely in the first answer.' },
   {
