@@ -197,60 +197,56 @@ export const pains = {
  */
 export const situations = {
   badge: 'WHEN PEOPLE SEND STRUCTED',
-  title: 'You know this moment',
-  lede: 'Different projects, same problem: the work cannot start until someone finds out what the client actually needs.',
+  title: 'When people send Structed',
+  lede: 'Six moments clients come to you with most often. The interview works out which one it is from what the client says, and asks the questions that moment needs.',
+  /**
+   * Picked from the interview agent's own marketing scenarios (2026-12-10),
+   * the most archetypal of them: missing foundation, launch, conversion
+   * dropoff, performance problem, growth push, foundation no longer fits.
+   * Each card is the moment a client walks in, seen from the provider's side.
+   */
   items: [
     {
-      label: 'New client',
-      title: 'A new client wants to start next week',
-      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
-      mark: 'next week',
-      pain: 'You spend unpaid hours on calls before you can even quote.',
-      outcome: 'Scope and estimate before the first call',
-      href: '/use-cases/client-discovery',
+      label: 'From scratch',
+      title: 'A client is starting from nothing',
+      mark: 'from nothing',
+      pain: 'No site, no brand, no plan. They want all of it and cannot say what to build first.',
+      outcome: 'What has to exist first, and in what order',
     },
     {
-      label: 'Vague request',
-      title: 'The client cannot explain what they want',
-      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
-      mark: 'explain',
-      pain: '"Make it pop." You guess, deliver, and redo it three times.',
-      outcome: 'Requirements, with gaps and contradictions flagged',
-      href: '/use-cases/scope-clarity',
+      label: 'Launch',
+      title: 'A client launches on a fixed date',
+      mark: 'fixed date',
+      pain: 'The date is set, the offer is still moving, and every week of guessing comes out of your production time.',
+      outcome: 'The offer, the date and the one action people should take',
     },
     {
-      label: 'Proposal',
-      title: 'You need to send a proposal by Friday',
-      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
-      mark: 'by Friday',
-      pain: 'You price it by feel and find out the real scope after the fee is agreed.',
-      outcome: 'Deliverables and hours, priced at your rate',
+      label: 'Drop-off',
+      title: 'Traffic arrives, but people stop at one step',
+      mark: 'one step',
+      pain: 'They ask for "a new landing page". The leak may be the form, the price or the checkout.',
+      outcome: 'Which step leaks, and what the client already knows about it',
     },
     {
-      label: 'Outside your expertise',
-      title: 'The request is outside what you usually do',
-      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
-      mark: 'outside',
-      pain: 'You do not know which questions matter, so you miss the ones that cost you later.',
-      outcome: 'The questions a specialist would ask, asked for you',
+      label: 'Decline',
+      title: 'It used to work, and now it does not',
+      mark: 'used to work',
+      pain: 'Fewer leads since spring. Everyone has a theory and nobody has put the numbers side by side.',
+      outcome: 'What changed, when, and against which baseline',
     },
     {
-      label: 'Handover',
-      title: 'You are handing the client to your team',
-      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
-      mark: 'handing',
-      pain: 'What the client said lives in your head and in a call nobody recorded.',
-      outcome: 'One document the whole team works from',
-      href: '/use-cases/project-kickoffs',
+      label: 'Growth',
+      title: 'Something works and they want twice as much',
+      mark: 'twice as much',
+      pain: 'Doubling the budget rarely doubles the result. First you need to know what is actually carrying it.',
+      outcome: 'What drives the result today, and where it stops scaling',
     },
     {
-      label: 'Internal request',
-      title: 'A stakeholder needs something "by Monday"',
-      /** The words that get the hand-drawn mark on the card (design system, 2026-12-09). */
-      mark: '"by Monday"',
-      pain: 'Everyone has an opinion and nobody has written down what success looks like.',
-      outcome: 'Agreed requirements without another meeting',
-      href: '/use-cases/stakeholder-alignment',
+      label: 'Outgrown',
+      title: 'The business has outgrown its own site',
+      mark: 'outgrown',
+      pain: 'The offer changed, the audience changed, and the site still talks to the customers of three years ago.',
+      outcome: 'What changed in the business, and what the old site still gets right',
     },
   ],
 };

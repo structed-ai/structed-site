@@ -24,6 +24,7 @@ const split = (t: string, m?: string) => {
         <li class="sit__item">
           {item.href ? (
             <a class="sit__card" href={item.href}>
+              <p class="sit__label">{item.label}</p>
               <h3 class="sit__title">{split(item.title, item.mark)[0]}{item.mark && split(item.title, item.mark)[1] && <Mark shape={shapes[i % shapes.length]}>{item.mark}</Mark>}{split(item.title, item.mark)[2]}</h3>
               <p class="sit__pain">{item.pain}</p>
               <p class="sit__outcome"><span class="dia" aria-hidden="true"></span><span>{item.outcome}</span></p>
@@ -31,6 +32,7 @@ const split = (t: string, m?: string) => {
             </a>
           ) : (
             <div class="sit__card">
+              <p class="sit__label">{item.label}</p>
               <h3 class="sit__title">{split(item.title, item.mark)[0]}{item.mark && split(item.title, item.mark)[1] && <Mark shape={shapes[i % shapes.length]}>{item.mark}</Mark>}{split(item.title, item.mark)[2]}</h3>
               <p class="sit__pain">{item.pain}</p>
               <p class="sit__outcome"><span class="dia" aria-hidden="true"></span><span>{item.outcome}</span></p>
@@ -56,6 +58,7 @@ const split = (t: string, m?: string) => {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
   a.sit__card:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+  .sit__label { margin: 0; font-size: 0.875rem; font-weight: 700; color: #9a94a6; }
   .sit__title {
     margin: 0 0 0.25rem; font-size: clamp(1.375rem, 1.9vw, 1.625rem); font-weight: 800;
     line-height: 1.18; letter-spacing: -0.025em;
