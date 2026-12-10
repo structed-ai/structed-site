@@ -59,8 +59,8 @@ const h1 = split(s.h1, s.h1Mark);
 
   <section class="sp-section" id="what-you-get">
     <div class="wrap">
-      <p class="sp-kicker">Why it works</p>
-      <h2 class="h2">Why this brief isn't slop</h2>
+      <p class="sp-kicker">{s.whyHeading?.[0] ?? 'Why it works'}</p>
+      <h2 class="h2">{s.whyHeading?.[1] ?? "Why this brief isn't slop"}</h2>
       <div class="sp-why">
         {s.why.map((w) => (
           <div class="sp-card">

@@ -30,6 +30,8 @@ export interface Situation {
   vsLabels?: [string, string];
   now: string[];
   withStructed: string[];
+  /** Kicker and heading over the why cards; default "Why it works" / "Why this brief isn't slop". */
+  whyHeading?: [string, string];
   why: { q: string; a: string }[];
   trace: {
     /** The interview, in order. `mark` is the client's words the brief uses. */
@@ -52,6 +54,35 @@ const whyNotSlop = [
     a: "No. Only what the client said goes into the brief; what they didn't answer stays open.",
   },
   { q: 'What does production get?', a: 'Parameters, an estimate and a plan, not pages of prose.' },
+];
+
+const interviewerBuiltIn = [
+  {
+    q: 'Goal-oriented approach',
+    a: "Every interview starts with the goal behind the request. The approach comes from motivation theory: until a client sees which goal the work serves, they can't describe what they need, and the request stays vague. Once the goal is clear, the questions that follow are about how to reach it.",
+  },
+  {
+    q: 'The 7Ps of the marketing mix',
+    a: 'After the goal, the interview works through the 7Ps: product, price, place, promotion, people, process and physical evidence. Each section is built live for the project, so a landing page and an email sequence get different questions.',
+  },
+  {
+    q: 'Only what the project needs',
+    a: "The interviewer reads your project description first and skips what it already knows. The client isn't asked to repeat what you told Structed.",
+  },
+  {
+    q: 'One follow-up, not an interrogation',
+    a: 'When an answer is vague, the interviewer asks one more question, then moves on. "Not decided yet" is recorded as it is, so the client isn\'t pushed for an answer they don\'t have.',
+  },
+  {
+    // TO CONFIRM with Denys before www.
+    q: 'Examples when the client is stuck',
+    a: "If the client doesn't know how to answer, the interviewer offers options to choose from: a personal note or a polished announcement, for example. Choosing is easier than describing.",
+  },
+  {
+    // TO CONFIRM with Denys before www.
+    q: "The client's tone",
+    a: 'The interviewer follows the way the client speaks: formal with formal clients, relaxed with relaxed ones. The interview feels like a conversation, not a form.',
+  },
 ];
 
 /**
@@ -261,7 +292,8 @@ export const situations: Situation[] = [
       "Follow-ups until it's clear",
       'Gaps flagged before work starts',
     ],
-    why: whyNotSlop,
+    whyHeading: ["What's built in", 'How does the Structed interviewer work?'],
+    why: interviewerBuiltIn,
     trace: exampleTrace,
     faq: [
       {
