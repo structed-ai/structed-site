@@ -244,6 +244,7 @@ export const situations = {
       mark: 'gut feel',
       pain: 'The real hours show up after the fee is agreed, and so does the lost margin.',
       outcome: 'Estimate calculator + work planner',
+      href: '/situations/pricing',
     },
     {
       label: 'Expert, not freelancer',

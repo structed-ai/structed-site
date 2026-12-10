@@ -331,4 +331,42 @@ export const situations: Situation[] = [
       { q: 'Can I see what it asked?', a: ['Yes. The full transcript sits next to the brief.'] },
     ],
   },
+  {
+    slug: 'pricing',
+    badge: 'Pricing',
+    result: 'Estimate calculator + work planner',
+    seoTitle: 'When you price projects by gut feel | Structed',
+    seoDescription:
+      'Stop paying for hours you never quoted: Structed collects the client requirements in one interview and turns them into an estimate at your rate and a work plan.',
+    h1: "The hours you didn't quote come out of your pocket",
+    h1Mark: 'out of your pocket',
+    lede: "It isn't that you can't count. The requirements arrive for free, in pieces, and something always gets lost before the quote. Structed collects them in one interview and turns them into an estimate at your rate and a work plan.",
+    roles: ['Website build & CMS setup', 'Landing page design', 'Campaign asset design'],
+    facts: ['Two-minute setup', 'Interview in 15–20 minutes', 'Brief right after'],
+    recognise: [
+      'You gather requirements on unpaid calls',
+      'Answers end up in chats, emails and your notes',
+      'Something the client said gets lost before you quote',
+      'You price by feel because the full picture is nowhere',
+    ],
+    now: ['Requirements on unpaid calls', 'Scattered across chats and notes', 'A price by feel'],
+    withStructed: [
+      'The client answers on their own time',
+      'Every answer in one brief',
+      'An estimate and plan from those answers, at your rate',
+    ],
+    why: whyNotSlop,
+    trace: exampleTrace,
+    faq: [
+      {
+        q: 'Where does the estimate come from?',
+        a: ["From the client's answers, broken down by deliverable and task, at the rate you set."],
+      },
+      {
+        q: 'Can I change the hours and the rate?',
+        a: ['Yes. The estimate is a draft you edit before you send it.'],
+      },
+      { q: 'What does the plan show?', a: ['Tasks grouped into phases, on a timeline.'] },
+    ],
+  },
 ];
