@@ -308,7 +308,7 @@ export const compromises = {
   ],
   closingLead: 'Structed combines all three:',
   closing: 'senior-level depth, none of your hours, the speed of a form.',
-  closingLink: { label: 'How it works →', href: '#how-it-works' },
+  closingLink: { label: 'See the full comparison →', href: '/compare' },
 };
 
 /**
