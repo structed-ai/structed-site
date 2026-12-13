@@ -235,7 +235,7 @@ export const situations = {
       title: 'You run discovery nobody trained you for',
       mark: 'nobody trained you',
       pain: "The questions you didn't know to ask come back later as revisions.",
-      outcome: 'Requirements gathered for 70 specialisations',
+      outcome: 'Research expertise encoded for 70 specialisations',
       href: '/situations/researcher-by-force',
     },
     {
