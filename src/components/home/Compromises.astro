@@ -34,7 +34,8 @@ const mi = closingLead.indexOf(markWords);
     </ul>
     <p class="comp__plate">
       <span class="dia" aria-hidden="true"></span>
-      <span><strong>{mi < 0 ? closingLead : <Fragment>{closingLead.slice(0, mi)}<Mark shape="wave">{markWords}</Mark>{closingLead.slice(mi + markWords.length)}</Fragment>}</strong> {closing} <a href={closingLink.href}>{closingLink.label}</a></span>
+      <span><strong>{mi < 0 ? closingLead : <Fragment>{closingLead.slice(0, mi)}<Mark shape="wave">{markWords}</Mark>{closingLead.slice(mi + markWords.length)}</Fragment>}</strong> {closing}</span>
+      <a class="comp__go" href={closingLink.href}>{closingLink.label}</a>
     </p>
   </div>
 </section>
@@ -61,5 +62,11 @@ const mi = closingLead.indexOf(markWords);
   .comp__plate strong { font-weight: 800; }
   /* The site's hand-drawn wave, in ink: a yellow mark would vanish on yellow. */
   .comp__plate :global(.hand > svg path) { stroke: var(--color-ink); stroke-width: 5px; }
-  .comp__plate a { font-weight: 800; color: var(--color-ink); text-underline-offset: 3px; }
+  .comp__plate > span:not(.dia) { flex: 1; }
+  .comp__go {
+    flex: none; align-self: center; padding: 0.75rem 1.25rem; border-radius: 999px;
+    background: var(--color-ink); color: #fff; font-weight: 700; font-size: 0.9375rem; text-decoration: none; white-space: nowrap;
+  }
+  .comp__go:hover { background: #3a2463; }
+  @media (max-width: 720px) { .comp__plate { flex-wrap: wrap; } .comp__go { margin-left: 1.5rem; } }
 </style>
