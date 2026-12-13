@@ -296,8 +296,8 @@ export const compromises = {
     },
     {
       way: 'Handing it to someone',
-      cost: 'Quick to delegate, lost in handover',
-      body: 'They run the call and send you their notes. What the client meant gets lost between two people.',
+      cost: "Delegated, but nobody's a researcher",
+      body: "Account managers ask about budget and dates, designers about the look. Finding out what the client really needs is nobody's job.",
     },
     {
       way: 'A form or an LLM',
