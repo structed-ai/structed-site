@@ -288,7 +288,6 @@ export const compromises = {
   /** Agreed with Marina 2026-12-13, after Segmentable's "three compromises" block. */
   badge: 'Why Structed',
   title: 'Until now, discovery meant one of three compromises',
-  lede: "Getting the input right takes senior people, and senior hours don't scale.",
   items: [
     {
       way: 'Doing it yourself',
