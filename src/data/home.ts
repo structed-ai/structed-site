@@ -287,26 +287,26 @@ export const jobs = {
 export const compromises = {
   /** Agreed with Marina 2026-12-13, after Segmentable's "three compromises" block. */
   badge: 'Why Structed',
-  title: 'Until now, discovery meant one of three compromises',
+  title: 'Until now, getting what the other side knows meant one of three compromises',
   items: [
     {
-      way: 'Doing it yourself',
+      way: 'Asking yourself',
       cost: 'Thorough, but unpaid',
-      body: '2–3 hours of calls per client before anyone has paid. Then the notes live in your head.',
+      body: 'A call, then the transcript, then the brief, then follow-ups to work out who wants what. 2–3 hours nobody pays for.',
     },
     {
-      way: 'Handing it to someone',
-      cost: 'Pricey or half done',
-      body: 'Senior hours cost more than small projects bring in. A junior sticks to the template.',
+      way: 'A call with an AI notetaker',
+      cost: 'Recorded, but only as good as your questions',
+      body: "It writes down every word. It can't ask what an expert would have, so the gaps go straight into the transcript.",
     },
     {
       way: 'A form and ChatGPT',
       cost: 'Fast, but generic',
-      body: 'The client pastes your questionnaire into ChatGPT. Standard questions, standard answers.',
+      body: 'They answer in one line, or paste your form into ChatGPT. Standard questions, standard answers.',
     },
   ],
   closingLead: 'Structed combines all three:',
-  closing: 'senior-level depth, none of your hours, the speed of a form.',
+  closing: 'an interview that adapts to every answer, senior-level depth, and none of your hours.',
   closingLink: { label: 'See the full comparison →', href: '/compare' },
 };
 
