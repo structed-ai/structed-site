@@ -8,6 +8,7 @@
  * the site uses terracotta: it marks a cost. Yellow stays for what you gain,
  * so the closing plate is the yellow one.
  */
+import Mark from '../Mark.astro';
 interface Item { way: string; cost: string; body: string }
 interface Props {
   badge: string; title: string; items: Item[];
@@ -33,7 +34,7 @@ const mi = closingLead.indexOf(markWords);
     </ul>
     <p class="comp__plate">
       <span class="dia" aria-hidden="true"></span>
-      <span><strong>{mi < 0 ? closingLead : <Fragment>{closingLead.slice(0, mi)}<span class="comp__mark">{markWords}</span>{closingLead.slice(mi + markWords.length)}</Fragment>}</strong> {closing} <a href={closingLink.href}>{closingLink.label}</a></span>
+      <span><strong>{mi < 0 ? closingLead : <Fragment>{closingLead.slice(0, mi)}<Mark shape="wave">{markWords}</Mark>{closingLead.slice(mi + markWords.length)}</Fragment>}</strong> {closing} <a href={closingLink.href}>{closingLink.label}</a></span>
     </p>
   </div>
 </section>
@@ -58,10 +59,7 @@ const mi = closingLead.indexOf(markWords);
   }
   .comp__plate .dia { background: var(--color-ink); }
   .comp__plate strong { font-weight: 800; }
-  .comp__mark {
-    padding-bottom: 0.28em;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12'%3E%3Cpath d='M1 7 C10 2 20 11 30 6 S50 2 59 7' fill='none' stroke='%23220f42' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: repeat-x; background-position: 0 100%; background-size: 1.1em 0.42em;
-  }
+  /* The site's hand-drawn wave, in ink: a yellow mark would vanish on yellow. */
+  .comp__plate :global(.hand > svg path) { stroke: var(--color-ink); stroke-width: 5px; }
   .comp__plate a { font-weight: 800; color: var(--color-ink); text-underline-offset: 3px; }
 </style>
