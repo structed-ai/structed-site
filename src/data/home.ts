@@ -300,9 +300,9 @@ export const compromises = {
       body: "Account managers ask about budget and dates, designers about the look. Finding out what the client really needs is nobody's job.",
     },
     {
-      way: 'Using forms or LLMs',
-      cost: 'Fast, but standard',
-      body: 'Someone has to write a template for every type of project. Then the client fills it in with ChatGPT, and you get standard answers to standard questions.',
+      way: 'Sending a questionnaire',
+      cost: 'Quick to send, hard to fill in',
+      body: "Clients aren't specialists, so it's hard to put into words. They answer in a line or hand it to ChatGPT, and everyone ends up guessing.",
     },
   ],
   closingLead: 'Structed combines all three:',
