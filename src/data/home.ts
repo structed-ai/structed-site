@@ -285,26 +285,30 @@ export const jobs = {
  * DRAFT COPY.
  */
 export const compromises = {
-  badge: 'WHY IT KEEPS HAPPENING',
-  title: 'Until now there were three ways, and each one costs someone',
+  /** Agreed with Marina 2026-12-13, after Segmentable's "three compromises" block. */
+  badge: 'Why Structed',
+  title: 'Until now, discovery meant one of three compromises',
+  lede: "Getting the input right takes senior people, and senior hours don't scale.",
   items: [
     {
-      way: 'A questionnaire or template',
-      cost: 'Your client does your job',
-      body: 'They answer only the questions you thought of, often in one word. Nobody asks the follow-up.',
+      way: 'Doing it yourself',
+      cost: 'Thorough, but unpaid',
+      body: '2–3 hours of calls per client before anyone has paid. Then the notes live in your head.',
     },
     {
-      way: 'A discovery call',
-      cost: 'You pay with your time',
-      body: 'Hours on calls before anyone has paid, then more hours writing it up.',
+      way: 'Handing it to someone',
+      cost: 'Pricey or half done',
+      body: 'Senior hours cost more than small projects bring in. A junior sticks to the template.',
     },
     {
-      way: 'ChatGPT',
-      cost: 'It fills the gaps itself',
-      body: 'It writes a confident brief from whatever it was given and guesses the rest.',
+      way: 'A form and ChatGPT',
+      cost: 'Fast, but generic',
+      body: 'The client pastes your questionnaire into ChatGPT. Standard questions, standard answers.',
     },
   ],
-  closing: 'Structed is a fourth way: it talks to your client like a senior researcher, and you read the result.',
+  closingLead: 'Structed combines all three:',
+  closing: 'senior-level depth, none of your hours, the speed of a form.',
+  closingLink: { label: 'How it works →', href: '#how-it-works' },
 };
 
 /**

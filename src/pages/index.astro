@@ -7,13 +7,12 @@ import HomeSteps from '../components/sections/HomeSteps.astro';
 import Marquee from '../components/sections/Marquee.astro';
 import Faq from '../components/sections/Faq.astro';
 import Situations from '../components/home/Situations.astro';
-import Jobs from '../components/home/Jobs.astro';
 import Compromises from '../components/home/Compromises.astro';
 import Proof from '../components/home/Proof.astro';
 import ClientSafety from '../components/home/ClientSafety.astro';
 import site from '../../site.config.ts';
 import {
-  hero, adapt, steps, situations, jobs, compromises, proof, clientSafety, closing,
+  hero, adapt, steps, situations, compromises, proof, clientSafety, closing,
   credentials, homeFaq,
 } from '../data/home.ts';
 
@@ -100,8 +99,6 @@ const h1Marked = hero.h1.slice(underlineAt);
     -> FAQ -> button. Pricing lives on /pricing, as on Hinto.
   -->
   <Situations {...situations} />
-
-  <Jobs {...jobs} />
 
   <Compromises {...compromises} />
 
