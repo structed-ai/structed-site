@@ -54,7 +54,7 @@ export default schema.parse({
   name: 'Structed',
   url: 'https://www.structed.ai',
   description:
-    'Structed runs in-depth AI interviews with customers, users, stakeholders and teams, so anyone can get research-quality answers without a research background.',
+    'Structed interviews your client and turns their answers into a brief, an estimate and a plan. Every requirement comes from what the client said.',
   app: {
     signIn: 'https://app.structed.ai/sign-in',
     signUp: 'https://app.structed.ai/sign-up',
