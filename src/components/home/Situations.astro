@@ -77,7 +77,7 @@ const split = (t: string, m?: string) => {
   }
   .sit__go {
     display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-    margin-top: 1.125rem; padding-top: 0.875rem; border-top: 1px solid var(--color-line);
+    margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--color-line);
     font-size: 0.9375rem; font-weight: 800;
   }
   .sit__go-text {
@@ -85,10 +85,6 @@ const split = (t: string, m?: string) => {
     transition: background-size 0.25s ease;
   }
   a.sit__card:hover .sit__go-text { background-size: 100% 4px; }
-  .sit__arrow {
-    width: 34px; height: 34px; border-radius: 999px; border: 1.5px solid var(--color-ink);
-    display: inline-flex; align-items: center; justify-content: center;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-  }
-  a.sit__card:hover .sit__arrow { background: var(--color-cta); border-color: var(--color-cta); }
+  .sit__arrow { font-size: 1.0625rem; line-height: 1; transition: transform 0.2s ease; }
+  a.sit__card:hover .sit__arrow { transform: translateX(4px); }
 </style>
