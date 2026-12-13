@@ -306,7 +306,7 @@ export const compromises = {
     },
   ],
   closingLead: 'Structed combines all three:',
-  closing: 'an interview that adapts to every answer, senior-level depth, and none of your hours.',
+  closing: 'it interviews the client like a researcher, as fast as a questionnaire, while you do paid work.',
   closingLink: { label: 'See the full comparison →', href: '/compare' },
 };
 
