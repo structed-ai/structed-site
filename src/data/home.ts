@@ -290,17 +290,17 @@ export const compromises = {
   title: 'Until now, getting what the other side knows meant one of three compromises',
   items: [
     {
-      way: 'Asking yourself',
+      way: 'Doing it yourself',
       cost: 'Thorough, but unpaid',
-      body: 'A call, then the transcript, then the brief, then follow-ups to work out who wants what. 2–3 hours nobody pays for.',
+      body: 'You take the call with your AI notetaker running, write the brief, then chase follow-ups to work out who wants what. 2–3 hours nobody pays for.',
     },
     {
-      way: 'A call with an AI notetaker',
-      cost: 'Recorded, but only as good as your questions',
-      body: "It writes down every word. It can't ask what an expert would have, so the gaps go straight into the transcript.",
+      way: 'Handing it to someone',
+      cost: 'Quick to delegate, lost in handover',
+      body: 'They run the call and send you their notes. What the client meant gets lost between two people.',
     },
     {
-      way: 'A form and ChatGPT',
+      way: 'A form or an LLM',
       cost: 'Fast, but generic',
       body: 'They answer in one line, or paste your form into ChatGPT. Standard questions, standard answers.',
     },
