@@ -1,0 +1,147 @@
+---
+/**
+ * How it works, as one loop (agreed with Marina 2026-12-13, after a dozen
+ * sketches). Three parties at a glance: you on the left, your client on the
+ * right, Structed with the client. Read top to bottom: the link goes out
+ * along the top arc, Structed interviews the client, the documents come back
+ * along the bottom arc. Step 2 sits towards the client on purpose: Structed
+ * talks to them, not to you.
+ *
+ * Desktop draws the loop on a fixed 1120x640 canvas that scales with the
+ * width, so the arcs and the boxes stay in register. Below 900px the arcs go
+ * and the same elements stack in reading order.
+ */
+interface Props {
+  badge: string;
+  title: string;
+  you: { label: string; image: string; alt: string };
+  client: { label: string; image: string; alt: string };
+  steps: [string, string, string];
+  docs: string[];
+}
+const { badge, title, you, client, steps, docs } = Astro.props;
+---
+<section class="loop" id="how-it-works">
+  <div class="wrap wrap--wide">
+    <p class="loop__badge">{badge}</p>
+    <h2 class="h2">{title}</h2>
+
+    <div class="loop__stage">
+      <svg class="loop__arcs" viewBox="0 0 1120 640" aria-hidden="true">
+        <defs>
+          <marker id="loop-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0L10 5L0 10z" fill="currentColor" />
+          </marker>
+        </defs>
+        <path d="M205 146 C 335 42, 785 42, 915 146" class="loop__out" marker-end="url(#loop-head)" />
+        <path d="M915 432 C 785 548, 335 548, 205 432" class="loop__back" marker-end="url(#loop-head)" />
+      </svg>
+
+      <p class="loop__step loop__step--1"><span class="loop__n">1</span>{steps[0]}</p>
+      <span class="loop__link" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      </span>
+
+      <figure class="loop__person loop__person--you">
+        <img src={you.image} alt={you.alt} width="640" height="800" loading="lazy" decoding="async" />
+        <figcaption>{you.label}</figcaption>
+      </figure>
+      <figure class="loop__person loop__person--client">
+        <img src={client.image} alt={client.alt} width="640" height="800" loading="lazy" decoding="async" />
+        <figcaption>{client.label}</figcaption>
+      </figure>
+
+      <p class="loop__talk">
+        <span class="loop__n loop__n--out">2</span>
+        <img class="loop__logo" src="/brand/structed-mark.svg" alt="" width="84" height="84" />
+        <span class="loop__pill">{steps[1]}</span>
+      </p>
+
+      <ul class="loop__docs" aria-label="What you get">
+        {docs.map((d) => (
+          <li class="loop__doc"><i></i><s></s><s></s><s class="short"></s><b>{d}</b></li>
+        ))}
+      </ul>
+      <p class="loop__step loop__step--3"><span class="loop__n">3</span>{steps[2]}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .loop { padding-block: clamp(4rem, 8vw, 6rem); color: var(--color-ink); }
+  .loop__badge {
+    display: inline-block; margin: 0 0 1.25rem; padding: 0.375rem 0.875rem; border-radius: 999px;
+    background: var(--color-plate); font-size: 0.875rem; font-weight: 700;
+  }
+  .loop__stage { position: relative; margin-top: 2.5rem; container-type: inline-size; }
+
+  /* Desktop: a fixed canvas, everything placed in % of 1120x640. */
+  @media (min-width: 900px) {
+    .loop__stage { aspect-ratio: 1120 / 640; max-width: 1120px; margin-inline: auto; }
+    .loop__arcs { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--color-ink); }
+    .loop__arcs path { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; }
+    .loop__out { stroke-dasharray: 1 11; }
+    .loop__step, .loop__link, .loop__person, .loop__talk, .loop__docs { position: absolute; margin: 0; }
+    .loop__step { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+    .loop__step--1 { top: 0; }
+    .loop__step--3 { top: 92%; }
+    .loop__link { left: 50%; top: 11.7%; transform: translate(-50%, -50%); }
+    .loop__person { top: 23.5%; width: 22.3%; height: 42.5%; }
+    .loop__person--you { left: 0; }
+    .loop__person--client { right: 0; }
+    .loop__talk { left: 54.5%; top: 44.5%; transform: translate(-50%, -50%); }
+    .loop__docs { left: 50%; top: 80%; transform: translate(-50%, -50%); }
+  }
+
+  .loop__step { display: flex; gap: 0.75rem; align-items: center; font-size: clamp(1.125rem, 1.9cqi, 1.375rem); font-weight: 800; letter-spacing: -0.01em; }
+  .loop__n {
+    flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+    background: var(--color-cta); font-size: 0.9375rem; font-weight: 800;
+  }
+  .loop__link {
+    display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%;
+    background: #fff; border: 2.5px solid var(--color-ink); color: var(--color-ink);
+  }
+
+  .loop__person { margin: 0; border-radius: 24px; overflow: hidden; }
+  .loop__person img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+  .loop__person figcaption {
+    position: absolute; top: 0.875rem; left: 0.875rem; padding: 0.3rem 0.75rem; border-radius: 999px;
+    background: #fff; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  .loop__talk { display: flex; align-items: center; }
+  .loop__n--out { margin-right: 1rem; }
+  .loop__logo {
+    position: relative; z-index: 1; width: clamp(64px, 7.5cqi, 84px); height: auto; border-radius: 50%;
+    box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--color-cta);
+  }
+  .loop__pill {
+    margin-left: -1.75rem; padding: 1rem 1.75rem 1rem 2.75rem; border-radius: 0 999px 999px 0;
+    background: var(--color-cta); font-size: clamp(1.25rem, 2.5cqi, 1.875rem); font-weight: 800; line-height: 1.15;
+    letter-spacing: -0.02em; max-width: 13ch; box-shadow: var(--shadow-card);
+  }
+
+  .loop__docs { display: flex; gap: 0.75rem; padding: 0; list-style: none; }
+  .loop__doc {
+    width: clamp(84px, 10.5cqi, 118px); display: flex; flex-direction: column; gap: 6px; padding: 0.875rem 0.875rem 0.75rem;
+    background: #fff; border: 2px solid var(--color-line); border-radius: 14px; box-shadow: var(--shadow-card);
+  }
+  .loop__doc i { display: block; width: 40%; height: 7px; border-radius: 4px; background: var(--color-cta); }
+  .loop__doc s { display: block; height: 5px; border-radius: 3px; background: var(--color-plate); text-decoration: none; }
+  .loop__doc s.short { width: 60%; }
+  .loop__doc b { margin-top: 0.375rem; text-align: center; font-size: 0.9375rem; font-weight: 800; }
+
+  /* Mobile: no arcs, the same parts stacked in reading order. */
+  @media (max-width: 899.98px) {
+    .loop__arcs, .loop__link { display: none; }
+    .loop__stage { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 0.75rem; }
+    .loop__person { position: relative; aspect-ratio: 4 / 5; grid-row: 1; }
+    .loop__step--1 { grid-column: 1 / -1; grid-row: 2; }
+    .loop__talk { grid-column: 1 / -1; grid-row: 3; }
+    .loop__docs { grid-column: 1 / -1; grid-row: 4; margin: 0; }
+    .loop__step--3 { grid-column: 1 / -1; grid-row: 5; }
+    .loop__step { margin: 0; }
+    .loop__n--out { margin-right: 0.75rem; }
+  }
+</style>

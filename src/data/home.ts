@@ -54,6 +54,24 @@ export const hero = {
  * one sentence, so it is carried as two halves rather than as two strings a
  * translator would read as separate.
  */
+/**
+ * How it works, the loop (agreed with Marina 2026-12-13). Photos are
+ * Midjourney portraits Marina generated for this block. Steps read top to
+ * bottom; no full stops, as elsewhere on the page.
+ */
+export const howLoop = {
+  badge: 'How it works',
+  title: 'Send Structed. Get the whole picture back.',
+  you: { label: 'You', image: '/images/home/how-you.jpg', alt: 'A freelance marketer working on a laptop at her kitchen table' },
+  client: { label: 'Your client', image: '/images/home/how-client.jpg', alt: 'A garage owner reading his phone in his workshop' },
+  steps: [
+    'You send your client an interview link',
+    'Structed interviews your client',
+    'You get a brief, an estimate and a plan',
+  ] as [string, string, string],
+  docs: ['Brief', 'Estimate', 'Plan'],
+};
+
 export const adapt = {
   badge: 'HOW STRUCTED WORKS',
   title: 'Three steps. You only do the first one.',
