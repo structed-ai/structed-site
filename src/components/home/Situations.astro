@@ -19,7 +19,7 @@ const split = (t: string, m?: string) => {
   <div class="wrap wrap--wide">
     <p class="sit__badge">{badge}</p>
     <h2 class="h2">{title}</h2>
-    <p class="lede">{lede}</p>
+    <p class="lede sit__lede">{lede}</p>
     <ul class="sit__grid">
       {items.map((item, i) => (
         <li class="sit__item">
@@ -28,8 +28,7 @@ const split = (t: string, m?: string) => {
               <p class="sit__label">{item.label}</p>
               <h3 class="sit__title">{split(item.title, item.mark)[0]}{item.mark && split(item.title, item.mark)[1] && <Mark shape={shapes[i % shapes.length]}>{item.mark}</Mark>}{split(item.title, item.mark)[2]}</h3>
               <p class="sit__pain">{item.pain}</p>
-              <p class="sit__outcome"><span class="dia" aria-hidden="true"></span><span>{item.outcome}</span></p>
-              <span class="sit__go"><span class="sit__go-text">See the breakdown</span><span class="sit__arrow" aria-hidden="true">→</span></span>
+              <p class="sit__outcome"><span class="dia" aria-hidden="true"></span><span class="sit__go-text">{item.outcome}</span><span class="sit__arrow" aria-hidden="true">→</span></p>
             </a>
           ) : (
             <div class="sit__card">
@@ -56,7 +55,7 @@ const split = (t: string, m?: string) => {
   .sit__item { display: flex; }
   .sit__card {
     flex: 1; display: flex; flex-direction: column; gap: 0;
-    padding: 1.125rem 1.75rem 1rem; border-radius: 26px; background: var(--color-surface);
+    padding: 1.125rem 1.75rem 1.125rem; border-radius: 26px; background: var(--color-surface);
     box-shadow: var(--shadow-card); color: var(--color-ink); text-decoration: none;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
@@ -70,16 +69,17 @@ const split = (t: string, m?: string) => {
     margin: 0 0 0.75rem; font-size: clamp(1.375rem, 1.9vw, 1.625rem); font-weight: 800;
     line-height: 1.18; letter-spacing: 0.01em;
   }
-  .sit__pain { margin: 0 0 1.375rem; font-size: 1rem; font-weight: 500; line-height: 1.5; color: var(--color-neutral-dark); }
+  .sit__pain { margin: 0 0 1.125rem; font-size: 1rem; font-weight: 500; line-height: 1.5; color: var(--color-neutral-dark); }
+  /* The outcome is the link row (Marina, 2026-12-14): what Structed hands
+     back, then the arrow. "See the breakdown" was a second footer that made
+     every card a tall empty box; the whole card is the link anyway. */
+  .sit__lede { max-width: 84ch; }
   .sit__outcome {
-    margin: auto 0 0; padding-top: 0; display: flex; gap: 0.625rem; align-items: baseline;
+    margin: auto 0 0; padding-top: 0.875rem; border-top: 1px solid var(--color-line);
+    display: flex; gap: 0.625rem; align-items: baseline;
     font-size: 1rem; font-weight: 700; line-height: 1.45;
   }
-  .sit__go {
-    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-    margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--color-line);
-    font-size: 0.9375rem; font-weight: 800;
-  }
+  .sit__outcome .sit__arrow { margin-left: auto; }
   .sit__go-text {
     background: linear-gradient(var(--color-cta), var(--color-cta)) 0 92% / 0 4px no-repeat;
     transition: background-size 0.25s ease;
