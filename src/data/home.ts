@@ -319,19 +319,19 @@ export const compromises = {
     {
       icon: 'team',
       way: 'Delegating to your team',
-      cost: 'Shared workload, fragmented picture',
+      cost: 'Shared, but fragmented',
       body: 'Everyone sees a different piece of the puzzle. You can delegate discovery, but not your\u00a0expertise.',
     },
     {
       icon: 'form',
       way: 'Sending a questionnaire',
-      cost: 'Fast, but disconnected from reality',
+      cost: 'Fast, but unreliable',
       body: 'Clients paste it into ChatGPT. Back come answers with neither their context nor your\u00a0expertise.',
     },
   ],
   /** "combines all three" read as combining the compromises (Marina). */
-  closingLead: 'Structed takes the best of all three:',
-  closing: 'it interviews the client like a researcher, as fast as a questionnaire, while you do paid work.',
+  closingLead: 'Structed removes the trade-offs:',
+  closing: 'deep discovery, minimal effort, clear requirements. All while you do paid work.',
   closingLink: { label: 'See the full comparison →', href: '/compare' },
 };
 
