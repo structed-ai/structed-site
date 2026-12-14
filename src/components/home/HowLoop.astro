@@ -14,7 +14,14 @@
  * 2026-12-14: no visible heading (kept for screen readers and search); the
  * three steps carry the block, all at one size. The mark keeps its own
  * rounded-square shape.
+ *
+ * 2026-12-14, later: colour says who is who. Purple is you and Structed (the
+ * YOU badge, the three results), yellow is the client (the YOUR CLIENT badge,
+ * the wave under "your client"). Step 2 is a white speech bubble from the
+ * mark. The link, the mark and the first result share one vertical, and the
+ * three step numbers share another just left of it (--col).
  */
+import Mark from '../Mark.astro';
 interface Props {
   badge: string;
   title: string;
@@ -24,6 +31,17 @@ interface Props {
   docs: string[];
 }
 const { badge, title, you, client, steps, docs } = Astro.props;
+
+/** The words of step 2 that get the client's yellow wave. */
+const clientWords = 'your client';
+const ci = steps[1].indexOf(clientWords);
+
+/** One white line icon per result, in docs order: brief, estimate, plan. */
+const docIcons = [
+  '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  '<path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  '<path d="M4 6l1.5 1.5L8 5"/><path d="M4 12l1.5 1.5L8 11"/><path d="M4 18l1.5 1.5L8 17"/><path d="M11 6.5h9M11 12.5h9M11 18.5h6"/>',
+];
 ---
 <section class="loop" id="how-it-works">
   <div class="wrap wrap--wide">
@@ -33,15 +51,15 @@ const { badge, title, you, client, steps, docs } = Astro.props;
     <div class="loop__stage">
       <svg class="loop__arcs" viewBox="0 0 1120 640" aria-hidden="true">
         <defs>
-          <marker id="loop-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0 0L10 5L0 10z" fill="currentColor" />
+          <marker id="loop-head" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path class="loop__head" d="M2 1.5L10 6L2 10.5" />
           </marker>
         </defs>
-        <path d="M205 146 C 335 42, 785 42, 915 146" class="loop__out" marker-end="url(#loop-head)" />
-        <path d="M915 432 C 785 548, 335 548, 205 432" class="loop__back" marker-end="url(#loop-head)" />
+        <path d="M215 140 C 345 40, 775 40, 895 136" class="loop__out" marker-end="url(#loop-head)" />
+        <path d="M905 440 C 785 548, 335 548, 222 444" class="loop__back" marker-end="url(#loop-head)" />
       </svg>
 
-      <p class="loop__step loop__step--1"><span class="loop__n">1</span>{steps[0]}</p>
+      <p class="loop__step loop__step--1"><span class="loop__n">1</span><span>{steps[0]}</span></p>
       <span class="loop__link" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
       </span>
@@ -58,15 +76,18 @@ const { badge, title, you, client, steps, docs } = Astro.props;
       <p class="loop__talk">
         <span class="loop__n loop__n--out">2</span>
         <img class="loop__logo" src="/brand/structed-mark.svg" alt="" width="84" height="84" />
-        <span class="loop__pill">{steps[1]}</span>
+        <span class="loop__pill">{ci < 0 ? steps[1] : <Fragment>{steps[1].slice(0, ci)}<Mark shape="wave">{clientWords}</Mark>{steps[1].slice(ci + clientWords.length)}</Fragment>}</span>
       </p>
 
       <ul class="loop__docs" aria-label="What you get">
-        {docs.map((d) => (
-          <li class="loop__doc"><i></i><s></s><s></s><s class="short"></s><b>{d}</b></li>
+        {docs.map((d, i) => (
+          <li class="loop__doc">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={docIcons[i] ?? docIcons[0]} />
+            <span class="sr-only">{d}</span>
+          </li>
         ))}
       </ul>
-      <p class="loop__step loop__step--3"><span class="loop__n">3</span>{steps[2]}</p>
+      <p class="loop__step loop__step--3"><span class="loop__n">3</span><span>{steps[2]}</span></p>
     </div>
   </div>
 </section>
@@ -84,17 +105,21 @@ const { badge, title, you, client, steps, docs } = Astro.props;
     .loop__stage { aspect-ratio: 1120 / 640; max-width: 1120px; margin-inline: auto; }
     .loop__arcs { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--color-ink); }
     .loop__arcs path { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; }
+    .loop__arcs .loop__head { stroke-width: 2.6; stroke-linejoin: round; }
     .loop__out { stroke-dasharray: 1 11; }
     .loop__step, .loop__link, .loop__person, .loop__talk, .loop__docs { position: absolute; margin: 0; }
-    .loop__step { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+    /* --col: where the step numbers stand. The link, the mark and the first
+       result stand one number and its gap to the right of it. */
+    .loop__stage { --col: 35.9%; --icons: calc(var(--col) + 3.375rem); }
+    .loop__step { left: var(--col); white-space: nowrap; }
     .loop__step--1 { top: 0; }
     .loop__step--3 { top: 92%; }
-    .loop__link { left: 50%; top: 11.7%; transform: translate(-50%, -50%); }
+    .loop__link { left: var(--icons); top: 11.7%; transform: translateY(-50%); }
     .loop__person { top: 23.5%; width: 22.3%; height: 42.5%; }
     .loop__person--you { left: 0; }
     .loop__person--client { right: 0; }
-    .loop__talk { left: 54.5%; top: 44.5%; transform: translate(-50%, -50%); }
-    .loop__docs { left: 50%; top: 80%; transform: translate(-50%, -50%); }
+    .loop__talk { left: var(--col); top: 44.5%; transform: translateY(-50%); }
+    .loop__docs { left: var(--icons); top: 80%; transform: translateY(-50%); }
   }
 
   .loop__step { font-family: var(--font-display); display: flex; gap: 0.875rem; align-items: center; font-size: clamp(1.375rem, 2.85cqi, 2rem); font-weight: 800; letter-spacing: 0.01em; }
@@ -103,7 +128,7 @@ const { badge, title, you, client, steps, docs } = Astro.props;
     background: var(--color-cta); font-family: var(--font-sans); font-size: 1.125rem; font-weight: 800;
   }
   .loop__link {
-    display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%;
+    display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 30%;
     background: #fff; border: 2.5px solid var(--color-ink); color: var(--color-ink);
   }
 
@@ -111,30 +136,33 @@ const { badge, title, you, client, steps, docs } = Astro.props;
   .loop__person img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
   .loop__person figcaption {
     position: absolute; top: 0.875rem; left: 0.875rem; padding: 0.3rem 0.75rem; border-radius: 999px;
-    background: #fff; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--color-cta); color: var(--color-ink); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
   }
+  .loop__person--you figcaption { background: #582fb3; color: #fff; }
 
   .loop__talk { display: flex; align-items: center; }
   .loop__n--out { margin-right: 1rem; }
   .loop__logo {
     position: relative; z-index: 1; width: clamp(64px, 7.5cqi, 84px); height: auto; border-radius: 38%;
-    box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--color-cta);
   }
+  /* A white speech bubble from the mark; the tail is a bordered square turned 45deg. */
   .loop__pill {
-    margin-left: -1.5rem; padding: 1rem 1.75rem 1rem 2.5rem; border-radius: 0 999px 999px 0;
-    background: var(--color-cta); font-family: var(--font-display); font-size: clamp(1.375rem, 2.85cqi, 2rem); font-weight: 800; line-height: 1.15;
-    letter-spacing: 0.01em; max-width: 11em; box-shadow: var(--shadow-card);
+    position: relative; z-index: 0; margin-left: 1.6rem; padding: 1rem 1.75rem; border-radius: 26px;
+    background: #fff; border: 2px solid #d9d3e4; box-shadow: 0 18px 50px rgba(34, 15, 66, 0.1);
+    font-family: var(--font-display); font-size: clamp(1.375rem, 2.85cqi, 2rem); font-weight: 800; line-height: 1.15;
+    letter-spacing: 0.01em; max-width: 8.6em;
+  }
+  .loop__pill::before {
+    content: ''; position: absolute; left: -12px; top: 50%; width: 22px; height: 22px; background: #fff;
+    border-left: 2px solid #d9d3e4; border-bottom: 2px solid #d9d3e4; border-bottom-left-radius: 4px;
+    transform: translateY(-50%) rotate(45deg);
   }
 
-  .loop__docs { display: flex; gap: 0.75rem; padding: 0; list-style: none; }
+  .loop__docs { display: flex; gap: 1.25rem; padding: 0; list-style: none; }
   .loop__doc {
-    width: clamp(84px, 10.5cqi, 118px); display: flex; flex-direction: column; gap: 6px; padding: 0.875rem 0.875rem 0.75rem;
-    background: #fff; border: 2px solid var(--color-line); border-radius: 14px; box-shadow: var(--shadow-card);
+    display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 30%;
+    background: #582fb3; color: #fff;
   }
-  .loop__doc i { display: block; width: 40%; height: 7px; border-radius: 4px; background: var(--color-cta); }
-  .loop__doc s { display: block; height: 5px; border-radius: 3px; background: var(--color-plate); text-decoration: none; }
-  .loop__doc s.short { width: 60%; }
-  .loop__doc b { margin-top: 0.375rem; text-align: center; font-size: 0.9375rem; font-weight: 800; }
 
   /* Mobile: no arcs, the same parts stacked in reading order. */
   @media (max-width: 899.98px) {
@@ -147,5 +175,6 @@ const { badge, title, you, client, steps, docs } = Astro.props;
     .loop__step--3 { grid-column: 1 / -1; grid-row: 5; }
     .loop__step { margin: 0; }
     .loop__n--out { margin-right: 0.75rem; }
+    .loop__docs { justify-content: center; }
   }
 </style>
