@@ -506,8 +506,11 @@ html { scroll-behavior: smooth; }
 .lede {
   color: var(--color-neutral-dark);
   font-size: 1.1875rem;
-  font-weight: 500;
-  line-height: 1.55;
+  /* Regular weight, more line height (Marina, 2026-12-14, after Segmentable):
+     the 500 read as aggressive and the lines crowded each other. Colour
+     unchanged: a lighter grey cost readability. */
+  font-weight: 400;
+  line-height: 1.75;
 }
 
 /* A hand-drawn mark: an inline SVG behind a short phrase, in yellow. The SVG
