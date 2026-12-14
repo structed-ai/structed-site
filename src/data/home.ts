@@ -303,27 +303,34 @@ export const jobs = {
  * DRAFT COPY.
  */
 export const compromises = {
-  /** Agreed with Marina 2026-12-13, after Segmentable's "three compromises" block. */
+  /** Agreed with Marina 2026-12-13, after Segmentable's "three compromises" block.
+   *  Rewritten with her 2026-12-14: the heading names the problem, the lede says
+   *  why it exists, each card is one way of paying for it. */
   badge: 'Why Structed',
-  title: 'Until now, getting what the other side knows meant one of three compromises',
+  title: 'Gathering client requirements always came at a cost',
+  lede: 'The client has the context. You have the expertise. Bringing the two together is the bottleneck.',
   items: [
     {
+      icon: 'self',
       way: 'Doing it yourself',
       cost: 'Thorough, but unpaid',
-      body: 'You take the call with your AI notetaker running, write the brief, then chase follow-ups to work out who wants what. 2–3 hours nobody pays for.',
+      body: 'Client calls, AI transcripts, brief writing, follow\u2011up questions. 2–3 hours nobody pays for.',
     },
     {
-      way: 'Handing it to someone',
-      cost: "Delegated, but nobody's a researcher",
-      body: "Account managers ask about budget and dates, designers about the look. Finding out what the client really needs is nobody's job.",
+      icon: 'team',
+      way: 'Delegating to your team',
+      cost: 'Shared workload, fragmented picture',
+      body: 'Everyone sees a different piece of the puzzle. You can delegate discovery, but not your\u00a0expertise.',
     },
     {
+      icon: 'form',
       way: 'Sending a questionnaire',
-      cost: 'Quick to send, hard to fill in',
-      body: "Clients aren't specialists, so it's hard to put into words. They answer in a line or hand it to ChatGPT, and everyone ends up guessing.",
+      cost: 'Fast, but disconnected from reality',
+      body: 'Clients paste it into ChatGPT. Back come answers with neither their context nor your\u00a0expertise.',
     },
   ],
-  closingLead: 'Structed combines all three:',
+  /** "combines all three" read as combining the compromises (Marina). */
+  closingLead: 'Structed takes the best of all three:',
   closing: 'it interviews the client like a researcher, as fast as a questionnaire, while you do paid work.',
   closingLink: { label: 'See the full comparison →', href: '/compare' },
 };
