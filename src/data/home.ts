@@ -329,9 +329,10 @@ export const compromises = {
       body: 'Clients paste it into ChatGPT. Back come answers with neither their context nor your\u00a0expertise.',
     },
   ],
-  /** "combines all three" read as combining the compromises (Marina). */
-  closingLead: 'Structed removes the trade-offs:',
-  closing: 'deep discovery, minimal effort, clear requirements. All while you do paid work.',
+  /** Not a list after a colon: "removes the trade-offs: a, b, c" read as listing
+   *  the compromises themselves (Marina, 2026-12-14). */
+  closingLead: "With Structed, you don't have to choose.",
+  closing: 'It interviews your client in depth and delivers clear requirements while you do paid work.',
   closingLink: { label: 'See the full comparison →', href: '/compare' },
 };
 
