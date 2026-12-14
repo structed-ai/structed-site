@@ -66,7 +66,7 @@ export const howLoop = {
   client: { label: 'Your client', image: '/images/home/how-client.jpg', alt: 'A garage owner reading his phone in his workshop' },
   steps: [
     'You send your client an interview link',
-    'Structed interviews your client',
+    'Structed talks to your client',
     'You get a brief, an estimate and a plan',
   ] as [string, string, string],
   docs: ['Brief', 'Estimate', 'Plan'],
