@@ -112,8 +112,9 @@ const docIcons = [
        result stand one number and its gap to the right of it. */
     .loop__stage { --col: 35.9%; --icons: calc(var(--col) + 3.375rem); }
     .loop__step { left: var(--col); white-space: nowrap; }
-    .loop__step--1 { top: 0; }
-    .loop__step--3 { top: 92%; }
+    /* The same air above the link and below the results. */
+    .loop__step--1 { top: -1.3rem; }
+    .loop__step--3 { top: calc(92% - 1.4rem); }
     .loop__link { left: var(--icons); top: 11.7%; transform: translateY(-50%); }
     .loop__person { top: 23.5%; width: 22.3%; height: 42.5%; }
     .loop__person--you { left: 0; }
