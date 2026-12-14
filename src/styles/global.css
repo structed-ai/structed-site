@@ -94,9 +94,11 @@
      Fontshare's. Both are self-hosted from /fonts: a <link> to a third party is
      a request from the visitor's browser to someone else, and a layout shift
      when it is slow. */
-  /* One family since 2026-12-09: Manrope, the logo's own. The Inter and
-     Switzer files stay in /fonts until every page has been moved over. */
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* Manrope, the logo's own, for text since 2026-12-09. Headings moved to
+     Switzer on 2026-12-14 (Marina): Manrope set tight read as a generated
+     site. Switzer ships 600 and 700 only, so an 800 heading renders at 700.
+     Heading tracking is -0.01em everywhere; nothing tighter. */
+  --font-display: "Switzer", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-ui: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
@@ -150,7 +152,7 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
 }
 
 /* Keyboard users need to see where they are. A focus ring removed for looks is
@@ -339,7 +341,7 @@ h3 {
   font-size: clamp(1.875rem, 3.6vw, 2.75rem);
   font-weight: 700;
   line-height: 1.12;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
   text-wrap: balance;
 }
@@ -474,7 +476,7 @@ html { scroll-behavior: smooth; }
   font-size: clamp(2.125rem, 4.2vw, 3.625rem);
   font-weight: 800;
   line-height: 1.05;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .h2 + .lede {
@@ -568,7 +570,7 @@ html { scroll-behavior: smooth; }
 /* The FAQ in the new direction: ink title, open rows split by ink rules. */
 .faq__title {
   color: var(--color-ink) !important;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
 }
 .faq__list {
   gap: 0 !important;
