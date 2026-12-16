@@ -20,6 +20,9 @@
  * the wave under "your client"). Step 2 is a white speech bubble from the
  * mark. The link, the mark and the first result share one vertical, and the
  * three step numbers share another just left of it (--col).
+ *
+ * 2026-12-16: the yellow wave marks the key words of every step (the link,
+ * your client, the three documents), not only the client. Marina's call.
  */
 import Mark from '../Mark.astro';
 interface Props {
@@ -28,13 +31,29 @@ interface Props {
   you: { label: string; image: string; alt: string };
   client: { label: string; image: string; alt: string };
   steps: [string, string, string];
+  /** Per step, the short phrases that get the yellow wave. Each phrase must
+      appear in its step verbatim and stay one to three words: a mark does
+      not wrap. */
+  marks: [string[], string[], string[]];
   docs: string[];
 }
-const { badge, title, you, client, steps, docs } = Astro.props;
+const { badge, title, you, client, steps, marks, docs } = Astro.props;
 
-/** The words of step 2 that get the client's yellow wave. */
-const clientWords = 'your client';
-const ci = steps[1].indexOf(clientWords);
+/** A step's text cut into plain runs and marked phrases, in order. */
+function segments(text: string, phrases: string[]) {
+  const out: { text: string; mark: boolean }[] = [];
+  let rest = text;
+  for (const ph of phrases) {
+    const i = rest.indexOf(ph);
+    if (i < 0) continue;
+    if (i > 0) out.push({ text: rest.slice(0, i), mark: false });
+    out.push({ text: ph, mark: true });
+    rest = rest.slice(i + ph.length);
+  }
+  if (rest) out.push({ text: rest, mark: false });
+  return out;
+}
+const seg = steps.map((t, i) => segments(t, marks[i]));
 
 /** One white line icon per result, in docs order: brief, estimate, plan. */
 const docIcons = [
@@ -59,7 +78,7 @@ const docIcons = [
         <path d="M905 440 C 785 548, 335 548, 222 444" class="loop__back" marker-end="url(#loop-head)" />
       </svg>
 
-      <p class="loop__step loop__step--1"><span class="loop__n">1</span><span>{steps[0]}</span></p>
+      <p class="loop__step loop__step--1"><span class="loop__n">1</span><span>{seg[0].map((g) => g.mark ? <Mark shape="wave">{g.text}</Mark> : g.text)}</span></p>
       <span class="loop__link" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
       </span>
@@ -76,7 +95,7 @@ const docIcons = [
       <p class="loop__talk">
         <span class="loop__n loop__n--out">2</span>
         <img class="loop__logo" src="/brand/structed-mark.svg" alt="" width="84" height="84" />
-        <span class="loop__pill">{ci < 0 ? steps[1] : <Fragment>{steps[1].slice(0, ci)}<Mark shape="wave">{clientWords}</Mark>{steps[1].slice(ci + clientWords.length)}</Fragment>}</span>
+        <span class="loop__pill">{seg[1].map((g) => g.mark ? <Mark shape="wave">{g.text}</Mark> : g.text)}</span>
       </p>
 
       <ul class="loop__docs" aria-label="What you get">
@@ -87,7 +106,7 @@ const docIcons = [
           </li>
         ))}
       </ul>
-      <p class="loop__step loop__step--3"><span class="loop__n">3</span><span>{steps[2]}</span></p>
+      <p class="loop__step loop__step--3"><span class="loop__n">3</span><span>{seg[2].map((g) => g.mark ? <Mark shape="wave">{g.text}</Mark> : g.text)}</span></p>
     </div>
   </div>
 </section>
