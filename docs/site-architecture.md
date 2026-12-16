@@ -28,6 +28,56 @@ Two things nobody else has, and the site shows both:
 The site sells a new category, so its job is to explain that such a thing
 exists and let people feel it, not to compare against near alternatives.
 
+## The category
+
+**AI requirements gathering**: requirements gathered through an interview and
+packaged into documents. Each part alone means nothing to people. An interview
+on its own gets "so what?", and requirements on their own get "what do I do
+with them?". Only the whole, with the documents at the end, is understood.
+So the category term is used for search, `/llms.txt` and AI answers, and the
+promise on a page is always made through the documents.
+
+The definition, used word for word wherever the product is defined:
+
+> **Structed is AI requirements gathering for client work. It interviews your
+> client the way a senior specialist in your field would, and packages the
+> answers into the documents you work from: the scope, the estimate and the
+> plan.**
+
+Calendly is the way to explain how simple it is to send ("send it like a
+Calendly link"). It is an analogy, not the name.
+
+### Words the experiments ruled out
+
+From the positioning experiments, May to November 2026:
+
+| Word or framing | What happened | Rule |
+|---|---|---|
+| AI interviewer | Nobody understood it | Do not sell the method |
+| Copilot | No response | A generic assistant says nothing |
+| "Instead of you" | "AI will take my job", "I like talking to clients" | Structed works for you; you stay the expert |
+| Engine, layer, context | "A GPT wrapper", "we don't understand what this is" | Nothing academic or technical |
+| Discovery agent, alone | Needed a simpler analogy | A category term never carries a page alone |
+| Brief | Reads as AI slop | Name the documents: scope, estimate, plan |
+| "Lovable for research" | The first time investors understood the value | A familiar analogy works |
+
+### Domains
+
+The asset is not marketing. It is knowing how to turn human expertise into
+the structure an interview runs on. Marketing is the first domain because the
+team are marketers; others follow on the same method. The site is built so a
+new domain is a new folder, not a rebuild:
+
+- URLs carry the domain: `/expertise/marketing/<specialisation>`, never
+  `/specialisations/<specialisation>`.
+- **How it thinks** explains the method, which is the same in every domain.
+  The domain is an example, not the point.
+- **What you get** lists the documents every domain shares. A document
+  specific to one domain is added inside it.
+- The homepage states the category without a domain and shows marketing as
+  the current focus, for example an eyebrow line "Now for marketing
+  freelancers and agencies". A second domain changes that line, not the site.
+
 ## Navigation
 
 ```
@@ -53,7 +103,9 @@ HOME  /                                   exists, being reworked to this story
 │   │                                 → parameters → interview by parameters
 │   ├─ How it interviews      new     talks like a person, voice or text, any
 │   │                                 language, follows up, catches contradictions
-│   └─ Expertise              exists  70 specialisations (now /specialisations)
+│   └─ Expertise              exists  moves from /specialisations to /expertise
+│       ├─ Marketing          exists  70 specialisations, /expertise/marketing
+│       └─ next domains               added here, nothing else changes
 │
 ├─ WHAT YOU GET ▾           the document set
 │   ├─ Scope & requirements   new
@@ -164,8 +216,6 @@ its own product demo.
 
 ## Decisions still open
 
-- **The category name.** What the new thing is called. It goes into headings,
-  search and AI answers, so it is settled before copy.
 - **How the agents actually work.** Inside Structed makes claims about the
   product; its stages come from Denys's description, not from marketing.
 - **The lists marked ?** Roles and work moments, checked against what the
