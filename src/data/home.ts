@@ -76,9 +76,10 @@ export const howLoop = {
 /**
  * Your client's side, after the steps (agreed with Marina 2026-12-16). From
  * interviews with 15 clients of service providers, all daily AI users,
- * December 2026. TO CHECK before publishing: the answer is meant to be the
+ * December 2026. The answer is the
  * client's own words (a department head at a pharmaceutical company);
- * attribution agreed with Marina 2026-12-16, wording still to confirm. `cta` goes in once the "Your
+ * attribution and wording agreed with Marina 2026-12-16: the interview
+ * was in Russian, the line is a close translation of what she said. `cta` goes in once the "Your
  * client" page exists.
  */
 export const clientSide = {
@@ -89,7 +90,7 @@ export const clientSide = {
   quote: {
     question: "Would you talk to your specialist's AI before you start?",
     answer: 'If it means they get my problem faster, sure.',
-    who: 'Department head, pharmaceutical company',
+    who: 'Department head, pharmaceutical company. Translated from Russian.',
   },
 };
 
