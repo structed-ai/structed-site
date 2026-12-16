@@ -23,6 +23,8 @@
  *
  * 2026-12-16: the yellow wave marks the key words of every step (the link,
  * your client, the three documents), not only the client. Marina's call.
+ * Later the same day: step 3 marks "You get", not the documents, and
+ * "You" in steps 1 and 3 takes the YOU badge's purple.
  */
 import Mark from '../Mark.astro';
 interface Props {
@@ -53,7 +55,11 @@ function segments(text: string, phrases: string[]) {
   if (rest) out.push({ text: rest, mark: false });
   return out;
 }
-const seg = steps.map((t, i) => segments(t, marks[i]));
+/** "You" at the start of a step takes the YOU badge's purple: `you` marks
+    the run it opens, and the template splits it off. */
+const seg = steps.map((t, i) =>
+  segments(t, marks[i]).map((g, j) => ({ ...g, you: j === 0 && g.text.startsWith('You ') })),
+);
 
 /** One white line icon per result, in docs order: brief, estimate, plan. */
 const docIcons = [
@@ -78,7 +84,7 @@ const docIcons = [
         <path d="M905 440 C 785 548, 335 548, 222 444" class="loop__back" marker-end="url(#loop-head)" />
       </svg>
 
-      <p class="loop__step loop__step--1"><span class="loop__n">1</span><span>{seg[0].map((g) => g.mark ? <Mark shape="wave">{g.text}</Mark> : g.text)}</span></p>
+      <p class="loop__step loop__step--1"><span class="loop__n">1</span><span>{seg[0].map((g) => g.mark ? <Mark shape="wave">{g.you && <span class="loop__you">You</span>}{g.you ? g.text.slice(3) : g.text}</Mark> : <Fragment>{g.you && <span class="loop__you">You</span>}{g.you ? g.text.slice(3) : g.text}</Fragment>)}</span></p>
       <span class="loop__link" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
       </span>
@@ -106,7 +112,7 @@ const docIcons = [
           </li>
         ))}
       </ul>
-      <p class="loop__step loop__step--3"><span class="loop__n">3</span><span>{seg[2].map((g) => g.mark ? <Mark shape="wave">{g.text}</Mark> : g.text)}</span></p>
+      <p class="loop__step loop__step--3"><span class="loop__n">3</span><span>{seg[2].map((g) => g.mark ? <Mark shape="wave">{g.you && <span class="loop__you">You</span>}{g.you ? g.text.slice(3) : g.text}</Mark> : <Fragment>{g.you && <span class="loop__you">You</span>}{g.you ? g.text.slice(3) : g.text}</Fragment>)}</span></p>
     </div>
   </div>
 </section>
@@ -142,6 +148,7 @@ const docIcons = [
     .loop__docs { left: var(--icons); top: 80%; transform: translateY(-50%); }
   }
 
+  .loop__you { color: #582fb3; }
   .loop__step { font-family: var(--font-display); display: flex; gap: 0.875rem; align-items: center; font-size: clamp(1.375rem, 2.85cqi, 2rem); font-weight: 800; letter-spacing: 0.01em; }
   .loop__n {
     flex: none; display: grid; place-items: center; width: 2.375rem; height: 2.375rem; border-radius: 50%;

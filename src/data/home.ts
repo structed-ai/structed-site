@@ -69,7 +69,7 @@ export const howLoop = {
     'Structed talks to your client',
     'You get a brief, an estimate and a plan',
   ] as [string, string, string],
-  marks: [['interview link'], ['your client'], ['brief', 'estimate', 'plan']] as [string[], string[], string[]],
+  marks: [['interview link'], ['your client'], ['You get']] as [string[], string[], string[]],
   docs: ['Brief', 'Estimate', 'Plan'],
 };
 
