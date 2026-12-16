@@ -53,8 +53,9 @@ const i = mark ? title.indexOf(mark) : -1;
   .cs__cta { margin-top: 1.875rem; }
   .cs__chat { display: grid; gap: 0.75rem; margin: 0; }
   .cs__q, .cs__a p { margin: 0; padding: 0.875rem 1.125rem; border-radius: 20px; font-size: 1rem; line-height: 1.4; }
-  .cs__q { justify-self: start; background: #3a2560; border-bottom-left-radius: 6px; }
+  /* The loop's colour code: purple is you and Structed, yellow is the client. */
+  .cs__q { justify-self: start; background: #582fb3; color: #fff; border-bottom-left-radius: 6px; }
   .cs__a { margin: 0; justify-self: end; }
-  .cs__a p { background: #fff; color: var(--color-ink); font-weight: 700; border-bottom-right-radius: 6px; }
+  .cs__a p { background: var(--color-cta); color: var(--color-ink); font-weight: 700; border-bottom-right-radius: 6px; }
   .cs__who { justify-self: end; margin: -0.125rem 0.25rem 0; font-size: 0.8125rem; color: #a99cc4; }
 </style>
