@@ -23,6 +23,12 @@ anyone writing here, including Claude.
 - **No passive voice hiding who acted.** "It was found" becomes "we found".
 - **Lists are one level deep.** Never nested.
 - **Paragraphs are two or three lines.** One blank line between them.
+- **Many names for one thing, on purpose.** People call the same step a
+  discovery call, an onboarding, a brief, a kickoff or requirements gathering.
+  Use all of them across the site, so a visitor finds their own word and AI
+  search picks the page up for each. "Brief" and "discovery" stay, even where
+  the documents are the scope, the estimate and the plan (Marina, 2026-12-16).
+  This is not licence to contradict: different words, one claim.
 
 ## Claims
 
