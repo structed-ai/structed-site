@@ -9,6 +9,44 @@ A demo here is a Playwright scenario, not a screen capture. The reason is that
 the UI changes: a scenario is re-run in a minute, a hand-made recording has to
 be booked, re-shot and re-edited.
 
+## When the person asking is not an engineer
+
+Marina owns the marketing site and re-records these herself. She is asking for
+a video, not for a scenario, so the request arrives as a judgement — "too
+fast", "show the result longer", "make it a phone" — and the work is to turn
+that into the smallest edit that produces it. She may well be writing in
+Russian; answer in her language, and keep everything in the repository in
+English, scenario comments included.
+
+**Run `pnpm demo:doctor` before promising anything.** It says what this machine
+is missing and, per scenario, whether it can be recorded right now. Recording
+needs Chromium and ffmpeg, which a laptop may not have, and a way into the
+product that differs per demo — and each of those fails differently and late.
+A missing ffmpeg is the nastiest: the run succeeds and leaves a `.webm` the
+site cannot serve.
+
+What the usual requests map to:
+
+| What she says | What to change |
+|---|---|
+| Too fast / too slow | `--pace 1.3` on the run. It scales every beat, the pointer's own settle times included, and keeps the ratios the scenario was designed with. Only edit individual waits once the dial has found the tempo. |
+| Hold on the result longer | The last `waitForTimeout` in `steps()`. It is deliberately the longest, so the loop restarts on a still frame. |
+| It starts on a blank screen | `trimStart`, in seconds. Playwright records from before the page paints. |
+| Make it a phone / a desktop | `viewport` **and** `mobile: true`. Both: a narrow desktop window is not the app's mobile layout, and the site picks its own layout from the file's aspect ratio. |
+| Show something else on screen | The scenario's `steps()`. This is the one that is real work, and for a screen no scenario visits yet it is a new file. |
+| It's too long | Cut a beat, not every beat. Under 20 seconds. |
+
+Iterate with `--headed --open`: watch it drive, then look at the file. Nothing
+is committed by recording, so a bad take costs the time of the take. The video
+only counts as right once it is seen in the page's own layout — `pnpm dev`,
+then the page it plays on — because the site scales and crops it there.
+
+She can also re-record without a local setup at all, from the repository's
+Actions tab: **Record a demo**, pick the scenario, run. That machine has
+everything and the credentials, and it commits the result. It is the slower
+loop, so it is the one for "the UI changed, refresh it", not for finding a
+tempo.
+
 ## Write the scenario
 
 `tools/demos/<name>.mjs`, default-exporting `{ name, viewport, steps(page, { baseURL }) }`.
@@ -31,9 +69,13 @@ export default {
 ## Record it
 
 ```bash
+pnpm demo:doctor                       # what is missing, and what each demo needs
 npx playwright install chromium        # first time on a machine
-pnpm demo <name> --url https://app.structed.ai
+pnpm demo <name> --url https://app.structed.ai --headed --open
 ```
+
+`--pace <n>` stretches or compresses every beat, `--headed` shows the browser
+doing it, `--open` opens the finished file.
 
 Playwright is a devDependency; only the browser has to be fetched per machine.
 

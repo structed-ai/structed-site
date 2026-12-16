@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * pnpm demo <scenario> [--url https://app.structed.ai] [--headed]
- *                      [--fixture] [--sign-in]
+ *                      [--fixture] [--sign-in] [--pace 1.3] [--open]
  *
  * Drives the real product with Playwright and records it, so a demo on the site
  * is reproducible: when the UI changes, re-run the scenario instead of booking
@@ -36,7 +36,7 @@ if (!scenario) {
     // `_name.mjs` is a helper shared by scenarios, not a scenario.
     ? fs.readdirSync('tools/demos').filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).map((f) => f.replace(/\.mjs$/, ''))
     : [];
-  console.error('usage: pnpm demo <scenario> [--url <base>] [--headed]');
+  console.error('usage: pnpm demo <scenario> [--url <base>] [--headed] [--pace <n>] [--open]');
   console.error(available.length ? `scenarios: ${available.join(', ')}` : 'no scenarios in tools/demos yet');
   process.exit(2);
 }
@@ -183,6 +183,32 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 
+/**
+ * `--pace 1.3` holds every beat 30% longer, `--pace 0.8` shortens them.
+ *
+ * Pacing is the note a demo actually gets ("too fast to read", "the pause on
+ * the empty form drags"), and until this existed acting on it meant editing
+ * every `waitForTimeout` in the scenario by hand and in proportion — a dozen
+ * numbers to change for one judgement, with the ratios between them being the
+ * part that was easy to break. The ratios are the scenario's design; the
+ * overall tempo is a dial, so it is a dial.
+ *
+ * It wraps the page's own timer rather than asking scenarios to multiply,
+ * which is what makes it reach the pointer overlay's settle times too: those
+ * are where most of the tempo lives, and a scenario cannot scale them from
+ * outside.
+ */
+const pace = Number(flag('pace', 1));
+if (!Number.isFinite(pace) || pace <= 0 || pace > 5) {
+  console.error(`--pace ${flag('pace', 1)} is not a usable multiplier (try 0.5 to 2).`);
+  process.exit(2);
+}
+if (pace !== 1) {
+  const wait = page.waitForTimeout.bind(page);
+  page.waitForTimeout = (ms) => wait(ms * pace);
+  console.log(`· pacing every beat at ${pace}x`);
+}
+
 // The client's interview token lives in sessionStorage, which `storageState`
 // does not carry. Put it there before the first navigation and the recording
 // opens straight into the conversation — no landing page, no form, no sign-in.
@@ -244,6 +270,14 @@ try {
       const kb = (f) => `${Math.round(fs.statSync(f).size / 1024)} KB`;
       console.log(`  ${mp4} (${kb(mp4)})`);
       console.log(`  ${poster} (${kb(poster)})`);
+
+      // Looking at it is the next step every single time, and the file is
+      // four directories down. The site's own layout is the real check —
+      // `pnpm dev` and the page it plays on — but that answers a different
+      // question than "did the scenario do what I meant".
+      if (rest.includes('--open') && process.platform === 'darwin') {
+        spawnSync('open', [mp4], { stdio: 'ignore' });
+      }
     } else {
       console.log('  ffmpeg is not installed, so the .webm is all you get. To finish it:');
       console.log(`  ffmpeg -i ${webm} -vf "fps=30" -c:v libx264 -crf 28 ${mp4}`);
