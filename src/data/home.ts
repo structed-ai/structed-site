@@ -73,7 +73,7 @@ export const howLoop = {
   docs: ['Brief', 'Estimate', 'Plan'],
 };
 
-/** Heading of the three-steps screen, under the loop. Draft, 2026-12-16. */
+/** Heading of the three-steps screen, under the loop. Agreed with Marina 2026-12-16. */
 export const stepsIntro = {
   badge: 'Step by step',
   title: 'What happens at each step',
