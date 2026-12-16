@@ -91,13 +91,16 @@ export const adapt = {
  */
 export const steps = [
   {
-    title: 'Tell Structed about the project',
-    mark: 'about the project',
-    body: 'Choose your specialisation and the deliverable, add a line of context, and send one link to your client.',
+    title: 'Set up in 2 minutes',
+    mark: '2 minutes',
+    // 70 is counted from src/data/specialisations.ts. 314 is counted from the
+    // product's deliverables library (agreed 2026-12-16); recount it there
+    // when the library grows. The list itself stays off the site.
+    body: 'Structed already knows how a senior specialist in your field works, across 70 specialisations and 314 deliverables. You just pick yours.',
     points: [
-      'Choose the specialisation and deliverable',
-      'Add context in your own words, no prompts',
-      'Send one link',
+      "No prompts. Unlike other AI tools, you don't explain what to ask",
+      "Paste your client's request as is, however messy",
+      'Built for this client, not from a template',
     ],
     tone: 'violet' as const,
     mediaSide: 'start' as const,
