@@ -78,8 +78,8 @@ export const howLoop = {
  * interviews with 15 clients of service providers, all daily AI users,
  * December 2026. The answer is the
  * client's own words (a department head at a pharmaceutical company);
- * attribution and wording agreed with Marina 2026-12-16: the interview
- * was in Russian, the line is a close translation of what she said. `cta` goes in once the "Your
+ * attribution and wording agreed with Marina 2026-12-16. Do not add a
+ * note about the language of the interview: Marina's call. `cta` goes in once the "Your
  * client" page exists.
  */
 export const clientSide = {
@@ -90,7 +90,7 @@ export const clientSide = {
   quote: {
     question: "Would you talk to your specialist's AI before you start?",
     answer: 'If it means they get my problem faster, sure.',
-    who: 'Department head, pharmaceutical company. Translated from Russian.',
+    who: 'Department head, pharmaceutical company',
   },
 };
 
