@@ -43,7 +43,7 @@ const i = mark ? title.indexOf(mark) : -1;
     display: grid; gap: 2rem; align-items: center; padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 4rem);
     border-radius: 32px; background: var(--color-ink); color: #fff;
   }
-  @media (min-width: 900px) { .cs__card { grid-template-columns: minmax(0, 1fr) 20rem; gap: 3rem; } }
+  @media (min-width: 900px) { .cs__card { grid-template-columns: minmax(0, 1fr) 24rem; gap: 3rem; } }
   .cs__kick { margin: 0; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-cta); }
   .cs__title {
     margin: 1rem 0 0; max-width: 15em; font-family: var(--font-display); font-weight: 800;
@@ -51,11 +51,22 @@ const i = mark ? title.indexOf(mark) : -1;
   }
   .cs__sub { margin: 1.375rem 0 0; max-width: 38em; font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); line-height: 1.55; color: #d9d3e4; }
   .cs__cta { margin-top: 1.875rem; }
-  .cs__chat { display: grid; gap: 0.75rem; margin: 0; }
-  .cs__q, .cs__a p { margin: 0; padding: 0.875rem 1.125rem; border-radius: 20px; font-size: 1rem; line-height: 1.4; }
+  .cs__chat { display: grid; gap: 0.625rem; margin: 0; }
+  /* Message bubbles as in a messenger: each as wide as its words, at most
+     four fifths of the column, with a tail at the speaker's bottom corner. */
+  .cs__q, .cs__a p {
+    position: relative; margin: 0; padding: 0.75rem 1.125rem; border-radius: 20px;
+    font-size: 1rem; line-height: 1.4; width: fit-content;
+  }
+  .cs__q, .cs__a { max-width: 82%; }
+  .cs__q::after, .cs__a p::after {
+    content: ''; position: absolute; bottom: 0; width: 14px; height: 16px; background: inherit;
+  }
   /* The loop's colour code: purple is you and Structed, yellow is the client. */
-  .cs__q { justify-self: start; background: #582fb3; color: #fff; border-bottom-left-radius: 6px; }
-  .cs__a { margin: 0; justify-self: end; }
-  .cs__a p { background: var(--color-cta); color: var(--color-ink); font-weight: 700; border-bottom-right-radius: 6px; }
+  .cs__q { justify-self: start; background: #582fb3; color: #fff; border-bottom-left-radius: 4px; }
+  .cs__q::after { left: -6px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .cs__a { margin: 0.25rem 0 0; justify-self: end; }
+  .cs__a p { margin-left: auto; background: var(--color-cta); color: var(--color-ink); font-weight: 700; border-bottom-right-radius: 4px; }
+  .cs__a p::after { right: -6px; clip-path: polygon(0 0, 100% 100%, 0 100%); }
   .cs__who { justify-self: end; margin: -0.125rem 0.25rem 0; font-size: 0.8125rem; color: #a99cc4; }
 </style>
