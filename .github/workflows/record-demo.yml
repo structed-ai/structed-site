@@ -12,16 +12,24 @@ name: Record a demo
 # The tag trigger exists because `workflow_dispatch` needs the `workflow`
 # scope, and a remote session is only guaranteed to have `git`.
 #
-# Two secrets, both on the `preview` environment, and both credentials:
+# Credentials, all on the `preview` environment. A scenario needs whichever one
+# its own screens are behind, never all of them:
 #
-#   DEMO_INTERVIEW_PATH   /interview/<projectId>/chat for a disposable
-#                         interview. Opens that interview to whoever holds it.
-#   DEMO_STORAGE_STATE    a saved browser session, for the scenarios behind the
-#                         login. Whoever holds it is signed in as that account.
-#                         Make one with `pnpm demo:login`.
+#   DEMO_PROVIDER_PASSWORD  with the DEMO_PROVIDER_EMAIL variable, the demo
+#                           provider account. The run signs in with it and
+#                           mints its own token, which is what makes a
+#                           re-recording unattended: nothing here expires.
+#   DEMO_INTERVIEW_PATH     /interview/<projectId>/chat for a disposable
+#                           interview. Opens that interview to whoever holds it.
+#   DEMO_STORAGE_STATE      a saved browser session, from `pnpm demo:login`.
+#                           Superseded by the account above and kept only for a
+#                           scenario pinned to some other identity: it is a
+#                           24-hour token, so a secret made from one is dead
+#                           before the second run.
 #
-# Secrets rather than inputs: a workflow input is printed in the run's log.
-# A scenario needs whichever of the two it uses, not both.
+# Secrets rather than inputs: a workflow input is printed in the run's log. The
+# email is a repository variable because it names an account rather than
+# opening one.
 
 on:
   workflow_dispatch:
@@ -71,18 +79,25 @@ jobs:
 
       - name: Record
         env:
+          DEMO_PROVIDER_EMAIL: ${{ vars.DEMO_PROVIDER_EMAIL }}
+          DEMO_PROVIDER_PASSWORD: ${{ secrets.DEMO_PROVIDER_PASSWORD }}
           DEMO_INTERVIEW_PATH: ${{ secrets.DEMO_INTERVIEW_PATH }}
           DEMO_STORAGE_STATE: ${{ secrets.DEMO_STORAGE_STATE }}
           SCENARIO: ${{ inputs.scenario || 'client-interview' }}
           APP_URL: ${{ inputs.app_url || 'https://app.structed.ai' }}
         run: |
-          if [ -z "$DEMO_INTERVIEW_PATH" ] && [ -z "$DEMO_STORAGE_STATE" ]; then
-            echo "Neither DEMO_INTERVIEW_PATH nor DEMO_STORAGE_STATE is set on" >&2
-            echo "the preview environment, so there is no way into the product." >&2
-            echo "  DEMO_INTERVIEW_PATH  a disposable interview, never a real client's" >&2
-            echo "  DEMO_STORAGE_STATE   a saved session from \`pnpm demo:login\`" >&2
+          if [ -z "$DEMO_PROVIDER_PASSWORD" ] && [ -z "$DEMO_INTERVIEW_PATH" ] \
+            && [ -z "$DEMO_STORAGE_STATE" ]; then
+            echo "None of the ways into the product is configured on the preview" >&2
+            echo "environment, so every scenario would record a sign-in page." >&2
+            echo "  DEMO_PROVIDER_PASSWORD  the demo account, with the" >&2
+            echo "                          DEMO_PROVIDER_EMAIL variable" >&2
+            echo "  DEMO_INTERVIEW_PATH     a disposable interview, never a real client's" >&2
+            echo "  DEMO_STORAGE_STATE      a saved session, 24 hours only" >&2
             exit 1
           fi
+          # Half a pair fails inside the run with a clearer message than a
+          # missing-variable error here, so it is not re-checked.
           pnpm demo "$SCENARIO" --url "$APP_URL"
 
       - name: Commit the recording
