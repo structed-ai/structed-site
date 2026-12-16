@@ -21,7 +21,8 @@ interface Step {
   title: string;
   mark?: string;
   body: string;
-  points: string[];
+  /** A point is a short bold line, optionally with a lighter example under it. */
+  points: (string | { text: string; example: string })[];
   tone: 'violet' | 'plain' | 'amber';
   mediaSide: 'start' | 'end';
   media: Media;
@@ -48,7 +49,14 @@ const tags = ['About 2 minutes', 'Voice or text', 'Ready right after'];
               {step.points.map((point) => (
                 <li>
                   <span class="dia" aria-hidden="true" />
-                  <span>{point}</span>
+                  {typeof point === 'string' ? (
+                    <span>{point}</span>
+                  ) : (
+                    <span>
+                      {point.text}
+                      <span class="step__eg">{point.example}</span>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -143,6 +151,15 @@ const tags = ['About 2 minutes', 'Voice or text', 'Ready right after'];
     font-size: 1.0625rem;
     font-weight: 700;
     line-height: 1.4;
+  }
+
+  .step__eg {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--color-muted);
   }
 
   /* The square: light grey, no border, the product on it as a white card. */

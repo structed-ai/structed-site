@@ -49,7 +49,7 @@ function howItWorks(): string[] {
   return [
     '## How it works',
     '',
-    ...steps.map((step, i) => `${i + 1}. ${step.title}. ${step.body} (${step.points.join('; ')})`),
+    ...steps.map((step, i) => `${i + 1}. ${step.title}. ${step.body} (${step.points.map((p) => (typeof p === 'string' ? p : `${p.text}: ${p.example}`)).join('; ')})`),
     '',
   ];
 }

@@ -100,9 +100,9 @@ export const steps = [
     points: [
       // The topics named for Email campaign are a product claim: keep them to
       // what the interview always covers for that deliverable.
-      'No prompt to write. Pick "Email campaign" and Structed already knows to ask about the offer, the audience and the deadline',
-      'Paste what your client sent, typos and all. "need an email to sell off stock asap" is enough to start',
-      "No two interviews are the same. The questions follow your client's answers",
+      { text: 'No prompt to write', example: 'Pick "Email campaign" and Structed already knows to ask about the offer, the audience and the deadline.' },
+      { text: 'Paste what your client sent, typos and all', example: '"need an email to sell off stock asap" is enough to start.' },
+      { text: 'No two interviews are the same', example: "The questions follow your client's answers." },
     ],
     tone: 'violet' as const,
     mediaSide: 'start' as const,
