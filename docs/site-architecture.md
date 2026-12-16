@@ -104,7 +104,7 @@ hypothesis to check against the product before it is built.
 ```
 HOME  /                                   exists, being reworked to this story
 │  Hero · Situations · Why the old ways are a compromise · Process diagram
-│  · 3 steps with demos · Proof (respondents' own words) · Client and data · FAQ
+│  · 3 steps with demos · Your client's side · Client and data · FAQ
 │
 ├─ INSIDE STRUCTED ▾        the complexity hidden from the user
 │   ├─ How it thinks          new     task → triggers, goals, deliverables
@@ -229,8 +229,9 @@ its own product demo.
   product does today.
 - **Try the interview.** A demo interview in the app, or an interactive piece
   on the site. An island on the site needs an entry in `audit.jsExceptions`.
-- **Proof.** Real quotes from respondents, with permission, replace the draft
-  block on the homepage.
+- **Proof.** Removed from the homepage on 2026-12-16, with the 91% figure and
+  the logo ticker, until there is something real to say. Supporters' logos
+  return later as a short row near the top of the homepage, not as a ticker.
 
 ## Retiring the old site
 
