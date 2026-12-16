@@ -96,11 +96,13 @@ export const steps = [
     // 70 is counted from src/data/specialisations.ts. 314 is counted from the
     // product's deliverables library (agreed 2026-12-16); recount it there
     // when the library grows. The list itself stays off the site.
-    body: 'Structed already knows how a senior specialist in your field works, across 70 specialisations and 314 deliverables. You just pick yours.',
+    body: 'Structed already knows what a senior specialist in your field needs to find out before the work starts, across 70 specialisations and 314 deliverables. You just pick yours.',
     points: [
-      "No prompts. Unlike other AI tools, you don't explain what to ask",
-      "Paste your client's request as is, however messy",
-      'Built for this client, not from a template',
+      // The topics named for Email campaign are a product claim: keep them to
+      // what the interview always covers for that deliverable.
+      'No prompt to write. Pick "Email campaign" and Structed already knows to ask about the offer, the audience and the deadline',
+      'Paste what your client sent, typos and all. "need an email to sell off stock asap" is enough to start',
+      "No two interviews are the same. The questions follow your client's answers",
     ],
     tone: 'violet' as const,
     mediaSide: 'start' as const,
