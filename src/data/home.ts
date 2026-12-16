@@ -631,53 +631,49 @@ export const credentials = {
 };
 
 export const faq = [
+  // Rewritten with Marina 2026-12-16: no "marketing", no internal figures,
+  // the documents are the scope, the estimate and the plan. The data answer
+  // is the earlier wording, unchanged: a data claim is a legal claim.
   {
-    q: 'How is Structed different from ChatGPT or other AI tools?',
+    q: 'How is Structed different from ChatGPT?',
     a: [
-      "You can't simply send your ChatGPT to a client and have it conduct a proper discovery interview for you.",
-      "Even if your client starts their own AI conversation, a general-purpose chatbot doesn't automatically know how to run a professional interview, which requirements matter for a particular marketing deliverable, or when to dig deeper instead of filling in the gaps with assumptions.",
-      'Structed is built specifically for this job. You send a link, and it conducts the interview using its knowledge of 1,200+ marketing deliverables, adapting questions to the project and each answer. Then it writes a structured brief, flags missing information, and suggests what you should clarify next.',
+      "You can't send ChatGPT to your client and have it run a proper interview for you. A general-purpose chatbot doesn't know which requirements matter for the work you do, or when to dig deeper instead of filling the gaps with guesses.",
+      "Structed is built for this one job. It already knows what to ask across 70 specialisations and 314 deliverables, adapts every question to your client's answers, and turns the interview into the scope, the estimate and the plan.",
     ],
   },
   {
-    q: 'Why not just send my client a questionnaire?',
+    q: 'Will my client mind talking to an AI?',
     a: [
-      "A questionnaire only collects answers to the questions you've already thought of. If your client misunderstands a question, gives a vague answer, or leaves out something important, you still have to follow up yourself.",
-      'Structed works differently. It asks questions based on the project, follows up on what people actually say, and explores details they might never think to mention. So you get much more than a completed form: you get the requirements you need to move the project forward.',
+      "We asked 15 clients of service providers. They're glad to, as long as it's smart and about their problem: they'd rather their specialist's time went on solving it.",
     ],
   },
   {
-    q: 'What are the benefits of using Structed?',
+    q: 'Does my client need instructions?',
     a: [
-      'Structed saves you hours of work on every project by handling client interviews, gathering requirements, and writing the brief for you.',
-      'No discovery calls to schedule or run. Send a link and let Structed handle the conversation while you focus on other work.',
-      'No questionnaires or interview preparation. Structed already knows what to ask for different marketing projects.',
-      'Less chasing clients for missing information. Adaptive follow-up questions help uncover important details in the first conversation.',
-      'Less time spent writing briefs. Get a detailed, structured document instead of sorting through recordings, notes, and scattered messages.',
-      'Fewer misunderstandings and costly revisions. Clearer requirements from the start help reduce scope confusion and unnecessary rework.',
-      'More productive client meetings. Use your time together to discuss decisions, ideas, and unresolved questions instead of collecting basic information.',
-      "A consistent discovery process across projects. Get the same systematic approach whether you're working with a new client, a colleague, or your own team.",
+      'No. They answer by voice or text, in their own language, whenever suits them. They can stop and come back later, and their progress is saved.',
     ],
   },
   {
-    q: 'How does Structed know what questions to ask?',
+    q: 'Does it replace my discovery call?',
+    a: ['It can. If you still want a call, it starts with decisions and open questions, not basic information.'],
+  },
+  {
+    q: 'What do I get at the end?',
     a: [
-      "Structed is built around 1,200+ marketing deliverables, 300 business scenarios, and 100,000 project parameters. It uses this knowledge to adapt its questions to the type of project, the industry, and what the person says during the interview. It doesn't follow a fixed questionnaire.",
+      "The scope, the estimate and the plan, built from what your client said. Anything they didn't answer is flagged as an open question. Hours are at your rate, and you can change any line before you send it. Export to PDF, Markdown or HTML.",
     ],
   },
   {
-    q: 'Can I use Structed for internal projects, not just clients?',
+    q: "Is my client's data safe?",
     a: [
-      // CORRECTED (staging, 2026-12-05): dropped "or answer the questions
-      // yourself". The self-interview path is switched off in the app (#878).
-      "Yes. You can interview a client, or collect requirements from colleagues and stakeholders. Structed adapts the interview to the work you're doing, whether it's a website, a marketing campaign, a content strategy, or something else.",
+      "We take privacy seriously. All conversations and project data are encrypted. We don't use your client's confidential information to train public AI models.",
     ],
   },
   {
-    q: 'Will my clients understand how to use it, or do they need instructions?',
-    a: [
-      'No instructions needed. If they can talk or type, they can use Structed. It feels like a natural conversation with a smart assistant. Your client simply speaks their mind, and the AI handles the rest.',
-    ],
+    // Free has full access, limited by volume (Marina, 2026-12-16). The unit
+    // is the pricing block's: interviews a month.
+    q: 'Can I try Structed for free?',
+    a: ['Yes. The Free plan gives you full access to everything, for 3 interviews a month. Upgrade to Pro whenever you need more.'],
   },
   {
     // CORRECTED. The live answer says "most professional tiers allow for
@@ -691,45 +687,8 @@ export const faq = [
       'There is no limit on how many different clients or projects you use Structed for. What the plan sets is how many interviews you run each month: 3 on Free, 15 on Pro, 50 on Agency.',
     ],
   },
-  {
-    q: 'What languages does Structed support?',
-    a: [
-      'Structed is multilingual. Your client can speak in their native language, and the AI will understand and generate the final brief in the language you require.',
-    ],
-  },
-  {
-    q: "How does Structed protect my client's data?",
-    a: [
-      "We take privacy seriously. All conversations and project data are encrypted. We don't use your client's confidential information to train public AI models.",
-    ],
-  },
-  {
-    // CORRECTED. The live answer says the free plan includes "3 complete
-    // projects"; the pricing block says 3 interviews a month. Same number,
-    // two different units, on one page.
-    q: 'Can I try Structed for free?',
-    a: [
-      'Yes. The Free plan gives you 3 interviews a month with access to all the core features. For each one you set up the interview, let Structed conduct it, and get a detailed, ready-to-use project brief.',
-      'If you need more, you can upgrade to Pro at any time.',
-    ],
-  },
-  {
-    q: 'What makes Structed so smart?',
-    a: [
-      'Structed is built on a multi-agent architecture that replicates the workflow of a senior marketing team. Instead of a linear script, it uses:',
-      'Deep interview techniques. The agent uses professional laddering and probing methods to uncover the "why" behind every client request, the way a human strategist would.',
-      'Marketing mix integration. The system knows the 4P and 7P frameworks, Jobs-to-be-Done, and consumer behaviour psychology, so no critical business detail is missed.',
-      'Real-time idea generation. It cross-references client answers with industry benchmarks to suggest creative directions during the conversation.',
-      'Autonomous synthesis. It filters out the noise and keeps the strategic detail needed for a brief you can act on.',
-    ],
-  },
-  {
-    q: 'What if my client gets interrupted during the interview?',
-    a: [
-      'No problem. Your client does not have to finish in one sitting. They can close the tab, take a call, or come back the next day, and all their progress is saved. They pick up exactly where they left off.',
-    ],
-  },
 ];
+
 
 /**
  * The homepage shows seven of the questions; the rest stay in `faq` for
@@ -738,14 +697,14 @@ export const faq = [
  * silently dropping out.
  */
 const HOME_FAQ = [
-  'How is Structed different from ChatGPT or other AI tools?',
-  'Why not just send my client a questionnaire?',
-  'How does Structed know what questions to ask?',
-  'Will my clients understand how to use it, or do they need instructions?',
-  'What if my client gets interrupted during the interview?',
-  'What languages does Structed support?',
+  'How is Structed different from ChatGPT?',
+  'Will my client mind talking to an AI?',
+  'Does my client need instructions?',
+  'Does it replace my discovery call?',
+  'What do I get at the end?',
+  "Is my client's data safe?",
   'Can I try Structed for free?',
-];
+]
 export const homeFaq = HOME_FAQ.map((q) => {
   const item = faq.find((f) => f.q === q);
   if (!item) throw new Error(`Homepage FAQ: no question "${q}" in faq`);
