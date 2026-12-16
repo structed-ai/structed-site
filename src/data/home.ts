@@ -155,7 +155,7 @@ export const steps = [
     },
   },
   {
-    title: 'The scope, the estimate and the plan. Ready.',
+    title: 'Scope, estimate, plan. Ready.',
     mark: 'Ready.',
     body: 'Structed turns the interview into the documents you work from. Every line comes from what your client said.',
     points: [
