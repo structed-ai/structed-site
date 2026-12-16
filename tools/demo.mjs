@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * pnpm demo <scenario> [--url https://app.structed.ai] [--headed]
- *                      [--fixture] [--local-session]
+ *                      [--fixture] [--sign-in]
  *
  * Drives the real product with Playwright and records it, so a demo on the site
  * is reproducible: when the UI changes, re-run the scenario instead of booking
@@ -108,22 +108,27 @@ function storageState() {
 }
 
 /**
- * `--local-session` is the login-free way into the provider's own screens.
+ * Signing in, rather than carrying a saved session around.
  *
- * It signs in to a local stack with the account `pnpm demo:account` made and
- * builds the same `storageState` a browser would have. It goes through the
- * ordinary `saved` path below rather than around it, so the expiry check still
- * runs and still prints — the token it mints is a 24-hour one like any other,
- * it is simply minted thirty seconds ago.
+ * **A scenario declares `signIn: true` itself**, because whether a screen sits
+ * behind the login is a property of that screen and not of whoever started the
+ * run. The flag it replaces had to be remembered by every caller, which in CI
+ * meant the workflow needed its own list of which scenarios wanted it: a second
+ * place to state the same fact, and the one that gets forgotten when a
+ * scenario is added. `--sign-in` is still accepted for a one-off.
+ *
+ * It goes through the ordinary `saved` path below rather than around it, so the
+ * expiry check still runs and still prints — the token it mints is a 24-hour
+ * one like any other, it is simply minted thirty seconds ago.
  */
-const wantsLocalSession = rest.includes('--local-session');
-const saved = wantsLocalSession
+const wantsSignIn = def.signIn === true || rest.includes('--sign-in');
+const saved = wantsSignIn
   // The same default as `baseURL` below, deliberately. Giving this one a local
   // default would mint a session for 127.0.0.1 while the scenario navigates to
   // production, and a storageState whose origin does not match is not applied
   // and does not complain: the run would record the sign-in page. With the
   // defaults equal, omitting --url hits providerSession's own refusal instead.
-  ? { value: await providerSession({ baseURL: flag('url', 'https://app.structed.ai') }), from: 'a local sign-in' }
+  ? { value: await providerSession({ baseURL: flag('url', 'https://app.structed.ai') }), from: 'a password sign-in' }
   : storageState();
 const session = saved?.value;
 

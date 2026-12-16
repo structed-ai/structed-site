@@ -4,10 +4,9 @@ import { requireSignedIn } from './_pointer.mjs';
  * "Set up the interview in 60 seconds" — the first step on the homepage, and
  * the only one of the three whose video is still a re-encoded Framer original.
  *
- * Behind the login, so it needs a saved session:
+ * Behind the login, which the run now does by itself:
  *
- *   pnpm demo:login
- *   DEMO_STORAGE_STATE_PATH=~/.structed-demo-session.json pnpm demo setup-interview
+ *   DEMO_PROVIDER_EMAIL=... DEMO_PROVIDER_PASSWORD=... pnpm demo setup-interview
  *
  * The labels are the ones **production** shows, which is not the same as the
  * ones in the app repository: main has already renamed this question to
@@ -24,6 +23,8 @@ import { requireSignedIn } from './_pointer.mjs';
  */
 export default {
   name: 'Setting up an interview',
+  /** Behind the provider's login, so the run signs in. See tools/demo.mjs. */
+  signIn: true,
   viewport: { width: 1280, height: 860 },
 
   async steps(page, { baseURL }) {

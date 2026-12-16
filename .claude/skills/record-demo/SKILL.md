@@ -72,23 +72,39 @@ should want them:
 - **A disposable interview link.** A client interview is reachable by its URL,
   so `DEMO_INTERVIEW_PATH=/interview/<projectId>/chat` is enough with no
   sign-in. Use an interview created for this; never a real client's.
-- **A saved session**, for anything behind the login — the setup flow, the
-  brief. `pnpm demo:login`, which saves Playwright's `storageState` to a file
-  **outside this repository**. The file is a live session: it never gets
-  committed.
+- **The demo provider account**, for anything behind the login — the setup
+  flow, the documents that come back. A scenario declares `signIn: true` and
+  the run signs in for itself, over HTTP, minting a fresh token each time:
+
+  ```
+  DEMO_PROVIDER_EMAIL=... DEMO_PROVIDER_PASSWORD=... pnpm demo setup-interview
+  ```
+
+  In CI the password is a `preview` secret and the email a repository
+  variable. Where the credentials come from decides which hosts may be
+  reached, and there is no flag for it: the environment pair reaches any host,
+  `~/.structed-demo-local.json` only a local one. See `providerCredentials`.
+
+- **A saved session**, `pnpm demo:login`, for a scenario pinned to some other
+  identity. Superseded by the account above, and kept only for that: it is a
+  24-hour token, so a `DEMO_STORAGE_STATE` secret made from one is dead before
+  the second run. The file is a live session and never gets committed.
 
 The link itself is a credential too: whoever has it can read that interview.
 Keep it in the environment, not in a scenario file.
 
-**A saved session lasts a day.** The access token is a 24-hour JWT, so the
-file and any `DEMO_STORAGE_STATE` secret made from it die together, on the
-clock, whether or not anyone is watching. A recording behind the login is
-therefore a same-day job: log in, record, done. `pnpm demo` reads the expiry
-before it launches anything and refuses with the date, because the alternative
-is a run that drives itself to the sign-in page and records that.
+**A saved session lasts a day, which is why the account exists.** The access
+token is a 24-hour JWT, so a saved file and any `DEMO_STORAGE_STATE` secret
+made from it die together, on the clock, whether or not anyone is watching.
+That put the one step nobody can automate in the middle of the pipeline: a
+recording behind the login was a same-day job, and an unattended re-recording
+was impossible. Signing in per run removes the clock. `pnpm demo` still reads
+the expiry before it launches anything and still refuses with the date,
+because a token minted thirty seconds ago passes that check and a stale secret
+does not.
 
-**Record against what the visitor can reach.** The fixture and
-`--local-session` make a local stack the easy option, and for the provider's
+**Record against what the visitor can reach.** The fixture, and signing in to
+a local stack, make the local one the easy option, and for the provider's
 screens it is the wrong one: a checkout can be dozens of commits from what is
 deployed, and the setup form is one of the screens that has diverged. A video
 of a screen nobody can reach is a false claim on a marketing page, and nothing
@@ -103,25 +119,18 @@ curl -s https://app.structed.ai/ | grep -o 'main-[A-Za-z0-9]*\.js'
 The client interview is the one screen confirmed to be the same in both, which
 is why the hero video is recorded locally and the setup video is not.
 
-So the three are not equivalent, and the order above is the order of how long
-they keep working: the fixture forever, a link until someone deletes the
-interview, a session until tomorrow. A session that is asked to re-record a
-demo should check which kind the scenario needs before promising anything.
+So the four are not equivalent, and the order above is the order of how long
+they keep working: the fixture forever, the account for as long as it exists,
+a link until someone deletes the interview, a saved session until tomorrow. A
+session that is asked to re-record a demo should check which one the scenario
+needs before promising anything.
 
-The provider's own screens — the setup flow — are behind the login rather than
-behind a link, and they use the same local account through `--local-session`:
-
-```
-pnpm demo setup-interview-phone --url http://127.0.0.1:4300 --local-session
-```
-
-That signs in over HTTP and hands Playwright the `storageState` a browser
-would have built. It goes through the same expiry check as a saved session
-rather than around it, so nothing special happens when it is the one in use.
-Its `--url` default is production's, deliberately: a local default would mint
-a session for 127.0.0.1 while the scenario navigated to production, and a
-`storageState` whose origin does not match is not applied and does not
-complain.
+Signing in hands Playwright the `storageState` a browser would have built, and
+goes through the same expiry check as a saved session rather than around it,
+so nothing special happens when it is the one in use. Its `--url` default is
+production's, deliberately: a local default would mint a session for 127.0.0.1
+while the scenario navigated to production, and a `storageState` whose origin
+does not match is not applied and does not complain.
 
 ## Put it on the site
 

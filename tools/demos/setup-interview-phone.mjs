@@ -8,10 +8,10 @@ import { installPointer, pointerClick, pointerScroll, requireSignedIn } from './
  * quarter scale, at which the app's 14px labels render at under four pixels.
  * The app has a real mobile layout, and at 83% it reads.
  *
- *   DEMO_STORAGE_STATE_PATH=~/.structed-demo-session.json pnpm demo setup-interview-phone
+ *   DEMO_PROVIDER_EMAIL=... DEMO_PROVIDER_PASSWORD=... pnpm demo setup-interview-phone
  *
- * **Against production, and not against a local stack**, even though
- * `--local-session` makes the local one easy. This was tried on 2026-12-05 and
+ * **Against production, and not against a local stack**, even though signing in
+ * to a local one is just as easy. This was tried on 2026-12-05 and
  * the recording had to be thrown away: the local checkout was 61 commits behind
  * `main`, its setup screen is a numbered "Create new interview" form, and
  * production serves the one below. A demo recorded off a screen nobody can
@@ -33,6 +33,8 @@ import { installPointer, pointerClick, pointerScroll, requireSignedIn } from './
  */
 export default {
   name: 'Setting up an interview, on a phone',
+  /** Behind the provider's login, so the run signs in. See tools/demo.mjs. */
+  signIn: true,
   mobile: true,
   /** The page is blank for about this long while it loads. */
   trimStart: 2.5,

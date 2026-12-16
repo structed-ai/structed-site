@@ -202,27 +202,44 @@ async function startInterview(baseURL, chatId, projectId, clientToken) {
 }
 
 /**
- * A signed-in provider, as a Playwright `storageState`, with nobody logging in.
+ * Which account to sign in as, and which hosts that account may reach.
  *
- * The scenarios that record the provider's own screens — the setup flow — are
- * behind the app's login, and the product signs in by magic link, which a
- * scenario cannot click in an inbox. That is what `pnpm demo:login` was for,
- * and why those recordings were a same-day job.
+ * **Where the credentials come from is the host policy.** There is no flag for
+ * it and no allowlist of hostnames, because the two sources already differ in
+ * exactly the way the policy needs:
  *
- * Locally there is no inbox to wait on: the account made by `pnpm demo:account`
- * has an ordinary password, so this is one POST. The app keeps the token in
- * localStorage under `accessToken` (`AuthService`), so the state it returns is
- * the one the browser would have built itself.
+ *   DEMO_PROVIDER_EMAIL + DEMO_PROVIDER_PASSWORD   any host, CI included
+ *   ~/.structed-demo-local.json                    local stacks only
  *
- * Local only, for the same reason as the rest of this file: signing in is
- * harmless, but these are credentials on disk, and a demo run should never be
- * holding a production one.
+ * The environment pair is put there by a person, in a secret store, for one
+ * particular product and for a demo account with no real clients in it. The
+ * file is written by `pnpm demo:account`, which refuses to create an account
+ * anywhere but a local stack — so a file credential is a local credential by
+ * construction, and letting one reach production would mean a password
+ * generated on a laptop opening the customer app.
  */
-export async function providerSession({ baseURL, credentials = CREDENTIALS } = {}) {
+function providerCredentials({ baseURL, credentials }) {
+  const email = process.env.DEMO_PROVIDER_EMAIL;
+  const password = process.env.DEMO_PROVIDER_PASSWORD;
+  if (email && password) {
+    return { email, password, from: 'DEMO_PROVIDER_EMAIL / DEMO_PROVIDER_PASSWORD' };
+  }
+  // Half a pair is a misconfiguration, not a reason to fall back. Falling back
+  // would sign in as the local account against the host the half-set pair was
+  // meant for, or refuse a host it should have reached — and both read, from
+  // the outside, as "the demo pipeline is broken".
+  if (email || password) {
+    throw new Error(
+      'Only half of the provider credentials is set: DEMO_PROVIDER_EMAIL is ' +
+        `${email ? 'set' : 'missing'} and DEMO_PROVIDER_PASSWORD is ` +
+        `${password ? 'set' : 'missing'}.`,
+    );
+  }
   if (!LOCAL.test(baseURL)) {
     throw new Error(
-      `refusing to sign in to ${baseURL} from the credentials file. ` +
-        'It is for a local stack; use DEMO_STORAGE_STATE_PATH for anything else.',
+      `refusing to sign in to ${baseURL} from ${credentials}: that file holds a ` +
+        'local stack\'s account. For any other host set DEMO_PROVIDER_EMAIL and ' +
+        'DEMO_PROVIDER_PASSWORD.',
     );
   }
   if (!fs.existsSync(credentials)) {
@@ -230,8 +247,33 @@ export async function providerSession({ baseURL, credentials = CREDENTIALS } = {
       `no local provider account at ${credentials}.\n` + 'Make one with: pnpm demo:account --url ' + baseURL,
     );
   }
-  const { email, password } = JSON.parse(fs.readFileSync(credentials, 'utf8'));
+  const file = JSON.parse(fs.readFileSync(credentials, 'utf8'));
+  return { email: file.email, password: file.password, from: credentials };
+}
+
+/**
+ * A signed-in provider, as a Playwright `storageState`, with nobody logging in.
+ *
+ * The scenarios that record the provider's own screens — the setup flow, the
+ * documents that come back — are behind the app's login, and the product signs
+ * in by magic link, which a scenario cannot click in an inbox. That is what
+ * `pnpm demo:login` was for, and why those recordings were a same-day job: the
+ * token it saved lived 24 hours, so a CI secret made from it was dead before
+ * the second run and the one step nobody can automate sat in the middle of the
+ * pipeline.
+ *
+ * The product also has ordinary password sign-in (`POST /auth/sign-in`, beside
+ * the magic link), so this is one request and the token is minted fresh on
+ * every run. The app keeps it in localStorage under `accessToken`
+ * (`AuthService`), so the state returned here is the one the browser would
+ * have built itself.
+ */
+export async function providerSession({ baseURL, credentials = CREDENTIALS } = {}) {
+  const { email, password, from } = providerCredentials({ baseURL, credentials });
   const { accessToken } = await call(baseURL, 'POST', '/auth/sign-in', { body: { email, password } });
+  // The account, never the token. A log says which identity recorded the demo;
+  // a token in a log is a live session for as long as it lasts.
+  console.log(`· signed in as ${email}, from ${from}`);
   return {
     cookies: [],
     origins: [
