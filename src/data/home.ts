@@ -155,13 +155,14 @@ export const steps = [
     },
   },
   {
-    title: 'Know what to deliver, what to charge and how long it takes',
-    mark: 'what to charge',
-    body: 'You get the requirements and the scope, with gaps flagged and the questions still open. The estimate and the plan price the work at your hourly rate.',
+    title: 'The scope, the estimate and the plan. Ready.',
+    mark: 'Ready.',
+    body: 'Structed turns the interview into the documents you work from. Every line comes from what your client said.',
     points: [
-      'Requirements and scope, gaps flagged',
-      'Estimate by deliverable at your rate',
-      'Work plan with phases and dates',
+      { text: 'Nothing made up', example: "What your client didn't answer is flagged as an open question, not guessed." },
+      { text: 'Structured, not a wall of text', example: 'Requirements and scope by section, the estimate by deliverable, the plan on a timeline. Export to PDF, Markdown or HTML.' },
+      // The product says the same of itself: hours are a starting point, not a quote.
+      { text: 'A starting point you control', example: 'Hours at your rate. Change any line before you send it to your client.' },
     ],
     tone: 'amber' as const,
     mediaSide: 'start' as const,
