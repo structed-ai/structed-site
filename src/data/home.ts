@@ -75,25 +75,22 @@ export const howLoop = {
 
 /**
  * Your client's side, after the steps (agreed with Marina 2026-12-16). From
- * interviews with 15 clients of service providers, all daily AI users, in
- * December 2026. The source line stays with the block.
+ * interviews with 15 clients of service providers, all daily AI users,
+ * December 2026. TO CHECK before publishing: the answer is meant to be the
+ * client's own words (a head of a department at a pharmaceutical company);
+ * confirm the wording and how she is named. `cta` goes in once the "Your
+ * client" page exists.
  */
 export const clientSide = {
-  badge: "Your client's side",
-  title: 'Your client pays for your hour. They want it spent on their problem.',
-  mark: 'their problem',
-  lede: "We asked 15 clients how they'd feel talking to their provider's AI first. They all use AI every day, can't stand chatbots and hate wasting time. But an hour with a specialist costs money, and every minute spent explaining their situation is a minute not spent solving it. So they're glad to talk to an AI first, on three conditions.",
-  conditionsLabel: "They'll talk to it when",
-  conditions: [
-    { title: "They see what's in it for them", body: 'A more accurate price, plan or proposal.' },
-    { title: 'It helps you understand them', body: 'They expect you to get their situation better than from a call.' },
-    { title: "It's smart, not a chatbot", body: 'Questions about their problem, not a form to fill in.' },
-  ],
-  examples: [
-    { label: 'Renovation', body: 'A homeowner will describe the house in detail if it helps the builder understand the job and price it properly.' },
-    { label: 'Career coaching', body: 'Someone will spend time with the AI first if they expect it to be useful to them too.' },
-  ],
-  source: 'Interviews with 15 clients of service providers, December 2026.',
+  kicker: 'We asked your clients',
+  title: 'Good news: your clients want to talk to it.',
+  mark: 'talk to it.',
+  sub: "15 clients of service providers told us the same thing: they'd gladly tell an AI the details, so their specialist's time goes on solving their problem.",
+  quote: {
+    question: "Would you talk to your specialist's AI before you start?",
+    answer: 'If it means they get my problem faster, sure.',
+    who: 'Client, pharmaceutical company',
+  },
 };
 
 /** Heading of the three-steps screen, under the loop. Agreed with Marina 2026-12-16. */

@@ -1,80 +1,60 @@
 ---
 /**
- * Your client's side (agreed with Marina 2026-12-16). Not testimonials and
- * not provider fears: one finding from interviews with 15 clients of service
- * providers (December 2026). Clients pay for a specialist's hour and want it
- * spent on their problem, so they are glad to talk to the provider's AI
- * first, on three conditions. The source line under the block is required:
- * a number on this site carries its source (docs/WRITING.md).
+ * Your client's side (agreed with Marina 2026-12-16, after three versions):
+ * one thought, the one a provider should be glad to read. From interviews
+ * with 15 clients of service providers in December 2026. The quote is a
+ * real client's; its wording and attribution are checked with Marina before
+ * the page is published. The link renders only once its page exists: the
+ * gate fails on a broken internal link.
  */
 import Mark from '../Mark.astro';
 interface Props {
-  badge: string;
+  kicker: string;
   title: string;
   mark?: string;
-  lede: string;
-  conditionsLabel: string;
-  conditions: { title: string; body: string }[];
-  examples: { label: string; body: string }[];
-  source: string;
+  sub: string;
+  cta?: { label: string; href: string };
+  quote: { question: string; answer: string; who: string };
 }
-const { badge, title, mark, lede, conditionsLabel, conditions, examples, source } = Astro.props;
+const { kicker, title, mark, sub, cta, quote } = Astro.props;
 const i = mark ? title.indexOf(mark) : -1;
 ---
 <section class="cs" id="your-client">
   <div class="wrap wrap--wide">
-    <div class="cs__top">
-      <div class="cs__intro">
-        <p class="cs__badge">{badge}</p>
-        <h2 class="h2">{i < 0 ? title : <Fragment>{title.slice(0, i)}<Mark shape="wave">{mark}</Mark>{title.slice(i + (mark as string).length)}</Fragment>}</h2>
-        <p class="cs__lede">{lede}</p>
+    <div class="cs__card">
+      <div>
+        <p class="cs__kick">{kicker}</p>
+        <h2 class="cs__title">{i < 0 ? title : <Fragment>{title.slice(0, i)}<Mark shape="wave">{mark}</Mark>{title.slice(i + (mark as string).length)}</Fragment>}</h2>
+        <p class="cs__sub">{sub}</p>
+        {cta && <a class="btn btn--cta cs__cta" href={cta.href}>{cta.label}</a>}
       </div>
-      <div class="cs__cond">
-        <p class="cs__label">{conditionsLabel}</p>
-        <ol class="cs__list">
-          {conditions.map((c) => (
-            <li class="cs__item">
-              <svg class="cs__tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-              <div><h3 class="cs__title">{c.title}</h3><p class="cs__body">{c.body}</p></div>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <figure class="cs__chat">
+        <p class="cs__q">{quote.question}</p>
+        <blockquote class="cs__a"><p>{quote.answer}</p></blockquote>
+        <figcaption class="cs__who">{quote.who}</figcaption>
+      </figure>
     </div>
-    <ul class="cs__examples">
-      {examples.map((e) => (
-        <li class="cs__ex"><p class="cs__exlabel">{e.label}</p><p class="cs__exbody">{e.body}</p></li>
-      ))}
-    </ul>
-    <p class="cs__source">{source}</p>
   </div>
 </section>
 
 <style>
-  .cs { padding-block: clamp(4rem, 8vw, 6rem); color: var(--color-ink); }
-  .cs__badge {
-    display: inline-block; margin: 0 0 1.25rem; padding: 0.375rem 0.875rem; border-radius: 999px;
-    background: var(--color-plate); font-size: 0.875rem; font-weight: 700;
+  .cs { padding-block: clamp(3rem, 6vw, 4.5rem); }
+  .cs__card {
+    display: grid; gap: 2rem; align-items: center; padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 4rem);
+    border-radius: 32px; background: var(--color-ink); color: #fff;
   }
-  .cs__top { display: grid; gap: 2.5rem; align-items: start; }
-  @media (min-width: 900px) { .cs__top { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4rem; } }
-  .cs__lede { margin: 1.25rem 0 0; max-width: 56ch; font-size: 1.125rem; line-height: 1.7; color: var(--color-muted); }
-
-  .cs__cond { padding: 1.75rem; border-radius: 26px; background: #f5f2fd; }
-  .cs__label { margin: 0 0 1.25rem; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-  .cs__list { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
-  .cs__item { display: grid; grid-template-columns: 2rem 1fr; gap: 0.875rem; align-items: start; }
-  .cs__tick {
-    width: 2rem; height: 2rem; padding: 0.4rem; border-radius: 50%; background: var(--color-cta);
-    fill: none; stroke: var(--color-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  @media (min-width: 900px) { .cs__card { grid-template-columns: minmax(0, 1fr) 20rem; gap: 3rem; } }
+  .cs__kick { margin: 0; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-cta); }
+  .cs__title {
+    margin: 1rem 0 0; max-width: 15em; font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(2.25rem, 4.5vw, 3.5rem); line-height: 1.05; color: #fff;
   }
-  .cs__title { margin: 0.2rem 0 0; font-size: 1.125rem; font-weight: 800; line-height: 1.3; }
-  .cs__body { margin: 0.25rem 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--color-muted); }
-
-  .cs__examples { display: grid; gap: 1rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
-  @media (min-width: 700px) { .cs__examples { grid-template-columns: 1fr 1fr; } }
-  .cs__ex { padding: 1.5rem 1.75rem; border-radius: 22px; border: 1px solid var(--color-line); background: #fff; }
-  .cs__exlabel { margin: 0; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
-  .cs__exbody { margin: 0.5rem 0 0; font-size: 1.0625rem; line-height: 1.55; }
-  .cs__source { margin: 1.25rem 0 0; font-size: 0.8125rem; color: var(--color-faint); }
+  .cs__sub { margin: 1.375rem 0 0; max-width: 38em; font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); line-height: 1.55; color: #d9d3e4; }
+  .cs__cta { margin-top: 1.875rem; }
+  .cs__chat { display: grid; gap: 0.75rem; margin: 0; }
+  .cs__q, .cs__a p { margin: 0; padding: 0.875rem 1.125rem; border-radius: 20px; font-size: 1rem; line-height: 1.4; }
+  .cs__q { justify-self: start; background: #3a2560; border-bottom-left-radius: 6px; }
+  .cs__a { margin: 0; justify-self: end; }
+  .cs__a p { background: #fff; color: var(--color-ink); font-weight: 700; border-bottom-right-radius: 6px; }
+  .cs__who { justify-self: end; margin: -0.125rem 0.25rem 0; font-size: 0.8125rem; color: #a99cc4; }
 </style>
