@@ -8,12 +8,11 @@ import Marquee from '../components/sections/Marquee.astro';
 import Faq from '../components/sections/Faq.astro';
 import Situations from '../components/home/Situations.astro';
 import Compromises from '../components/home/Compromises.astro';
-import Proof from '../components/home/Proof.astro';
 import ClientSide from '../components/home/ClientSide.astro';
 import ClientSafety from '../components/home/ClientSafety.astro';
 import site from '../../site.config.ts';
 import {
-  hero, howLoop, steps, stepsIntro, clientSide, situations, compromises, proof, clientSafety, closing,
+  hero, howLoop, steps, stepsIntro, clientSide, situations, compromises, clientSafety, closing,
   credentials, homeFaq,
 } from '../data/home.ts';
 
@@ -113,9 +112,10 @@ const h1Marked = hero.h1.slice(underlineAt);
 
   <ClientSide {...clientSide} />
 
-  <Proof {...proof}>
-    <Marquee items={credentials.items} label={credentials.label} />
-  </Proof>
+  <!-- Proof (91%, quotes) removed 2026-12-16, Marina: no figures on the page
+       for now. The logos stay; "Supported by" goes above them once the two
+       supporters' logo files are in. -->
+  <Marquee items={credentials.items} label={credentials.label} />
 
   <ClientSafety {...clientSafety} />
 
