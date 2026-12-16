@@ -133,9 +133,9 @@ export const steps = [
     },
   },
   {
-    title: 'Your client, interviewed by Structed. While you get on with your day.',
+    title: 'Your client, interviewed by Structed',
     mark: 'interviewed',
-    body: 'Structed talks to your client the way a senior specialist would. It finds out why they need the work, not only what they asked for.',
+    body: 'While you get on with your day, Structed talks to your client the way a senior specialist would. It finds out why they need the work, not only what they asked for.',
     // No interview length here: it depends on the client. Long spoken
     // answers have finished in 8 minutes; some clients took two days to think.
     points: [
