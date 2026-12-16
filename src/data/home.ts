@@ -133,13 +133,15 @@ export const steps = [
     },
   },
   {
-    title: 'Structed interviews your client',
-    mark: 'interviews',
-    body: 'Your client talks or types. Structed asks why, follows up on vague answers and notices when two answers contradict each other, the way a senior researcher would.',
+    title: 'Your client, interviewed by Structed. While you get on with your day.',
+    mark: 'interviewed',
+    body: 'Structed talks to your client the way a senior specialist would. It finds out why they need the work, not only what they asked for.',
+    // No interview length here: it depends on the client. Long spoken
+    // answers have finished in 8 minutes; some clients took two days to think.
     points: [
-      'Voice or text, in their own language',
-      'Asks why, not only what',
-      'Flags contradictions instead of guessing',
+      { text: "Finds what your client didn't say", example: "A store closing down asked for a clearance email. Structed asked if they also wanted to thank the customers who'd stayed with them for years." },
+      { text: 'Questions worth thinking about', example: 'Some clients are done in 8 minutes. Others ask for two days to think, because no one had asked them that before.' },
+      { text: 'Your client needs no instructions', example: 'Voice or text, in their own language, whenever suits them. They can stop and come back later.' },
     ],
     tone: 'plain' as const,
     mediaSide: 'end' as const,
