@@ -8,10 +8,9 @@ import Faq from '../components/sections/Faq.astro';
 import Situations from '../components/home/Situations.astro';
 import Compromises from '../components/home/Compromises.astro';
 import ClientSide from '../components/home/ClientSide.astro';
-import ClientSafety from '../components/home/ClientSafety.astro';
 import site from '../../site.config.ts';
 import {
-  hero, howLoop, steps, stepsIntro, clientSide, situations, compromises, clientSafety, closing,
+  hero, howLoop, steps, stepsIntro, clientSide, situations, compromises, closing,
   homeFaq,
 } from '../data/home.ts';
 
@@ -115,7 +114,7 @@ const h1Marked = hero.h1.slice(underlineAt);
        no proof block until there is something real to say. Supporters'
        logos come back later, near the top of the page. -->
 
-  <ClientSafety {...clientSafety} />
+  <!-- ClientSafety removed 2026-12-16, Marina: to be rethought before it returns. -->
 
   <section class="faq-section">
     <div class="wrap">
