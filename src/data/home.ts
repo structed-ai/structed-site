@@ -73,11 +73,10 @@ export const howLoop = {
   docs: ['Brief', 'Estimate', 'Plan'],
 };
 
-export const adapt = {
-  badge: 'HOW STRUCTED WORKS',
-  title: 'Three steps. You only do the first one.',
-  ledeHighlight: 'A minute to set up.',
-  ledeRest: ' Structed runs the interview and does the write-up.',
+/** Heading of the three-steps screen, under the loop. Draft, 2026-12-16. */
+export const stepsIntro = {
+  badge: 'Step by step',
+  title: 'What happens at each step',
 };
 
 /**

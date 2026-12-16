@@ -12,7 +12,7 @@ import Proof from '../components/home/Proof.astro';
 import ClientSafety from '../components/home/ClientSafety.astro';
 import site from '../../site.config.ts';
 import {
-  hero, howLoop, steps, situations, compromises, proof, clientSafety, closing,
+  hero, howLoop, steps, stepsIntro, situations, compromises, proof, clientSafety, closing,
   credentials, homeFaq,
 } from '../data/home.ts';
 
@@ -104,7 +104,7 @@ const h1Marked = hero.h1.slice(underlineAt);
 
   <HowLoop {...howLoop} />
 
-  <HomeSteps steps={steps} />
+  <HomeSteps steps={steps} {...stepsIntro} />
 
   <section class="mid-cta">
     <a class="btn btn--cta" href={hero.cta.href} target="_blank" rel="noopener">{hero.cta.label}</a>

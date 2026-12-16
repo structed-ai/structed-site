@@ -27,7 +27,7 @@ interface Step {
   mediaSide: 'start' | 'end';
   media: Media;
 }
-const { steps } = Astro.props as { steps: Step[] };
+const { steps, badge, title } = Astro.props as { steps: Step[]; badge?: string; title?: string };
 const split = (t: string, m?: string) => {
   const i = m ? t.indexOf(m) : -1;
   return i < 0 ? [t, '', ''] : [t.slice(0, i), m as string, t.slice(i + (m as string).length)];
@@ -35,15 +35,21 @@ const split = (t: string, m?: string) => {
 const tags = ['About 2 minutes', 'Voice or text', 'Ready right after'];
 ---
 
-<div class="steps">
+<section class="steps" aria-labelledby={title ? 'steps-title' : undefined}>
+  {title && (
+    <header class="wrap wrap--wide steps__head">
+      {badge && <p class="steps__badge">{badge}</p>}
+      <h2 class="h2" id="steps-title">{title}</h2>
+    </header>
+  )}
   {
     steps.map((step, i) => (
-      <section class="step">
+      <article class="step">
         <div class="wrap wrap--wide step__grid">
           <div class="step__text">
-            <h2 class="step__title">
+            <h3 class="step__title">
               <span class="step__n">{i + 1}.</span> {split(step.title, step.mark)[0]}{split(step.title, step.mark)[1] && <Mark shape="wave">{split(step.title, step.mark)[1]}</Mark>}{split(step.title, step.mark)[2]}
-            </h2>
+            </h3>
             <p class="step__body">{step.body}</p>
             <ul class="step__points">
               {step.points.map((point) => (
@@ -87,17 +93,26 @@ const tags = ['About 2 minutes', 'Voice or text', 'Ready right after'];
             {tags[i] && <span class="step__tag">{tags[i]}</span>}
           </div>
         </div>
-      </section>
+      </article>
     ))
   }
-</div>
+</section>
 
 <style>
   .step {
     padding-block: clamp(2rem, 4vw, 3rem);
   }
+  /* The steps are their own screen: a soft violet band under the loop, with
+     a heading, so the overview and the detail read as two blocks (Marina,
+     2026-12-16). On the band the demo squares turn white. */
   .steps {
-    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+    padding-block: clamp(4rem, 8vw, 6rem) clamp(2rem, 4vw, 3rem);
+    background: #f5f2fd;
+  }
+  .steps__head { margin-bottom: clamp(1.5rem, 3vw, 2rem); }
+  .steps__badge {
+    display: inline-block; margin: 0 0 1.25rem; padding: 0.375rem 0.875rem; border-radius: 999px;
+    background: #fff; font-size: 0.875rem; font-weight: 700; color: var(--color-ink);
   }
 
   .step__grid {
@@ -142,7 +157,7 @@ const tags = ['About 2 minutes', 'Voice or text', 'Ready right after'];
     max-width: 460px;
     list-style: none;
     border-radius: 22px;
-    background: var(--color-plate);
+    background: #fff;
   }
   .step__points li {
     display: flex;
@@ -171,7 +186,7 @@ const tags = ['About 2 minutes', 'Voice or text', 'Ready right after'];
     justify-self: center;
     overflow: hidden;
     border-radius: 34px;
-    background: var(--color-plate);
+    background: #fff;
   }
   .step__card {
     position: absolute;
