@@ -66,17 +66,25 @@ From the positioning experiments, May to November 2026:
 The asset is not marketing. It is knowing how to turn human expertise into
 the structure an interview runs on. Marketing is the first domain because the
 team are marketers; others follow on the same method. The site is built so a
-new domain is a new folder, not a rebuild:
+new domain is a new folder, not a rebuild.
 
-- URLs carry the domain: `/expertise/marketing/<specialisation>`, never
-  `/specialisations/<specialisation>`.
+**The word "marketing" does not appear on the site.** Many of the people the
+70 specialisations serve do not call their work marketing: they call it
+research, design, content, growth, acquisition. A label they do not recognise
+turns them away. Name the work itself (email, LinkedIn content, landing
+pages), never the umbrella. The domain level exists in the structure, not in
+the copy.
+
+- URLs leave room for a domain level without naming it marketing. The exact
+  shape is decided when Expertise is built; `/specialisations/<slug>` is not
+  final.
 - **How it thinks** explains the method, which is the same in every domain.
   The domain is an example, not the point.
 - **What you get** lists the documents every domain shares. A document
   specific to one domain is added inside it.
-- The homepage states the category without a domain and shows marketing as
-  the current focus, for example an eyebrow line "Now for marketing
-  freelancers and agencies". A second domain changes that line, not the site.
+- The homepage states the category without a domain. The current focus shows
+  through the examples and the specialisations named, not through the word
+  marketing.
 
 ## Navigation
 
@@ -103,8 +111,7 @@ HOME  /                                   exists, being reworked to this story
 │   │                                 → parameters → interview by parameters
 │   ├─ How it interviews      new     talks like a person, voice or text, any
 │   │                                 language, follows up, catches contradictions
-│   └─ Expertise              exists  moves from /specialisations to /expertise
-│       ├─ Marketing          exists  70 specialisations, /expertise/marketing
+│   └─ Expertise              exists  70 specialisations, now /specialisations
 │       └─ next domains               added here, nothing else changes
 │
 ├─ WHAT YOU GET ▾           the document set
