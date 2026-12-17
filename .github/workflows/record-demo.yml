@@ -42,6 +42,10 @@ on:
         description: 'The product to record against'
         default: https://app.structed.ai
         required: true
+      ref:
+        description: 'Branch to record from and commit the result to'
+        default: staging
+        required: true
   push:
     tags: ['record-*']
 
@@ -60,10 +64,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Record from the trunk and commit back to it, whatever ref started
-          # the run: a tag is a point in history, and the result belongs on the
-          # branch people are looking at.
-          ref: staging
+          # The branch asked for, and the result is committed back to that same
+          # branch. The trunk is the default and the answer for "the UI changed,
+          # refresh it".
+          #
+          # A branch is allowed because a scenario edit has to be recorded to be
+          # judged. Pinning this to the trunk meant a change to the tempo or the
+          # framing could not be seen until it was merged, so the only way to
+          # try one was to merge it first — which is backwards, and left the
+          # trunk carrying takes nobody had looked at yet.
+          #
+          # A tag carries no inputs and lands on the trunk: a tag is a point in
+          # history, and the result belongs where people are looking.
+          ref: ${{ inputs.ref || 'staging' }}
           fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
@@ -103,6 +116,7 @@ jobs:
       - name: Commit the recording
         env:
           SCENARIO: ${{ inputs.scenario || 'client-interview' }}
+          REF: ${{ inputs.ref || 'staging' }}
         run: |
           # Each recording is a new binary blob in the history. That is the
           # price of a reproducible demo, and it is a few hundred KB; replacing
@@ -118,7 +132,7 @@ jobs:
 
           Recorded by .github/workflows/record-demo.yml against the live
           product. Re-run it after any UI change visible in the frame."
-          git push origin HEAD:staging
+          git push origin "HEAD:${REF}"
 
       - name: Say what was produced
         run: ls -la public/demo

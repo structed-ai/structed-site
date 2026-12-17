@@ -92,6 +92,14 @@ const AGENT_TURNS = '.client-chat__message:not(.client-chat__message--user)';
 export default {
   name: 'A client answers an interview',
   /**
+   * There is no login in this one: a client reaches their interview by its
+   * own link. What it needs instead is an interview to record, handed to it
+   * as DEMO_INTERVIEW_PATH or built by --fixture, and saying so here is what
+   * lets `pnpm demo:doctor` answer "can I record this right now" without
+   * running it.
+   */
+  needs: 'interview',
+  /**
    * The homepage hero, replaced in place. Recording this to
    * `client-interview.mp4` would leave a new file next to the `hero.mp4` the
    * page actually plays, and the run would report success while the site
