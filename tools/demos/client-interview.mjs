@@ -6,23 +6,18 @@ import { installPointer, pointerClick } from './_pointer.mjs';
  * on — it is the hero video — and the file serving it today is a re-encode of
  * a Framer original that nobody can re-make.
  *
- * It needs an interview, and the ordinary way to get one is to make it:
+ * It needs an interview, and it makes one: `needs: 'interview'` below, so the
+ * run provisions it through the API and nobody signs in anywhere. All it wants
+ * is the provider account.
  *
- *   pnpm demo client-interview --url http://127.0.0.1:4300 --fixture
+ *   DEMO_PROVIDER_EMAIL=... DEMO_PROVIDER_PASSWORD=... pnpm demo client-interview
+ *   pnpm demo client-interview --url http://127.0.0.1:4300   # a local stack
  *
- * `--fixture` builds a fresh interview through the API against a local stack
- * and nobody signs in anywhere. See tools/demo-fixture.mjs.
+ * It is never pointed at an interview that already exists. A real customer's
+ * is a data incident that is published before anyone notices it, and anybody
+ * else's cannot be reached anyway: see the note in steps() on the guard.
  *
- * An existing link still works, and the link is not in this repository on
- * purpose: a client-interview URL carries a token that opens that interview to
- * whoever holds it.
- *
- *   DEMO_INTERVIEW_PATH=/interview/<projectId>/chat pnpm demo client-interview
- *
- * Never a real customer's: a frame showing a real client's answers is a data
- * incident that is already published by the time anyone notices.
- *
- * **The fixture must be a fresh interview, nobody's first answer given yet.**
+ * **The interview must be a fresh one, nobody's first answer given yet.**
  * The answer below is scripted and the agent is not: it is written to fit the
  * opening question, which asks what prompted the work. Resume an interview
  * half way through and the agent will be asking about a budget or a deadline
@@ -92,11 +87,11 @@ const AGENT_TURNS = '.client-chat__message:not(.client-chat__message--user)';
 export default {
   name: 'A client answers an interview',
   /**
-   * There is no login in this one: a client reaches their interview by its
-   * own link. What it needs instead is an interview to record, handed to it
-   * as DEMO_INTERVIEW_PATH or built by --fixture, and saying so here is what
-   * lets `pnpm demo:doctor` answer "can I record this right now" without
-   * running it.
+   * Not `signIn`, even though it ends up signing in: what this records is the
+   * client's side, and what it needs is an interview to record, which the run
+   * provisions for it. Saying so here is what lets `pnpm demo` provision
+   * without a flag, and `pnpm demo:doctor` answer "can I record this right
+   * now" without running it.
    */
   needs: 'interview',
   /**
@@ -131,13 +126,22 @@ export default {
   async steps(page, { baseURL, fixture }) {
     await installPointer(page);
 
-    // `--fixture` made one; otherwise someone handed us a link.
-    const path = fixture?.path ?? process.env.DEMO_INTERVIEW_PATH;
+    // The fixture made one, which is now the only way in.
+    //
+    // `DEMO_INTERVIEW_PATH` used to be the other, and it never worked:
+    // `clientInterviewGuard` sends an in-progress interview reached without
+    // the client token in `sessionStorage` to `/interview/:id/sign-in`, and
+    // only the fixture has that token. A pinned link would have recorded the
+    // client sign-in screen — and even with a token it is good for exactly one
+    // recording, because this scenario's answer is written for the opening
+    // question and sending it gives the interview a history.
+    const path = fixture?.path;
     if (!path) {
       throw new Error(
-        'No interview to record. Either pass --fixture against a local stack, ' +
-          'or set DEMO_INTERVIEW_PATH to a disposable interview ' +
-          '(/interview/<projectId>/chat) — never a real client.',
+        'No interview to record. This scenario declares `needs: \'interview\'`, ' +
+          'so `pnpm demo` provisions one — which means it needs the provider ' +
+          'credentials: DEMO_PROVIDER_EMAIL and DEMO_PROVIDER_PASSWORD for a ' +
+          'remote host, ~/.structed-demo-local.json for a local stack.',
       );
     }
 
