@@ -76,9 +76,26 @@ They render normally in a browser.
 
 - [x] Point `health.yml` back at `https://www.structed.ai`. Done in the same
       change as this record.
-- [ ] Re-submit the sitemap in Google Search Console. The new one is at
-      `/sitemap-index.xml`, not `/sitemap.xml`.
-- [ ] Check Search Console's Coverage a week later. A 301 that was missed shows
+- [x] Re-submit the sitemap in Google Search Console. Done 2026-12-17:
+      `https://www.structed.ai/sitemap-index.xml`, read the same day, status
+      Success. `/sitemap.xml` is a 404 now, so a property still pointing at it
+      reports a fetch error rather than nothing.
+
+      **The property already existed; `denys@premavision.net` simply was not
+      on it.** The old `google-site-verification` TXT on the apex is
+      `marina@structed.ai`, a verified owner since long before the cutover.
+      A Domain property is one resource per domain, so verifying a second
+      owner with a second TXT joins that same property rather than creating a
+      rival one: same data, same sitemaps, both owners independent. Removing
+      either TXT un-verifies that owner alone, so leave both.
+
+      Access now: `denys@premavision.net` and `marina@structed.ai` as verified
+      owners, `structedai@gmail.com` as a **Full** user — all the data, no
+      user management. Make it an owner from this screen if that is wanted.
+
+      A Domain property covers every subdomain, `app.structed.ai` included,
+      which is why the numbers there will not match a www-only property.
+- [ ] Check Search Console's Coverage a week later (from 2026-12-24). A 301 that was missed shows
       up there as a 404 and nowhere else.
 - [ ] **Do not cancel Framer for at least a month.** It is the only remaining
       copy of anything the migration capture missed, and the only way to
@@ -91,6 +108,18 @@ They render normally in a browser.
       and the point of the first few weeks is to find out whether there is one.
       DMARC is at `p=none`; move it to `p=quarantine` once nothing legitimate
       is failing.
+
+## Cloudflare rewrites robots.txt now
+
+Proxying the site put a **Cloudflare Managed Content** block at the top of
+`robots.txt` that is not in this repository: content signals plus `Disallow`
+for GPTBot, ClaudeBot, Google-Extended, GoogleOther, CCBot, Bytespider and a
+dozen more. Our own rules are still there underneath, sitemap line included.
+
+Googlebot is not among them, so search indexing is untouched. What it does
+change is whether the site can be read by AI assistants and cited in their
+answers, which is a positioning decision and not a technical one. It is
+switched in Cloudflare under **AI Crawl Control**, per zone.
 
 ## Rolling back
 
