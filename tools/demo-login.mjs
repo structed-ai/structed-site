@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
+import { sessionExpiry, relative } from './session-expiry.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => (args.indexOf(`--${n}`) === -1 ? d : args[args.indexOf(`--${n}`) + 1]);
@@ -51,12 +52,24 @@ const rl = readline.createInterface({ input: process.stdin, output: process.stdo
 await rl.question('Press Enter once you are signed in and looking at your projects… ');
 rl.close();
 
-await context.storageState({ path: out });
+const state = await context.storageState({ path: out });
 fs.chmodSync(out, 0o600);
 await browser.close();
 
 console.log(`\nSaved to ${out} (owner-only).`);
-console.log('Use it:');
+
+// The expiry is the thing people get wrong about this file, so say it at the
+// moment it is created rather than leaving it to be discovered by a failed
+// recording a day later.
+const expiry = sessionExpiry(state);
+if (expiry) {
+  console.log(`Good until ${expiry.exp.toISOString()} — ${relative(expiry.exp)}. The token lasts a day.`);
+} else {
+  console.log('No access token in it. Check you were actually signed in, and run this again.');
+}
+
+console.log('\nUse it:');
 console.log(`  DEMO_STORAGE_STATE_PATH=${raw} pnpm demo setup-interview`);
-console.log('\nFor CI, put the file\'s contents in the DEMO_STORAGE_STATE secret.');
+console.log("\nFor CI, put the file's contents in the DEMO_STORAGE_STATE secret —");
+console.log('and start the recording the same day, because the secret expires with the token.');
 console.log('It is a live session: it does not belong in the repository or in a chat.');

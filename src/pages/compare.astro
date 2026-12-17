@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+/**
+ * Decision page, after Segmentable's "Consultant, ChatGPT or Segmentable".
+ * Linked from the homepage "Why Structed" plate. Structure agreed with Marina
+ * 2026-12-13; every text here is a DRAFT she will rewrite. Every cell is a
+ * claim that has to hold: product figures are the ones used elsewhere on the
+ * site (two-minute setup, 15–20 minute interview), the rest describe the
+ * alternatives, not measure them.
+ */
+const SIGN_UP = 'https://app.structed.ai/sign-up';
+const cols = ['Doing it yourself', 'Handing it to someone', 'A form and ChatGPT', 'Structed'];
+const rows: { axis: string; cells: [string, string, string, string] }[] = [
+  { axis: 'Your time', cells: ['2–3 hours of calls, then the write-up', "Briefing them, then checking their notes", 'Writing the template, then reading the reply', 'Two minutes to set up'] },
+  { axis: "The client's time", cells: ['A call slot that keeps moving', 'Another call, with someone new', 'Filling in a form', '15–20 minutes, voice or text, any time'] },
+  { axis: 'Depth', cells: ['As deep as your experience', 'Senior: deep. Junior: the template', 'The questions on the form', 'Follow-ups until it is clear'] },
+  { axis: 'What you get', cells: ['Your notes', 'Their notes', 'A wall of text', 'A brief, an estimate and a plan'] },
+  { axis: 'Where it lives', cells: ['Your head and three chats', 'Someone else’s head', 'An email thread', 'One project, with the full transcript'] },
+  { axis: 'Price', cells: ['Unpaid hours', 'A senior day rate, or a junior’s gaps', 'About free', 'Free to start'] },
+];
+const when = [
+  { title: 'When a call is the right tool', tag: 'Relationship and negotiation', body: 'A sensitive conversation, a client you are still winning, people in the room who need to agree. Talk to them, and use Structed for the requirements around it.' },
+  { title: 'When a form is enough', tag: 'Repeat work, known scope', body: 'The same client, the same kind of job you have done ten times. A short form covers it.' },
+  { title: 'When to use Structed', tag: 'New client or new project', body: 'Whenever the scope, the price and the plan depend on what the client really means, and you would rather not spend the hours finding out.' },
+];
+---
+
+<Base
+  title="A discovery call, ChatGPT or Structed: an honest comparison | Structed"
+  description="Doing discovery yourself, handing it to someone, a form with ChatGPT or Structed: compared on your time, the client's time, depth and what you get."
+>
+  <Header slot="header" />
+  <Footer slot="footer" />
+
+  <section class="cp-hero">
+    <div class="wrap">
+      <p class="cp-crumb"><a href="/#why">← Home</a><span class="cp-badge">Decision page</span></p>
+      <h1 class="cp-h1">A discovery call, ChatGPT or <span class="wave">Structed</span></h1>
+      <p class="cp-lede">An honest comparison of the ways to get a client's requirements: by your time, the client's time, depth and what you end up with. Including when you don't need Structed.</p>
+      <div class="cp-ctas">
+        <a class="btn btn--cta" href="#table">To the comparison</a>
+        <a class="cp-link" href="/#how-it-works">How it works <span aria-hidden="true">›</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cp-section" id="table">
+    <div class="wrap wrap--wide">
+      <p class="cp-badge cp-badge--block">Comparison</p>
+      <h2 class="h2">Four ways, side by side</h2>
+      <div class="cp-table-wrap">
+        <table class="cp-table">
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Axis</span></th>{cols.map((c, i) => <th scope="col" class={i === 3 ? 'is-us' : ''}>{c}</th>)}</tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr><th scope="row">{r.axis}</th>{r.cells.map((c, i) => <td class={i === 3 ? 'is-us' : ''}>{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="cp-plate"><span class="dia" aria-hidden="true"></span><span><strong>Structed combines all three:</strong> senior-level depth, none of your hours, the speed of a form.</span></p>
+    </div>
+  </section>
+
+  <section class="cp-section cp-section--grey">
+    <div class="wrap wrap--wide">
+      <p class="cp-badge cp-badge--block">Honestly</p>
+      <h2 class="h2">When to choose what</h2>
+      <ul class="cp-when">
+        {when.map((w, i) => (
+          <li class="cp-card">
+            <h3>{w.title}</h3>
+            <p class={`cp-tag ${i === 2 ? 'cp-tag--us' : ''}`}>{w.tag}</p>
+            <p>{w.body}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="cp-section">
+    <div class="wrap">
+      <div class="cp-final">
+        <h2 class="h2">Compare it on your next client</h2>
+        <p>Send Structed alongside whatever you do now, and put the two briefs side by side.</p>
+        <a class="btn btn--cta" href={SIGN_UP}>Try Structed for free</a>
+        <p class="cp-small">Free to start · no card needed</p>
+      </div>
+      <p class="cp-badge cp-badge--block" style="margin-top:4rem">Go deeper</p>
+      <ul class="cp-more">
+        <li><a href="/#how-it-works">How Structed works <span aria-hidden="true">→</span></a></li>
+        <li><a href="/#situations">Situations Structed is for <span aria-hidden="true">→</span></a></li>
+        <li><a href="/specialisations">Specialisations <span aria-hidden="true">→</span></a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cp-hero { padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2rem, 4vw, 3rem); text-align: center; }
+  .cp-crumb { display: flex; justify-content: center; align-items: center; gap: 0.75rem; margin: 0 0 1.75rem; font-size: 0.9375rem; font-weight: 700; }
+  .cp-crumb a { color: var(--color-ink); text-decoration: none; }
+  .cp-badge { display: inline-block; padding: 0.375rem 0.875rem; border-radius: 999px; border: 1px solid var(--color-line); background: #fff; font-size: 0.875rem; font-weight: 700; color: var(--color-ink); }
+  .cp-badge--block { margin: 0 0 1.25rem; }
+  .cp-h1 { margin: 0 auto; max-width: 16ch; font-size: clamp(2.5rem, 5.6vw, 4.5rem); font-weight: 800; line-height: 1.04; letter-spacing: 0.01em; text-wrap: balance; }
+  .wave {
+    padding-bottom: 0.06em;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12'%3E%3Cpath d='M1 7 C10 2 20 11 30 6 S50 2 59 7' fill='none' stroke='%23ffc526' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x; background-position: 0 100%; background-size: 0.9em 0.2em;
+  }
+  .cp-lede { margin: 1.5rem auto 0; max-width: 50ch; font-size: 1.1875rem; line-height: 1.55; color: var(--color-neutral-dark); }
+  .cp-ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.25rem; margin-top: 2rem; }
+  .cp-link { color: var(--color-ink); font-weight: 700; text-decoration: none; }
+
+  .cp-section { padding-block: clamp(3rem, 6vw, 5rem); }
+  .cp-section--grey { background: var(--color-plate); }
+
+  .cp-table-wrap { margin-top: 2.5rem; overflow-x: auto; border-radius: 24px; background: #fff; box-shadow: var(--shadow-card); }
+  .cp-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; }
+  .cp-table th, .cp-table td { padding: 1rem 1.25rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-line); }
+  .cp-table tbody tr:last-child th, .cp-table tbody tr:last-child td { border-bottom: 0; }
+  .cp-table thead th { font-size: 0.875rem; font-weight: 800; color: #9a94a6; }
+  .cp-table tbody th { font-weight: 700; color: #9a94a6; width: 16%; }
+  .cp-table td { color: var(--color-neutral-dark); }
+  .cp-table .is-us { background: #fff6d6; color: var(--color-ink); font-weight: 700; }
+  .cp-table thead .is-us { color: var(--color-ink); }
+
+  .cp-plate { display: flex; gap: 0.875rem; align-items: baseline; margin: 1.25rem 0 0; padding: 1.375rem 1.75rem; border-radius: 24px; background: #fff6d6; font-size: 1.0625rem; line-height: 1.5; }
+  .cp-plate strong { font-weight: 800; }
+
+  .cp-when { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin: 2.5rem 0 0; padding: 0; list-style: none; }
+  .cp-card { padding: 1.75rem; border-radius: 24px; background: #fff; box-shadow: var(--shadow-card); }
+  .cp-card h3 { margin: 0; font-size: 1.375rem; font-weight: 800; letter-spacing: 0.01em; }
+  .cp-card p { margin: 0.75rem 0 0; line-height: 1.55; color: var(--color-neutral-dark); }
+  .cp-card .cp-tag { margin-top: 0.375rem; font-size: 0.9375rem; font-weight: 800; color: #c2410c; }
+  .cp-card .cp-tag--us { color: var(--color-ink); }
+
+  .cp-final { padding: clamp(2.5rem, 5vw, 4rem) 1.5rem; border-radius: 28px; background: var(--color-plate); text-align: center; }
+  .cp-final .h2 { margin: 0 auto; }
+  .cp-final p { margin: 1rem auto 2rem; max-width: 44ch; font-size: 1.125rem; line-height: 1.55; color: var(--color-neutral-dark); }
+  .cp-final .cp-small { margin: 1rem 0 0; font-size: 0.9375rem; }
+  .cp-more { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin: 0; padding: 0; list-style: none; }
+  .cp-more a { display: flex; justify-content: space-between; padding: 1rem 1.25rem; border-radius: 16px; border: 1px solid var(--color-line); font-weight: 700; color: var(--color-ink); text-decoration: none; }
+  .cp-more a:hover { border-color: var(--color-ink); }
+</style>

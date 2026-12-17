@@ -1,0 +1,69 @@
+{
+  "_source": "GET /api/projects/:id, shaped from a real persona run on production (sophie_welcome@2026-08-14, 25 questions). Real generated brief, real client answers behind it; the client's name is replaced because the persona's was a real public figure's.",
+  "project": {
+    "id": "019ffdb0-44e1-7184-87a0-19071969fe00",
+    "name": "Nora Keller — Welcome Sequence",
+    "status": "Completed",
+    "createdAt": "2026-08-14T09:12:00.000Z",
+    "updatedAt": "2026-08-14T09:48:00.000Z",
+    "projectContext": {
+      "projectNicknameOrClientName": "Nora Keller — Welcome Sequence",
+      "clientIndustryOrSector": "Wellness / nutrition coaching (B2C, online, ~200 subscribers)",
+      "deliverableService": "Welcome email sequence for new newsletter subscribers",
+      "rawClientRequest": "Hi! So I started a newsletter a few months ago, it's about eating healthy but like, in a normal way, not all the crazy diets stuff. I have this PDF guide I sell for £27 but honestly nobody buys it lol. People sign up and then just... nothing. I don't really send them anything after they subscribe. My friend said I should do some emails at the beginning? Like to introduce myself or something. I don't know how many or what to say. I just don't want to sound like those annoying promo emails everyone deletes.",
+      "intervieweeType": "client"
+    },
+    "clientInterview": {
+      "id": "019ffdb0-44e1-7184-87a0-19071969fe01",
+      "chatId": "019ffdb0-44e1-7184-87a0-19071969fe02",
+      "brief": "This brief outlines the requirements for a high-engagement welcome sequence designed to onboard new subscribers into a non-restrictive nutritional philosophy. \n\n## Business Context\n**Client Industry**: Wellness / nutrition coaching (B2C, online, ~200 subscribers)\n\nNora Keller Nutrition operates in the B2C wellness and nutrition coaching industry, serving approximately 200 subscribers. The brand functions as a relatable alternative to restrictive diet culture, providing online support for women seeking a balanced approach to eating.\n\n## Business Goal\nThe primary commercial objective is to build trust and a personal connection with new subscribers. Success is defined by subscribers engaging with the content and adopting the client's non-restrictive approach to healthy eating.\n\n## Campaign Objective\nThis welcome sequence aims to transition new subscribers from cold leads to warm, trusting community members who view the brand as a supportive resource rather than a traditional diet program.\n\n## Audience\nThe audience consists of women who discover the brand via Instagram. They are psychologically exhausted by diet culture and frequently experience guilt after eating \"off-plan\" food. They feel daily stress regarding how to prepare healthy meals without overcomplicating their lives.\n\n## Relationship with Audience\nSubscribers currently have low familiarity with the brand due to a lack of consistent follow-up communication, which often leads to them forgetting about available offers.\n\n## Product / Service\nThe sequence promotes the \"Realistic Meal Ideas\" PDF guide, a £27 resource featuring five practical meal concepts. The service differentiates itself through a \"normal,\" non-restrictive approach that normalizes stress eating and removes guilt from food choices, focusing on balance over strict rules.\n\n## Proof Elements\nTrust signals include unorganized Instagram DMs and comments from followers expressing appreciation for the brand’s honesty and relatable stance on food guilt.\n\n## Trust Building Approach\nTrust is anchored in the founder’s personal anecdotes regarding her journey to food balance, specifically a story about eating a whole bag of cookies to remove the stigma and guilt associated with such behaviors.\n\n## Key Message & Emotional Angle\nThe core message is that the reader is not a \"diet freak\" and that eating normally is possible without guilt. The emotional arc moves from the stress and shame of restrictive eating to the relief and support found in a \"best friend\" style relationship.\n\n## Conversion Trigger\nThe sequence uses a soft-sell approach where the £27 guide is woven naturally into the narrative as a direct solution to the food stress discussed in the emails.\n\n## CTA\n**Email 1 and 2:** Low-pressure invitations to reply with their biggest food struggle or follow the brand on Instagram.\n**Email 3:** A direct link to purchase the £27 Realistic Meal Ideas PDF guide.\n\n## Tone of Voice & Language\nThe voice is a \"supportive best friend\": warm, honest, and super casual. The writing should use a personal and casual salutation (\"Hi [name]!\") and feature conversational fillers like \"like\" and \"honestly\" to mimic a chat. The client avoids all diet-culture buzzwords, specifically \"detox,\" \"shred,\" \"calories,\" \"guilt-free,\" and \"macros.\"\n\n## Personalization\nEmails will use the subscriber's name in the salutation.\n\n## Deliverable Requirements\nThe deliverable consists of a 3-email welcome sequence. Emails should be short, conversational, and plain-text in style to resemble a personal note from a friend, incorporating occasional candid photos of food or the kitchen. The sequence starts immediately upon signup (specialist recommendation) and sends every other day over a 5-day period. \n\n## Success Metrics\nSuccess will be measured by email engagement (replies) and conversions to the £27 meal guide.\n\n## Timeline & Deadline\nThe sequence is delivered as a 5-day automated series starting immediately upon the registration event.\n\n## Provider Follow-Up Needed\n**Target Audience**: Women who find the brand on Instagram and feel exhausted by diet culture, seeking a way to eat normally without guilt.\n\n**Target Action**: Follow on Instagram or reply to an email sharing their biggest food struggle.\n\n**CTA Per Email**: Emails 1 and 2 will use low-pressure CTAs such as an invitation to reply or a link to Instagram; Email 3 will link to the meal guide.\n\n**Main Product Nurtured**: A £27 PDF guide titled 'Realistic Meal Ideas' featuring 5 practical meal concepts.\n\n**Main Objection**: Subscribers lack sufficient familiarity with the brand and the approach due to a lack of follow-up communication, leading them to forget about the offer.\n\n**Key Triggers**: Feeling guilt after eating 'off-plan' food and the daily stress of trying to define and prepare 'healthy' meals without it being complicated.\n\n**Sequence Duration**: The sequence will span approximately 5 days, with emails sent every other day starting immediately upon signup.\n\n**Number of Emails**: The sequence will consist of 3 emails.\n\n**Main Product Service**: 'Realistic Meal Ideas' PDF guide.\n\n**Words to Avoid**: Client strictly avoids diet-culture buzzwords including 'detox', 'shred', 'calories', 'guilt-free', and 'macros'.\n\n**Existing Materials**: Existing materials include the £27 'Realistic Meal Ideas' PDF guide and high-engagement Instagram captions, particularly posts focused on 'biscuits and balance'.\n\n**Language and Salutation**: Emails should use a personal and casual salutation: \"Hi [name]!\".\n\n**Tone of Voice**: Brand voice is a 'supportive best friend': warm, honest, and super casual. Writing style includes frequent use of lowercase letters and conversational fillers like 'like' and 'honestly' to mimic a chat with a friend.\n\n**Topic Per Email**: Email 1: Introduction and philosophy on why they aren't a 'diet freak'. Email 2: Personal story about eating a whole bag of cookies and removing the guilt. Email 3: Introduction of the £27 Realistic Meal Ideas PDF guide.\n\n**Competitive Differentiation**: A \"normal\" and non-restrictive approach focused on balance rather than strict rules, specifically normalizing stress eating and removing guilt from food choices.\n\n**Final Email Approach**: The final email will use a soft-sell approach, presenting the £27 guide as a helpful resource for those ready for more support.\n\n**Product Weave Approach**: The product will be woven naturally into the body of the emails as a direct solution to the problems discussed, rather than being relegated to a P.S. or a separate ad-like section.\n\n**Stories Available**: Client relies on personal anecdotes regarding stress eating and the journey to finding food balance; no formal client case studies or additional written stories are currently available.\n\n### Social Proof Optimization\nWould you like the provider to select and format specific Instagram DMs to include as screenshots or text-based testimonials within the emails?\n\n### Asset Access\nCan you provide the high-engagement Instagram captions, specifically the \"biscuits and balance\" posts, and the candid kitchen photos to be included in the drafts?",
+      "questionsCount": 25,
+      "startedAt": "2026-08-14T09:14:00.000Z",
+      "completedAt": "2026-08-14T09:48:00.000Z",
+      "briefApprovalStatus": "approved",
+      "providerSnapshot": {
+        "domain": "Marketing",
+        "professions": [
+          "Copywriting"
+        ],
+        "services": [
+          "Email copywriting"
+        ],
+        "reconstructed": false
+      }
+    },
+    "client": {
+      "id": "019ffdb0-44e1-7184-87a0-19071969fe03",
+      "name": "Nora Keller",
+      "email": "nora@example.com"
+    }
+  },
+  "projectList": {
+    "data": [
+      {
+        "id": "019ffdb0-44e1-7184-87a0-19071969fe00",
+        "name": "Nora Keller — Welcome Sequence",
+        "status": "Completed",
+        "createdAt": "2026-08-14T09:12:00.000Z",
+        "updatedAt": "2026-08-14T09:48:00.000Z"
+      },
+      {
+        "id": "019ffdb0-44e1-7184-87a0-19071969fe10",
+        "name": "Autumn newsletter — tone refresh",
+        "status": "InProgress",
+        "createdAt": "2026-08-12T10:04:00.000Z",
+        "updatedAt": "2026-08-13T16:20:00.000Z"
+      },
+      {
+        "id": "019ffdb0-44e1-7184-87a0-19071969fe11",
+        "name": "Launch emails — meal plan guide",
+        "status": "Completed",
+        "createdAt": "2026-08-04T08:30:00.000Z",
+        "updatedAt": "2026-08-07T12:00:00.000Z"
+      }
+    ],
+    "total": 3,
+    "page": 1,
+    "limit": 20
+  }
+}

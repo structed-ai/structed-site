@@ -12,16 +12,22 @@ name: Record a demo
 # The tag trigger exists because `workflow_dispatch` needs the `workflow`
 # scope, and a remote session is only guaranteed to have `git`.
 #
-# Two secrets, both on the `preview` environment, and both credentials:
+# Credentials, all on the `preview` environment. A scenario needs whichever one
+# its own screens are behind, never all of them:
 #
-#   DEMO_INTERVIEW_PATH   /interview/<projectId>/chat for a disposable
-#                         interview. Opens that interview to whoever holds it.
-#   DEMO_STORAGE_STATE    a saved browser session, for the scenarios behind the
-#                         login. Whoever holds it is signed in as that account.
-#                         Make one with `pnpm demo:login`.
+#   DEMO_PROVIDER_PASSWORD  with the DEMO_PROVIDER_EMAIL variable, the demo
+#                           provider account. The run signs in with it and
+#                           mints its own token, which is what makes a
+#                           re-recording unattended: nothing here expires.
+#   DEMO_STORAGE_STATE      a saved browser session, from `pnpm demo:login`.
+#                           Superseded by the account above and kept only for a
+#                           scenario pinned to some other identity: it is a
+#                           24-hour token, so a secret made from one is dead
+#                           before the second run.
 #
-# Secrets rather than inputs: a workflow input is printed in the run's log.
-# A scenario needs whichever of the two it uses, not both.
+# Secrets rather than inputs: a workflow input is printed in the run's log. The
+# email is a repository variable because it names an account rather than
+# opening one.
 
 on:
   workflow_dispatch:
@@ -33,6 +39,10 @@ on:
       app_url:
         description: 'The product to record against'
         default: https://app.structed.ai
+        required: true
+      branch:
+        description: 'Branch to record from and commit the result to'
+        default: staging
         required: true
   push:
     tags: ['record-*']
@@ -47,15 +57,24 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-latest
-    # Where DEMO_INTERVIEW_PATH lives, beside the deploy credentials.
+    # Where the demo account's password lives, beside the deploy credentials.
     environment: preview
     steps:
       - uses: actions/checkout@v4
         with:
-          # Record from the trunk and commit back to it, whatever ref started
-          # the run: a tag is a point in history, and the result belongs on the
-          # branch people are looking at.
-          ref: staging
+          # The branch asked for, and the result is committed back to that same
+          # branch. The trunk is the default and the answer for "the UI changed,
+          # refresh it".
+          #
+          # A branch is allowed because a scenario edit has to be recorded to be
+          # judged. Pinning this to the trunk meant a change to the tempo or the
+          # framing could not be seen until it was merged, so the only way to
+          # try one was to merge it first — which is backwards, and left the
+          # trunk carrying takes nobody had looked at yet.
+          #
+          # A tag carries no inputs and lands on the trunk: a tag is a point in
+          # history, and the result belongs where people are looking.
+          ref: ${{ inputs.branch || 'staging' }}
           fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
@@ -71,23 +90,28 @@ jobs:
 
       - name: Record
         env:
-          DEMO_INTERVIEW_PATH: ${{ secrets.DEMO_INTERVIEW_PATH }}
+          DEMO_PROVIDER_EMAIL: ${{ vars.DEMO_PROVIDER_EMAIL }}
+          DEMO_PROVIDER_PASSWORD: ${{ secrets.DEMO_PROVIDER_PASSWORD }}
           DEMO_STORAGE_STATE: ${{ secrets.DEMO_STORAGE_STATE }}
           SCENARIO: ${{ inputs.scenario || 'client-interview' }}
           APP_URL: ${{ inputs.app_url || 'https://app.structed.ai' }}
         run: |
-          if [ -z "$DEMO_INTERVIEW_PATH" ] && [ -z "$DEMO_STORAGE_STATE" ]; then
-            echo "Neither DEMO_INTERVIEW_PATH nor DEMO_STORAGE_STATE is set on" >&2
-            echo "the preview environment, so there is no way into the product." >&2
-            echo "  DEMO_INTERVIEW_PATH  a disposable interview, never a real client's" >&2
-            echo "  DEMO_STORAGE_STATE   a saved session from \`pnpm demo:login\`" >&2
+          if [ -z "$DEMO_PROVIDER_PASSWORD" ] && [ -z "$DEMO_STORAGE_STATE" ]; then
+            echo "Neither way into the product is configured on the preview" >&2
+            echo "environment, so every scenario would record a sign-in page." >&2
+            echo "  DEMO_PROVIDER_PASSWORD  the demo account, with the" >&2
+            echo "                          DEMO_PROVIDER_EMAIL variable" >&2
+            echo "  DEMO_STORAGE_STATE      a saved session, 24 hours only" >&2
             exit 1
           fi
+          # Half a pair fails inside the run with a clearer message than a
+          # missing-variable error here, so it is not re-checked.
           pnpm demo "$SCENARIO" --url "$APP_URL"
 
       - name: Commit the recording
         env:
           SCENARIO: ${{ inputs.scenario || 'client-interview' }}
+          REF: ${{ inputs.branch || 'staging' }}
         run: |
           # Each recording is a new binary blob in the history. That is the
           # price of a reproducible demo, and it is a few hundred KB; replacing
@@ -103,7 +127,7 @@ jobs:
 
           Recorded by .github/workflows/record-demo.yml against the live
           product. Re-run it after any UI change visible in the frame."
-          git push origin HEAD:staging
+          git push origin "HEAD:${REF}"
 
       - name: Say what was produced
         run: ls -la public/demo

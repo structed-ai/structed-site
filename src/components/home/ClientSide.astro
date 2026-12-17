@@ -1,0 +1,72 @@
+---
+/**
+ * Your client's side (agreed with Marina 2026-12-16, after three versions):
+ * one thought, the one a provider should be glad to read. From interviews
+ * with 15 clients of service providers in December 2026. The quote is a
+ * real client's; its wording and attribution are checked with Marina before
+ * the page is published. The link renders only once its page exists: the
+ * gate fails on a broken internal link.
+ */
+import Mark from '../Mark.astro';
+interface Props {
+  kicker: string;
+  title: string;
+  mark?: string;
+  sub: string;
+  cta?: { label: string; href: string };
+  quote: { question: string; answer: string; who: string };
+}
+const { kicker, title, mark, sub, cta, quote } = Astro.props;
+const i = mark ? title.indexOf(mark) : -1;
+---
+<section class="cs" id="your-client">
+  <div class="wrap wrap--wide">
+    <div class="cs__card">
+      <div>
+        <p class="cs__kick">{kicker}</p>
+        <h2 class="cs__title">{i < 0 ? title : <Fragment>{title.slice(0, i)}<Mark shape="wave">{mark}</Mark>{title.slice(i + (mark as string).length)}</Fragment>}</h2>
+        <p class="cs__sub">{sub}</p>
+        {cta && <a class="btn btn--cta cs__cta" href={cta.href}>{cta.label}</a>}
+      </div>
+      <figure class="cs__chat">
+        <p class="cs__q">{quote.question}</p>
+        <blockquote class="cs__a"><p>{quote.answer}</p></blockquote>
+        <figcaption class="cs__who">{quote.who}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cs { padding-block: clamp(3rem, 6vw, 4.5rem); }
+  .cs__card {
+    display: grid; gap: 2rem; align-items: center; padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 4rem);
+    border-radius: 32px; background: var(--color-ink); color: #fff;
+  }
+  @media (min-width: 900px) { .cs__card { grid-template-columns: minmax(0, 1fr) 24rem; gap: 3rem; } }
+  .cs__kick { margin: 0; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-cta); }
+  .cs__title {
+    margin: 1rem 0 0; max-width: 15em; font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(2.25rem, 4.5vw, 3.5rem); line-height: 1.05; color: #fff;
+  }
+  .cs__sub { margin: 1.375rem 0 0; max-width: 38em; font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); line-height: 1.55; color: #d9d3e4; }
+  .cs__cta { margin-top: 1.875rem; }
+  .cs__chat { display: grid; gap: 0.625rem; margin: 0; }
+  /* Message bubbles as in a messenger: each as wide as its words, at most
+     four fifths of the column, with a tail at the speaker's bottom corner. */
+  .cs__q, .cs__a p {
+    position: relative; margin: 0; padding: 0.75rem 1.125rem; border-radius: 20px;
+    font-size: 1rem; line-height: 1.4; width: fit-content;
+  }
+  .cs__q, .cs__a { max-width: 82%; }
+  .cs__q::after, .cs__a p::after {
+    content: ''; position: absolute; bottom: 0; width: 14px; height: 16px; background: inherit;
+  }
+  /* The loop's colour code: purple is you and Structed, yellow is the client. */
+  .cs__q { justify-self: start; background: #582fb3; color: #fff; border-bottom-left-radius: 4px; }
+  .cs__q::after { left: -6px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .cs__a { margin: 0.25rem 0 0; justify-self: end; }
+  .cs__a p { margin-left: auto; background: var(--color-cta); color: var(--color-ink); font-weight: 700; border-bottom-right-radius: 4px; }
+  .cs__a p::after { right: -6px; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+  .cs__who { justify-self: end; margin: -0.125rem 0.25rem 0; font-size: 0.8125rem; color: #a99cc4; }
+</style>

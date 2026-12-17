@@ -1,5 +1,6 @@
 /** Asserts the gate actually catches the defects it was written for. */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { pageChecks, siteChecks } from '../checks.mjs';
 
@@ -230,3 +231,20 @@ assert.equal(
 );
 
 console.log('share images: ok');
+
+/* --- the share image matches the headline ------------------------------
+ * og-default.png is a screenshot of src/pages/og-card.astro, and a
+ * screenshot does not change when the page does. The headline changed on
+ * 2026-12-02 and the card kept promising the old one to everyone who shared
+ * a link, which nothing noticed.
+ */
+const lock = JSON.parse(fs.readFileSync('tools/og-card.lock.json', 'utf8'));
+const { hero } = await import('../../../src/data/home.ts');
+assert.equal(
+  hero.h1,
+  lock.h1,
+  `The hero headline is now:\n  ${hero.h1}\nbut public/images/og-default.png was rendered from:\n  ${lock.h1}\n` +
+    'Re-render the card (the recipe is in src/pages/og-card.astro) and update tools/og-card.lock.json.',
+);
+
+console.log('share image matches the headline: ok');

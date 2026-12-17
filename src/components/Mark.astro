@@ -1,0 +1,22 @@
+---
+/**
+ * A hand-drawn mark behind a short phrase: the brand's handwriting in the
+ * design system of 2026-12-09 ("Pictures and marks"). Inline SVG, no
+ * JavaScript. The SVG stretches to the phrase; `vector-effect` keeps the line
+ * at one weight. One to three words: a mark does not wrap.
+ */
+interface Props {
+  shape?: 'circle' | 'wave' | 'double' | 'box' | 'zig' | 'bracket';
+}
+const { shape = 'wave' } = Astro.props;
+const paths: Record<string, string[]> = {
+  circle: ['M30 14 C80 2 170 8 192 44 C210 76 150 98 96 96 C40 94 4 80 6 52 C8 26 40 10 84 8 C110 7 134 10 150 16'],
+  wave: ['M2 90 C30 82 60 96 100 88 S160 82 198 90'],
+  double: ['M2 84 C60 80 140 82 198 78', 'M10 96 C70 92 130 94 192 90'],
+  box: ['M12 8 C70 4 140 6 196 10 C199 40 198 70 194 94 C130 97 60 96 4 92 C2 64 3 34 8 6 C30 3 60 2 80 4'],
+  zig: ['M2 86 L18 96 L34 84 L50 96 L66 84 L82 96 L98 84 L114 96 L130 84 L146 96 L162 84 L178 96 L198 86'],
+  bracket: ['M2 76 C2 92 8 96 30 96 L170 96 C192 96 198 92 198 76', 'M100 96 v-8'],
+};
+const under = shape === 'wave' || shape === 'double' || shape === 'zig' || shape === 'bracket';
+---
+<span class:list={['hand', { 'hand--under': under }]}><slot /><svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{paths[shape].map((d) => <path d={d} />)}</svg></span>

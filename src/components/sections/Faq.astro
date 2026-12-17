@@ -55,7 +55,7 @@ const { items, title = 'Frequently asked questions' } = Astro.props;
     gap: 0.75rem;
     min-height: 44px;
     padding: 0.75rem 1.125rem;
-    font-size: 0.9375rem;
+    font-size: var(--text-sm);
     font-weight: 500;
     cursor: pointer;
     list-style: none;
@@ -64,6 +64,6 @@ const { items, title = 'Frequently asked questions' } = Astro.props;
   .faq__item summary::before { content: '+'; width: 1rem; font-size: 1.125rem; line-height: 1; color: var(--color-ink); }
   .faq__item[open] summary::before { content: '\2212'; color: var(--color-sub-cta); }
   .faq__answer { padding: 0 1.125rem 1.125rem 2.875rem; }
-  .faq__answer p { margin: 0 0 0.75rem; font-size: 0.9375rem; color: var(--color-faq-answer); line-height: 1.55; }
+  .faq__answer p { margin: 0 0 0.75rem; font-size: var(--text-sm); color: var(--color-faq-answer); line-height: 1.55; }
   .faq__answer p:last-child { margin-bottom: 0; }
 </style>

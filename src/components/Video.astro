@@ -3,16 +3,27 @@
  * The Framer original shipped the hero as a 2.0 MB QuickTime `.mov` with no
  * poster and no fallback source, so Firefox showed a blank dark rectangle, and
  * the step-1 demo as 37.6 MB of H.264 at `preload="auto"` for a silent
- * 22-second screen recording. Both are re-encoded in `public/demo`: 39.6 MB
- * became 2.8 MB, and every file is MP4/H.264 that every browser plays.
+ * 22-second screen recording. Both were re-encoded; the step-1 one has since
+ * been re-recorded against the live product by `pnpm demo`.
  *
  * VP9 was encoded too and thrown away: it came out larger than H.264 on all
  * three clips, so a `<source>` for it would hand Chrome the bigger file.
  *
+ * **The step-1 recording is made as a phone and used everywhere.** A 1280px
+ * capture inside the frame on a 375px screen is about 325px — a quarter
+ * scale, at which the app's 14px labels render at under four pixels. Serving
+ * two files and choosing between them needs either `<source media>`, which is
+ * no longer in the spec for video and which Safari and Firefox may ignore, or
+ * two elements, which measurably downloads both: 141 KB of desktop video
+ * arrived on a 375px viewport in testing, because `autoplay` overrides
+ * `preload="none"`. One readable file is better than two clever ones, and the
+ * other two steps are portrait screenshots already, so the row is consistent
+ * for the first time.
+ *
  * Known gap: `prefers-reduced-motion` is not honoured here. Stopping an
- * autoplaying video needs a script, and the page's JavaScript budget is spent
- * on the consent banner. The poster means nobody sees a blank frame while it
- * loads, which is the part that was actually broken.
+ * autoplaying video needs a script, and the page's JavaScript budget is spent.
+ * The poster means nobody sees a blank frame while it loads, which is the part
+ * that was actually broken.
  */
 interface Props {
   src: string;
@@ -25,8 +36,18 @@ interface Props {
   radius?: string;
   class?: string;
 }
-const { src, poster, width, height, label, fit = 'contain', radius = 'var(--radius-card)', class: cls = '' } = Astro.props;
+const {
+  src,
+  poster,
+  width,
+  height,
+  label,
+  fit = 'contain',
+  radius = 'var(--radius-card)',
+  class: cls = '',
+} = Astro.props;
 ---
+
 <figure class={`vid ${cls}`} style={`--vid-radius:${radius};--vid-fit:${fit}`}>
   <video
     src={src}
@@ -43,7 +64,9 @@ const { src, poster, width, height, label, fit = 'contain', radius = 'var(--radi
 </figure>
 
 <style>
-  .vid { margin: 0; }
+  .vid {
+    margin: 0;
+  }
   .vid video {
     display: block;
     width: 100%;
@@ -52,4 +75,5 @@ const { src, poster, width, height, label, fit = 'contain', radius = 'var(--radi
     object-fit: var(--vid-fit);
     background: var(--color-surface-light);
   }
+
 </style>

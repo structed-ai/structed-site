@@ -2,6 +2,12 @@ name: Health
 
 # The site is the only thing a prospect sees before they trust us with an
 # interview. A broken link or an expired page is found here, not by them.
+#
+# It checks www.structed.ai, which has served this repository since the
+# cutover on 2026-12-17. Until then it checked staging, because the live
+# domain was Framer: this gate is ours and the old site did not pass it, so
+# every Monday it went red for a reason nobody was going to act on, which is
+# how a check stops being read.
 on:
   schedule: [{ cron: '0 7 * * 1' }]
   workflow_dispatch:

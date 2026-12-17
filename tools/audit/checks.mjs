@@ -214,7 +214,12 @@ export const siteChecks = [
       for (const p of pages) {
         for (const a of p.doc.querySelectorAll('a[href^="/"]')) {
           const href = a.getAttribute('href').split('#')[0].split('?')[0].replace(/\/$/, '') || '/';
-          if (!known.has(href) && !href.startsWith('/_')) broken.push(`${p.route} -> ${href}`);
+          // `/_...` is a build artefact path. `/cdn-cgi/...` is Cloudflare's
+          // own: its Email Obfuscation rewrites every mailto into
+          // /cdn-cgi/l/email-protection, which is a real route on the edge and
+          // never a page of ours.
+          const platform = href.startsWith('/_') || href.startsWith('/cdn-cgi/');
+          if (!known.has(href) && !platform) broken.push(`${p.route} -> ${href}`);
         }
       }
       return broken.length

@@ -1,0 +1,230 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Faq from '../../components/sections/Faq.astro';
+import { situations, type Situation } from '../../data/situations.ts';
+import { SPECIALISATIONS_TOTAL } from '../../data/specialisations.ts';
+
+/**
+ * A situation page: the breakdown behind one card of the homepage Situations
+ * block. Static, no JavaScript. Marks are the design system's yellow hand line.
+ */
+export function getStaticPaths() {
+  return situations.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: Situation };
+const SIGN_UP = 'https://app.structed.ai/sign-up';
+
+/** Split a string around the marked words, so the mark is a real span. */
+const split = (text: string, mark?: string) => {
+  const i = mark ? text.indexOf(mark) : -1;
+  return i < 0 ? [text, '', ''] : [text.slice(0, i), mark as string, text.slice(i + (mark as string).length)];
+};
+const h1 = split(s.h1, s.h1Mark);
+---
+
+<Base title={s.seoTitle} description={s.seoDescription}>
+  <Header slot="header" />
+  <Footer slot="footer" />
+
+  <section class="sp-hero">
+    <div class="wrap">
+      <p class="sp-crumb"><a href="/#situations">← All situations</a><span class="sp-sep" aria-hidden="true">/</span><span class="sp-badge"><span class="dia" aria-hidden="true"></span>{s.result}</span></p>
+      <h1 class="sp-h1">{h1[0]}{h1[1] && <span class="wave">{h1[1]}</span>}{h1[2]}</h1>
+      <p class="sp-lede">{s.lede}</p>
+      <ul class="sp-roles">{s.roles.map((r) => <li>{r}</li>)}<li class="sp-roles__more"><a href="/specialisations">+ {SPECIALISATIONS_TOTAL - s.roles.length} more</a></li></ul>
+      <div class="sp-ctas">
+        <a class="btn btn--cta" href={SIGN_UP}>Get Structed for free</a>
+        <a class="sp-link" href="#what-you-get">What you get <span aria-hidden="true">›</span></a>
+      </div>
+      <p class="sp-facts">{s.facts.join(' · ')}</p>
+    </div>
+  </section>
+
+  {s.questionPairs ? (
+    <section class="sp-section">
+      <div class="wrap">
+        <h2 class="h2">The difference is in the question</h2>
+        <div class="sp-vs sp-vs--q" role="table" aria-label="The usual question and a researcher's">
+          <div class="sp-vs__row sp-vs__head" role="row"><span role="columnheader">How it's usually asked</span><span role="columnheader">How a researcher asks</span></div>
+          {s.questionPairs.map((p) => (
+            <div class="sp-vs__row" role="row"><span class="sp-vs__usual" role="cell">{p.usual}</span><span class="sp-vs__with" role="cell">{p.researcher}</span></div>
+          ))}
+        </div>
+        <p class="sp-after">Questions like these, built live for each project.</p>
+      </div>
+    </section>
+  ) : (
+    <section class="sp-section">
+    <div class="wrap sp-recognise">
+      <div>
+        <h2 class="sp-h3">{s.recogniseTitle ?? 'Recognise yourself?'}</h2>
+        <ul class="sp-checks">{s.recognise.map((r) => <li><span class="dia" aria-hidden="true"></span>{r}</li>)}</ul>
+      </div>
+      <div class="sp-vs" role="table" aria-label="Now and with Structed">
+        <div class="sp-vs__row sp-vs__head" role="row"><span role="columnheader">{s.vsLabels?.[0] ?? 'Now'}</span><span role="columnheader">{s.vsLabels?.[1] ?? 'With Structed'}</span></div>
+        {s.now.map((n, i) => (
+          <div class="sp-vs__row" role="row"><span class="sp-vs__now" role="cell">{n}</span><span class="sp-vs__with" role="cell">{s.withStructed[i]}</span></div>
+        ))}
+      </div>
+    </div>
+  </section>
+  )}
+
+  {s.product && (
+    <section class="sp-section">
+      <div class="wrap">
+        <p class="sp-kicker">The product</p>
+        <h2 class="h2">{s.product.title}</h2>
+        <div class="sp-shots">
+          {s.product.shots.map((sh) => (
+            <figure class="sp-shot">
+              <div class="sp-shot__plate"><img src={sh.src} width={sh.width} height={sh.height} alt={sh.alt} loading="lazy" /></div>
+              <figcaption>{sh.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="sp-section" id="what-you-get">
+    <div class="wrap">
+      <p class="sp-kicker">{s.whyHeading?.[0] ?? 'Why it works'}</p>
+      <h2 class="h2">{s.whyHeading?.[1] ?? "Why this brief isn't slop"}</h2>
+      <div class="sp-why">
+        {s.why.map((w) => (
+          <div class="sp-card">
+            <h3 class="sp-h4">{w.q}</h3>
+            <p>{w.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sp-section">
+    <div class="wrap">
+      <p class="sp-kicker">From interview to brief</p>
+      <h2 class="h2">Every line has a source</h2>
+      <p class="lede">Highlighted words are what the client said. The brief puts them where your work needs them.</p>
+      <div class="sp-trace">
+        <div class="sp-chat" aria-label="The interview">
+          <p class="sp-pane__label">The interview</p>
+          {s.trace.chat.map((m) => {
+            const t = split(m.text, m.mark);
+            return <p class={`sp-bubble sp-bubble--${m.who}`}>{t[0]}{t[1] && <span class="hl">{t[1]}</span>}{t[2]}</p>;
+          })}
+        </div>
+        <div class="sp-brief" aria-label="The brief">
+          <p class="sp-pane__label">The brief</p>
+          {s.trace.brief.map((b) => {
+            const t = split(b.text, b.mark);
+            return (
+              <div class="sp-brief__row">
+                <h3>{b.heading}</h3>
+                <p>{t[0]}{t[1] && <span class="hl">{t[1]}</span>}{t[2]}</p>
+                {b.note && <p class="sp-note">{b.note}</p>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sp-section">
+    <div class="wrap sp-faq">
+      <Faq items={s.faq} title="Questions" />
+    </div>
+  </section>
+
+  <section class="sp-section sp-final">
+    <div class="wrap">
+      <h2 class="h2">Try Structed on your next client</h2>
+      <a class="btn btn--cta" href={SIGN_UP}>Try Structed for free</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sp-hero { padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem); text-align: center; }
+  .sp-crumb { display: flex; justify-content: center; align-items: center; gap: 0.75rem; margin: 0 0 1.75rem; font-size: 0.9375rem; font-weight: 700; }
+  .sp-crumb a { color: var(--color-ink); text-decoration: none; }
+  .sp-sep { color: #c9c4d2; }
+  .sp-badge { display: inline-flex; align-items: baseline; gap: 0.5rem; }
+  .sp-h1 {
+    margin: 0 auto; max-width: 18ch; font-size: clamp(2.5rem, 5.6vw, 4.5rem); font-weight: 800;
+    line-height: 1.04; letter-spacing: 0.01em; text-wrap: balance;
+  }
+  .wave {
+    padding-bottom: 0.06em;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12'%3E%3Cpath d='M1 7 C10 2 20 11 30 6 S50 2 59 7' fill='none' stroke='%23ffc526' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x; background-position: 0 100%; background-size: 0.9em 0.2em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .sp-lede { margin: 1.5rem auto 0; max-width: 46ch; font-size: 1.1875rem; line-height: 1.55; color: var(--color-neutral-dark); }
+  .sp-roles { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .sp-roles li { padding: 0.375rem 0.875rem; border-radius: 999px; border: 1px solid var(--color-line); font-size: 0.875rem; font-weight: 600; }
+  .sp-roles__more { border-color: transparent !important; padding: 0 !important; }
+  .sp-roles__more a { display: inline-block; padding: 0.375rem 0.875rem; border-radius: 999px; background: #6d28d9; color: #fff; text-decoration: none; }
+  .sp-roles__more a:hover { background: #5b21b6; }
+  .sp-ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.25rem; margin-top: 2rem; }
+  .sp-link { color: var(--color-ink); font-weight: 700; text-decoration: none; }
+  .sp-facts { margin: 1.5rem 0 0; font-size: 0.9375rem; color: var(--color-neutral-dark); }
+
+  .sp-section { padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .sp-kicker { margin: 0 0 0.75rem; font-size: 0.9375rem; font-weight: 700; color: #9a94a6; }
+  .sp-card { padding: 1.75rem; border-radius: 26px; background: var(--color-surface); box-shadow: var(--shadow-card); }
+  .sp-h3 { margin: 0 0 1rem; font-size: 1.375rem; font-weight: 800; letter-spacing: 0.01em; }
+  .sp-h4 { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 800; letter-spacing: 0.01em; }
+  .sp-card p { margin: 0; line-height: 1.55; color: var(--color-neutral-dark); }
+
+  .sp-recognise { display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: 1fr 1.15fr; align-items: start; }
+  .sp-checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.875rem; }
+  .sp-checks li { display: flex; gap: 0.625rem; align-items: baseline; font-size: 1.0625rem; font-weight: 600; line-height: 1.45; }
+  .sp-vs { padding: 0.5rem 1.75rem; border-radius: 26px; background: var(--color-plate); }
+  .sp-vs__row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1rem 0; }
+  .sp-vs__row + .sp-vs__row { border-top: 1px solid #e4e1ea; }
+  .sp-vs__head { font-size: 0.875rem; font-weight: 800; color: #9a94a6; }
+  .sp-vs__head span:last-child { color: var(--color-ink); }
+  .sp-vs__now { color: #9a94a6; font-weight: 600; text-decoration: line-through; text-decoration-color: rgba(154, 148, 166, 0.6); }
+  .sp-vs__with { font-weight: 700; }
+  .sp-vs--q { margin-top: 2.5rem; padding-inline: 2rem; }
+  .sp-vs--q .sp-vs__row { grid-template-columns: 1fr 1.6fr; padding: 1.25rem 0; }
+  .sp-vs__usual { color: #9a94a6; font-weight: 600; }
+  .sp-vs--q .sp-vs__with { font-size: 1.0625rem; line-height: 1.45; }
+  .sp-after { margin: 1.25rem 0 0; font-weight: 700; }
+
+  .sp-shots { display: grid; gap: clamp(2rem, 4vw, 3rem); grid-template-columns: 1fr; max-width: 980px; margin: 2.5rem auto 0; }
+  .sp-shot { margin: 0; }
+  .sp-shot__plate { padding: clamp(1rem, 2.5vw, 1.75rem); border-radius: 26px; background: var(--color-plate); }
+  .sp-shot img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 1px 2px rgba(34, 15, 66, 0.06), 0 8px 24px rgba(34, 15, 66, 0.06); }
+  .sp-shot figcaption { margin-top: 1rem; font-weight: 700; line-height: 1.45; }
+  .sp-why { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); margin-top: 2.5rem; }
+
+  .sp-trace { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; margin-top: 2.5rem; }
+  .sp-chat, .sp-brief { padding: 1.75rem; border-radius: 26px; }
+  .sp-chat { background: var(--color-plate); display: flex; flex-direction: column; gap: 0.75rem; }
+  .sp-brief { background: var(--color-surface); box-shadow: var(--shadow-card); }
+  .sp-pane__label { margin: 0 0 0.5rem; font-size: 0.875rem; font-weight: 800; color: #9a94a6; }
+  .sp-bubble { margin: 0; max-width: 88%; padding: 0.875rem 1.125rem; border-radius: 18px; line-height: 1.45; font-size: 0.9375rem; }
+  .sp-bubble--ai { background: var(--color-surface); align-self: flex-start; }
+  .sp-bubble--client { background: var(--color-ink); color: #fff; align-self: flex-end; }
+  .sp-brief__row + .sp-brief__row { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
+  .sp-brief h3 { margin: 0 0 0.375rem; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .sp-brief p { margin: 0; line-height: 1.5; color: var(--color-neutral-dark); }
+  .sp-note { margin-top: 0.5rem !important; font-size: 0.8125rem; font-weight: 700; color: #9a94a6 !important; }
+  .hl { background: linear-gradient(transparent 55%, rgba(255, 197, 38, 0.75) 55%); padding: 0 0.1em; }
+  .sp-bubble--client .hl { background: linear-gradient(transparent 55%, rgba(255, 197, 38, 0.6) 55%); }
+
+  .sp-faq { max-width: 820px; }
+  .sp-final { text-align: center; padding-bottom: clamp(4rem, 8vw, 6rem); }
+  .sp-final .h2 { margin: 0 auto 2rem; }
+
+  @media (max-width: 860px) {
+    .sp-recognise, .sp-why, .sp-trace, .sp-shots { grid-template-columns: 1fr; }
+    .sp-vs__row { gap: 1rem; }
+  }
+</style>
