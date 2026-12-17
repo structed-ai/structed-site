@@ -81,13 +81,17 @@ They render normally in a browser.
       Success. `/sitemap.xml` is a 404 now, so a property still pointing at it
       reports a fetch error rather than nothing.
 
-      **There was no property to submit it to under `denys@premavision.net`.**
-      The apex has carried a `google-site-verification` TXT for a long time, so
-      somebody owns a property for this domain — most likely the account that
-      owns Cloudflare and the GTM container. A second **Domain** property is
-      now verified by its own TXT record on the apex; Search Console allows
-      several owners, and neither verification affects the other. Removing
-      either TXT un-verifies that owner, so leave both.
+      **The property already existed; `denys@premavision.net` simply was not
+      on it.** The old `google-site-verification` TXT on the apex is
+      `marina@structed.ai`, a verified owner since long before the cutover.
+      A Domain property is one resource per domain, so verifying a second
+      owner with a second TXT joins that same property rather than creating a
+      rival one: same data, same sitemaps, both owners independent. Removing
+      either TXT un-verifies that owner alone, so leave both.
+
+      Access now: `denys@premavision.net` and `marina@structed.ai` as verified
+      owners, `structedai@gmail.com` as a **Full** user — all the data, no
+      user management. Make it an owner from this screen if that is wanted.
 
       A Domain property covers every subdomain, `app.structed.ai` included,
       which is why the numbers there will not match a www-only property.
