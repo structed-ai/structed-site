@@ -188,12 +188,23 @@ export const steps = [
     tone: 'amber' as const,
     mediaSide: 'start' as const,
     media: {
-      type: 'image' as const,
-      src: '/images/product-brief-document.png',
-      width: 593,
-      height: 870,
+      // Recorded against production by `pnpm demo brief-document`, which
+      // renders the real app with the API stubbed: no sign-in, no interview
+      // run, the same frames every time. The brief in it is a real one, copied
+      // out of a persona run rather than written for the video — including the
+      // "Questions for your next client call" block, which is this step's
+      // first claim showing itself rather than being asserted.
+      //
+      // Stubbed where the interview demo is live, because the claims differ:
+      // that one is about what the agent asks, this one about what the
+      // document contains. See tools/demos/brief-document.mjs.
+      type: 'video' as const,
+      src: '/demo/brief-document.mp4',
+      poster: '/demo/brief-document-poster.jpg',
+      width: 720,
+      height: 900,
       label:
-        'A finished brief: campaign objective, audience, product, key message and call to action, each filled in from the interview.',
+        'A finished brief: business context, goal, campaign objective and audience, each filled in from the interview, with the questions the client did not answer listed at the top.',
     },
   },
 ];

@@ -262,7 +262,15 @@ try {
       // second or two is the page before it has painted. Autoplay then shows
       // that blank frame to every visitor, every loop. `trimStart` cuts it.
       const trim = Number(def.trimStart) > 0 ? ['-ss', String(def.trimStart)] : [];
-      ff([...trim, '-i', webm, '-vf', 'fps=30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-movflags', '+faststart', '-an', mp4]);
+      // 30fps at crf 28 suits a demo where a cursor moves over a mostly still
+      // screen. A page of text being scrolled is the opposite — every pixel
+      // changes every frame, and the same settings produced a 1.5 MB file for
+      // 15 seconds, fifteen times the rest of the homepage's media put
+      // together. A scenario that scrolls says so here rather than being
+      // re-encoded by hand afterwards.
+      const fps = Number(def.fps) > 0 ? Number(def.fps) : 30;
+      const crf = Number(def.crf) > 0 ? Number(def.crf) : 28;
+      ff([...trim, '-i', webm, '-vf', `fps=${fps}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', String(crf), '-movflags', '+faststart', '-an', mp4]);
       // The poster must be a frame with something on it. Frame zero is the
       // page before it has rendered — the first run produced a poster that
       // was 1280x860 of white, which is exactly the black-rectangle problem
