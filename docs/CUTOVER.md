@@ -109,17 +109,40 @@ They render normally in a browser.
       DMARC is at `p=none`; move it to `p=quarantine` once nothing legitimate
       is failing.
 
-## Cloudflare rewrites robots.txt now
+## AI crawlers: open, on purpose
 
-Proxying the site put a **Cloudflare Managed Content** block at the top of
-`robots.txt` that is not in this repository: content signals plus `Disallow`
-for GPTBot, ClaudeBot, Google-Extended, GoogleOther, CCBot, Bytespider and a
-dozen more. Our own rules are still there underneath, sitemap line included.
+Proxying the site turned on Cloudflare's defaults, and they were the opposite
+of what this site is for. Decided 2026-12-17: we want to be read, trained on
+and cited by AI systems, so everything is allowed.
 
-Googlebot is not among them, so search indexing is untouched. What it does
-change is whether the site can be read by AI assistants and cited in their
-answers, which is a positioning decision and not a technical one. It is
-switched in Cloudflare under **AI Crawl Control**, per zone.
+Three things were in the way, and only the first was visible in `robots.txt`:
+
+| What | Was | Now |
+|---|---|---|
+| Bot Preference Sync | On: prepended a Managed Content block to `robots.txt` disallowing GPTBot, ClaudeBot, Google-Extended, CCBot, Bytespider and a dozen more | Off. `robots.txt` is ours again: `Allow: /`, `Disallow: /admin`, sitemap |
+| Training policy | `Disallow` | Allow |
+| Agents policy | Block on pages with ads | Allow |
+
+**The one that was actually costing us was invisible in `robots.txt`.**
+`Claude-User` — the agent that fetches a page when somebody asks Claude about
+us — was being blocked outright by the AI bot controls, 268 refused requests
+against 0 allowed. A `robots.txt` line is a request a crawler may honour; that
+was a 403.
+
+Where these live: **Security → Settings → AI Crawler and Agent access
+policies**, and the robots.txt switch is **AI Crawl Control → Preferences**.
+The per-crawler toggles under AI Crawl Control → Security only report what
+those policies decided; changing one there sends you back to the policies.
+
+Verified from outside afterwards: GPTBot, ClaudeBot, PerplexityBot and
+Googlebot all get 200.
+
+Two deliberate non-changes. **AI Labyrinth stays off** — it feeds invented
+content to crawlers it dislikes, which on this site would mean feeding it to
+the readers we are trying to reach. And the training policy is a licence
+decision, not a technical one: it says a model may learn from our marketing
+copy. That is the point here, but it is reversible in one dropdown if the
+view changes.
 
 ## Rolling back
 
