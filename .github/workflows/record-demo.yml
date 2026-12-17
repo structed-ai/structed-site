@@ -19,8 +19,6 @@ name: Record a demo
 #                           provider account. The run signs in with it and
 #                           mints its own token, which is what makes a
 #                           re-recording unattended: nothing here expires.
-#   DEMO_INTERVIEW_PATH     /interview/<projectId>/chat for a disposable
-#                           interview. Opens that interview to whoever holds it.
 #   DEMO_STORAGE_STATE      a saved browser session, from `pnpm demo:login`.
 #                           Superseded by the account above and kept only for a
 #                           scenario pinned to some other identity: it is a
@@ -42,7 +40,7 @@ on:
         description: 'The product to record against'
         default: https://app.structed.ai
         required: true
-      ref:
+      branch:
         description: 'Branch to record from and commit the result to'
         default: staging
         required: true
@@ -59,7 +57,7 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-latest
-    # Where DEMO_INTERVIEW_PATH lives, beside the deploy credentials.
+    # Where the demo account's password lives, beside the deploy credentials.
     environment: preview
     steps:
       - uses: actions/checkout@v4
@@ -76,7 +74,7 @@ jobs:
           #
           # A tag carries no inputs and lands on the trunk: a tag is a point in
           # history, and the result belongs where people are looking.
-          ref: ${{ inputs.ref || 'staging' }}
+          ref: ${{ inputs.branch || 'staging' }}
           fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
@@ -94,18 +92,15 @@ jobs:
         env:
           DEMO_PROVIDER_EMAIL: ${{ vars.DEMO_PROVIDER_EMAIL }}
           DEMO_PROVIDER_PASSWORD: ${{ secrets.DEMO_PROVIDER_PASSWORD }}
-          DEMO_INTERVIEW_PATH: ${{ secrets.DEMO_INTERVIEW_PATH }}
           DEMO_STORAGE_STATE: ${{ secrets.DEMO_STORAGE_STATE }}
           SCENARIO: ${{ inputs.scenario || 'client-interview' }}
           APP_URL: ${{ inputs.app_url || 'https://app.structed.ai' }}
         run: |
-          if [ -z "$DEMO_PROVIDER_PASSWORD" ] && [ -z "$DEMO_INTERVIEW_PATH" ] \
-            && [ -z "$DEMO_STORAGE_STATE" ]; then
-            echo "None of the ways into the product is configured on the preview" >&2
+          if [ -z "$DEMO_PROVIDER_PASSWORD" ] && [ -z "$DEMO_STORAGE_STATE" ]; then
+            echo "Neither way into the product is configured on the preview" >&2
             echo "environment, so every scenario would record a sign-in page." >&2
             echo "  DEMO_PROVIDER_PASSWORD  the demo account, with the" >&2
             echo "                          DEMO_PROVIDER_EMAIL variable" >&2
-            echo "  DEMO_INTERVIEW_PATH     a disposable interview, never a real client's" >&2
             echo "  DEMO_STORAGE_STATE      a saved session, 24 hours only" >&2
             exit 1
           fi
@@ -116,7 +111,7 @@ jobs:
       - name: Commit the recording
         env:
           SCENARIO: ${{ inputs.scenario || 'client-interview' }}
-          REF: ${{ inputs.ref || 'staging' }}
+          REF: ${{ inputs.branch || 'staging' }}
         run: |
           # Each recording is a new binary blob in the history. That is the
           # price of a reproducible demo, and it is a few hundred KB; replacing

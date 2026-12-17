@@ -22,12 +22,28 @@
  *   create project     POST /api/projects
  *   claim as client    PATCH /api/projects/:id/client-details  -> the token
  *
- * **Local only, and meant to stay that way.** It makes a project, a client
- * row, a chat and a real LangGraph thread every time it runs. On a local
- * stack that is a few cents of tokens and rows nobody will ever look at; on
- * production it would be a trail of junk projects in the customer database,
- * which is the reason the setup scenario deliberately stops before creating
- * one.
+ * **It makes real rows wherever it is pointed**: a project, a client, a chat
+ * and a live LangGraph thread, every run. On a local stack that is a few cents
+ * of tokens and rows nobody will ever look at. On production it is a few cents
+ * and a row in the customer database, which is why it was local-only at first.
+ *
+ * It is no longer, and the reason is the hero demo. A client answering is the
+ * claim the homepage rests on, it can only be recorded inside a real
+ * interview, and **the interview has to be a fresh one every time**: the
+ * scenario's answer is written to fit the opening question, so a second
+ * recording against a reused interview shows the agent asking about a budget
+ * while the client talks about their company size. A pinned
+ * `DEMO_INTERVIEW_PATH` cannot give that — one recording and the interview has
+ * history — and it does not even give the first one, since the chat needs the
+ * client token in `sessionStorage` and an interview reached without it lands
+ * on the client sign-in screen instead.
+ *
+ * So the host policy is `providerCredentials`, the same one the sign-in path
+ * uses, and it is stated in one place rather than two: the environment pair
+ * reaches any host, the local file only a local one. What it creates on a
+ * non-local host is named `Demo recording <timestamp>` with a client at
+ * `@northwind.test`, so the rows it leaves are one query to find and to
+ * remove, and it says so in the log as it goes.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -74,21 +90,10 @@ const call = async (baseURL, method, route, { body, token } = {}) => {
  * failing to listen.
  */
 export async function provisionInterview({ baseURL, credentials = CREDENTIALS } = {}) {
-  if (!LOCAL.test(baseURL)) {
-    throw new Error(
-      `refusing to provision a fixture against ${baseURL}. ` +
-        'It creates a project, a client and a live interview thread on every run, ' +
-        'which belongs on a local stack and not in a customer database.',
-    );
-  }
-  if (!fs.existsSync(credentials)) {
-    throw new Error(
-      `no local provider account at ${credentials}.\n` +
-        'Make one with: pnpm demo:account --url ' + baseURL,
-    );
-  }
-
-  const { email, password } = JSON.parse(fs.readFileSync(credentials, 'utf8'));
+  // Which account, and whether this host may be reached at all. One policy,
+  // shared with the sign-in path, so there is a single answer to "may this run
+  // touch production" rather than two that can disagree.
+  const { email, password, from } = providerCredentials({ baseURL, credentials });
   const { accessToken } = await call(baseURL, 'POST', '/auth/sign-in', {
     body: { email, password },
   });
@@ -134,6 +139,14 @@ export async function provisionInterview({ baseURL, credentials = CREDENTIALS } 
       serviceId,
     },
   });
+
+  if (!LOCAL.test(baseURL)) {
+    // Loud, and on a non-local host only. A recording that quietly left a
+    // project in the customer database would be found by whoever next opened
+    // the projects list, which is the wrong way to learn it.
+    console.log(`· created ${project.id} on ${baseURL}, as ${email} (from ${from})`);
+    console.log('  A real project, client and interview thread. Named "Demo recording ..." so it can be found again.');
+  }
 
   // Unauthenticated on purpose — this is the client arriving at the link. It
   // can only happen once per project, which is the other reason the fixture is

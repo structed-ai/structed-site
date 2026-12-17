@@ -105,7 +105,6 @@ const names = fs.existsSync(dir)
 
 const email = process.env.DEMO_PROVIDER_EMAIL;
 const password = process.env.DEMO_PROVIDER_PASSWORD;
-const interview = process.env.DEMO_INTERVIEW_PATH;
 const localAccount = path.join(os.homedir(), '.structed-demo-local.json');
 
 /**
@@ -148,19 +147,19 @@ for (const name of names) {
       }
       break;
     case 'interview':
-      if (interview) {
-        console.log(ok(`${name} — ready, against DEMO_INTERVIEW_PATH. ${where}`));
+      // It makes its own interview, so what it needs is an account to make it
+      // with — the same credentials as a sign-in, under the same host policy.
+      if (email && password) {
+        console.log(ok(`${name} — ready. ${where}`));
+        console.log(fix('Makes a real project, client and interview thread on the host it records against.'));
       } else if (fs.existsSync(localAccount)) {
-        console.log(
-          ok(`${name} — ready against a local stack with --fixture (needs the app running). ${where}`),
-        );
+        console.log(ok(`${name} — ready against a local stack, with the app running. ${where}`));
+        console.log(fix('For production it needs the environment pair instead; the file is local-only.'));
       } else {
         blocking++;
-        console.log(bad(`${name} — needs an interview to record, and there is none here`));
-        console.log(fix('Either: DEMO_INTERVIEW_PATH=/interview/<projectId>/chat (never a real client\'s)'));
-        console.log(fix('Or, with the app running locally:'));
-        console.log(fix('  pnpm demo:account --url http://127.0.0.1:4300 --backend-log <path>'));
-        console.log(fix('  pnpm demo client-interview --url http://127.0.0.1:4300 --fixture'));
+        console.log(bad(`${name} — makes its own interview, and there is no account here to make it with`));
+        console.log(fix('For production: export DEMO_PROVIDER_EMAIL=... DEMO_PROVIDER_PASSWORD=...'));
+        console.log(fix('For a local stack: pnpm demo:account --url http://127.0.0.1:4300 --backend-log <path>'));
       }
       break;
     default:

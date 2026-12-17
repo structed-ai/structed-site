@@ -159,12 +159,18 @@ if (saved) {
 const baseURL = flag('url', 'https://app.structed.ai');
 
 /**
- * `--fixture` makes the interview to record against instead of being handed
- * one. It only works against a local stack, and it is the reason a recording
- * no longer starts with a person signing in: see tools/demo-fixture.mjs.
+ * The interview to record against, made rather than handed over: see
+ * tools/demo-fixture.mjs for why it has to be a fresh one every time.
+ *
+ * **A scenario declares `needs: 'interview'`**, for the same reason `signIn`
+ * is a declaration: it is a property of the screen being recorded, not of
+ * whoever started the run. As a flag it had to be remembered by every caller,
+ * and in CI that meant the workflow keeping its own list of which scenarios
+ * wanted it — a second place to state the same fact, and the one that is
+ * forgotten when a scenario is added. `--fixture` still works for a one-off.
  */
 let fixture;
-if (rest.includes('--fixture')) {
+if (def.needs === 'interview' || rest.includes('--fixture')) {
   fixture = await provisionInterview({ baseURL });
   console.log(`· fixture interview ${fixture.path}`);
   console.log(`  ${Object.values(fixture.taxonomy).join(' / ')}`);
