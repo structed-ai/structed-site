@@ -40,7 +40,7 @@ on:
         description: 'The product to record against'
         default: https://app.structed.ai
         required: true
-      ref:
+      branch:
         description: 'Branch to record from and commit the result to'
         default: staging
         required: true
@@ -74,7 +74,7 @@ jobs:
           #
           # A tag carries no inputs and lands on the trunk: a tag is a point in
           # history, and the result belongs where people are looking.
-          ref: ${{ inputs.ref || 'staging' }}
+          ref: ${{ inputs.branch || 'staging' }}
           fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
@@ -111,7 +111,7 @@ jobs:
       - name: Commit the recording
         env:
           SCENARIO: ${{ inputs.scenario || 'client-interview' }}
-          REF: ${{ inputs.ref || 'staging' }}
+          REF: ${{ inputs.branch || 'staging' }}
         run: |
           # Each recording is a new binary blob in the history. That is the
           # price of a reproducible demo, and it is a few hundred KB; replacing
