@@ -83,8 +83,14 @@ They render normally in a browser.
 - [ ] **Do not cancel Framer for at least a month.** It is the only remaining
       copy of anything the migration capture missed, and the only way to
       compare the old rendering against the new one.
-- [ ] Add SPF. It is still missing, so mail from `@structed.ai` can be forged
-      and lands in spam more often. The record is in `docs/SETUP.md`.
+- [x] Add SPF. Added 2026-12-17: `v=spf1 include:_spf.google.com
+      include:spf.brevo.com ~all` as a TXT record on the apex. Google because
+      the mail itself is there (MX `smtp.google.com`), Brevo because that is
+      what sends the product's mail. `~all` rather than `-all` to start:
+      a hard fail on a sender nobody remembered configuring bounces real mail,
+      and the point of the first few weeks is to find out whether there is one.
+      DMARC is at `p=none`; move it to `p=quarantine` once nothing legitimate
+      is failing.
 
 ## Rolling back
 

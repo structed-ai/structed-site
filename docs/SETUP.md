@@ -61,9 +61,9 @@ takes to notice.
 
 ## 5. SPF for the domain
 
-Found missing in the September audit and still missing: mail from
-`@structed.ai` can be forged and lands in spam more often. Add a TXT record on
-`structed.ai`:
+Found missing in the September audit, **added 2026-12-17**. Without it mail
+from `@structed.ai` could be forged and landed in spam more often. The TXT
+record on `structed.ai` is:
 
 ```
 v=spf1 include:_spf.google.com include:spf.brevo.com ~all
