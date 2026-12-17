@@ -31,6 +31,13 @@ concurrency:
   group: publish
   cancel-in-progress: false
 
+# For the `live` tag at the end. Without this the token is read-only, the tag
+# push fails, and the run is marked failed *after* the site has gone live —
+# which reads, to anyone glancing at the Actions tab, exactly like a publish
+# that did not happen. Seen on the cutover run, 2026-12-17.
+permissions:
+  contents: write
+
 jobs:
   publish:
     runs-on: ubuntu-latest
