@@ -42,10 +42,21 @@ only counts as right once it is seen in the page's own layout — `pnpm dev`,
 then the page it plays on — because the site scales and crops it there.
 
 She can also re-record without a local setup at all, from the repository's
-Actions tab: **Record a demo**, pick the scenario, run. That machine has
-everything and the credentials, and it commits the result. It is the slower
-loop, so it is the one for "the UI changed, refresh it", not for finding a
-tempo.
+Actions tab: **Record a demo**, pick the scenario, and the branch to record
+from and commit to. That machine has Chromium, ffmpeg and the credentials, so
+nothing has to be installed and no password has to be shared. Push a scenario
+edit to a branch, run it against that branch, look at what lands there.
+
+It is minutes per take rather than seconds, so it is the loop for refreshing a
+demo and for one or two deliberate tries, not for hunting a tempo.
+
+**Which scenarios it can actually record depends on which credentials that
+environment has**, and that is a fact to check rather than assume — `gh secret
+list --env preview` and `gh variable list`, both, because the email is a
+variable and reads as missing from the secret list. A scenario needing
+`DEMO_INTERVIEW_PATH` fails inside the run when it is unset: the guard above
+it only checks that *some* way in exists, so the run gets as far as launching
+a browser before the scenario itself refuses.
 
 ## Write the scenario
 
