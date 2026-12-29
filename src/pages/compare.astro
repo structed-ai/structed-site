@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { pages } from '../data/pages.ts';
 
 /**
  * Decision page, after Segmentable's "Consultant, ChatGPT or Segmentable".
@@ -28,10 +29,7 @@ const when = [
 ];
 ---
 
-<Base
-  title="A discovery call, ChatGPT or Structed: an honest comparison | Structed"
-  description="Doing discovery yourself, handing it to someone, a form with ChatGPT or Structed: compared on your time, the client's time, depth and what you get."
->
+<Base title={pages.compare.title} description={pages.compare.description}>
   <Header slot="header" />
   <Footer slot="footer" />
 

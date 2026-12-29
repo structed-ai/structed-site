@@ -1,6 +1,8 @@
 import { getCollection } from 'astro:content';
 import site from '../../site.config.ts';
 import { hero, steps, tools, pricing, faq, type ToolStatus } from '../data/home';
+import { pages } from '../data/pages';
+import { situations } from '../data/situations';
 
 /**
  * /llms.txt and /llms-full.txt, the plain-text summary a language model reads
@@ -93,6 +95,8 @@ async function pageLinks(): Promise<string[]> {
     '## Pages',
     '',
     ...landings.map((page) => `- [${page.data.seo.title}](${landingUrl(page)}): ${page.data.seo.description}`),
+    ...Object.values(pages).map((page) => `- [${page.title}](${url(page.path)}): ${page.description}`),
+    ...situations.map((s) => `- [${s.seoTitle}](${url(`/situations/${s.slug}`)}): ${s.seoDescription}`),
     '',
     ...(posts.length
       ? [

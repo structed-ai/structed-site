@@ -16,12 +16,12 @@ export interface Plan {
   cta: { label: string; href: string };
   emphasis?: boolean;
 }
-interface Props { title: string; lede?: string; plans: Plan[]; id?: string }
-const { title, lede, plans, id = 'pricing' } = Astro.props;
+interface Props { title: string; lede?: string; plans: Plan[]; id?: string; /** 'h1' on /pricing, where this is the page's own heading. */ heading?: 'h1' | 'h2' }
+const { title, lede, plans, id = 'pricing', heading: Heading = 'h2' } = Astro.props;
 ---
 <section id={id} class="plans">
   <div class="wrap">
-    <h2 class="plans__title">{title}</h2>
+    <Heading class="plans__title">{title}</Heading>
     {lede && <p class="plans__lede">{lede}</p>}
     <div class="plans__grid" style={`--plan-count: ${plans.length}`}>
       {plans.map((p) => (
