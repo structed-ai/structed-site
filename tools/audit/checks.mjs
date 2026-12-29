@@ -108,6 +108,21 @@ export const pageChecks = [
     },
   },
   {
+    // The live site loaded the GTM container without pushing `gtm.js` first.
+    // Everything looked connected and GA4 recorded nothing from the cutover on.
+    id: 'analytics.gtm-start',
+    run: ({ doc }) => {
+      const loader = [...doc.querySelectorAll('script')].find((s) =>
+        (s.textContent ?? '').includes('googletagmanager.com/gtm.js'),
+      );
+      if (!loader) return;
+      return /['"]gtm\.start['"]/.test(loader.textContent) &&
+        /event:\s*['"]gtm\.js['"]/.test(loader.textContent)
+        ? undefined
+        : fail('the GTM loader never pushes the gtm.js event, so GA4 will not record');
+    },
+  },
+  {
     id: 'budget.page-bytes',
     run: ({ html, cfg }) =>
       html.length > cfg.audit.budgets.pageBytes
