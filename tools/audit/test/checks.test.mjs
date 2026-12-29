@@ -5,6 +5,7 @@ import { parseHTML } from 'linkedom';
 import { pageChecks, siteChecks } from '../checks.mjs';
 
 const cfg = {
+  url: 'https://www.structed.ai',
   audit: {
     budgets: { jsBytes: 0, pageBytes: 600_000 },
     forbiddenWords: ['Draftr'],
@@ -61,6 +62,17 @@ assert.equal(
 const broken = runSite('links.internal-resolve', [page('/a', '<a href="/gone">x</a>')]);
 assert.equal(broken.level, 'fail');
 assert.match(broken.message, /\/a -> \/gone/);
+
+// Every canonical named the built file, which the host redirects.
+const canonical = (route, href) => run('meta.canonical', page(route, `<link rel="canonical" href="${href}">`));
+assert.equal(canonical('/pricing', 'https://www.structed.ai/pricing.html').level, 'fail');
+assert.equal(canonical('/', 'https://www.structed.ai/index.html').level, 'fail');
+assert.equal(canonical('/pricing', 'https://www.structed.ai/pricing'), undefined);
+assert.equal(canonical('/', 'https://www.structed.ai/'), undefined);
+
+// /pricing had no main heading.
+assert.equal(run('content.h1', page('/pricing', '<h2>Plans</h2>')).level, 'fail');
+assert.equal(run('content.h1', page('/pricing', '<h1>Plans</h1>')), undefined);
 
 console.log('audit checks: ok');
 

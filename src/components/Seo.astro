@@ -9,7 +9,14 @@ interface Props {
 }
 const { title, description, ogImage, noindex = false } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, site.url).href.replace(/\/$/, '') || site.url;
+/**
+ * The address the page is served at, not the file it is built to. With
+ * `build.format: 'file'` Astro.url.pathname is `/pricing.html`, and the
+ * homepage's is `/index.html`; Cloudflare Pages redirects both, so every page
+ * told Google its real address was a redirect while the sitemap said another.
+ */
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
+const canonical = new URL(path, site.url).href;
 
 /**
  * Every page gets an image. A link shared into LinkedIn or Slack without one

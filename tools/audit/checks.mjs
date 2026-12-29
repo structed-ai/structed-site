@@ -42,11 +42,25 @@ export const pageChecks = [
     },
   },
   {
+    // Existing and absolute was all this asked, and for twelve days every page
+    // passed it while pointing at `/pricing.html`, which Cloudflare redirects.
+    // The canonical has to be the address the page is served at.
     id: 'meta.canonical',
-    run: ({ doc }) => {
+    run: ({ doc, route, cfg }) => {
       const c = attr(doc, 'link[rel="canonical"]', 'href');
       if (!c) return fail('no canonical link');
       if (!c.startsWith('http')) return fail(`canonical is not absolute: ${c}`);
+      const want = new URL(route, cfg.url).href;
+      if (c !== want) return fail(`canonical is ${c}, the page is served at ${want}`);
+    },
+  },
+  {
+    // /pricing shipped with none: its heading came from a section component
+    // that always renders an <h2>.
+    id: 'content.h1',
+    run: ({ doc }) => {
+      const n = doc.querySelectorAll('h1').length;
+      return n === 1 ? undefined : fail(`${n} <h1> on the page, expected 1`);
     },
   },
   {

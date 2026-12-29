@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { pages } from '../data/pages.ts';
 import { specGroups, SPECIALISATIONS_TOTAL } from '../data/specialisations.ts';
 
 /**
@@ -12,10 +13,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 const SIGN_UP = 'https://app.structed.ai/sign-up';
 ---
 
-<Base
-  title={`Requirements gathering for ${SPECIALISATIONS_TOTAL} specialisations | Structed`}
-  description="Every marketing specialisation Structed interviews clients for, from email copywriting to technical SEO, with when each one fits."
->
+<Base title={pages.specialisations.title} description={pages.specialisations.description}>
   <Header slot="header" />
   <Footer slot="footer" />
 

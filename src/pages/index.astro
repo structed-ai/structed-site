@@ -31,6 +31,30 @@ import {
  * measured heights and survives a copy edit.
  */
 
+/** Who publishes the site, and the name Google shows above a result. Only
+ *  facts the site already states: the legal entity is the privacy policy's. */
+const organisation = {
+  '@type': 'Organization',
+  '@id': `${site.url}/#organization`,
+  name: site.name,
+  legalName: 'STRUCTED AI LTD',
+  url: `${site.url}/`,
+  logo: `${site.url}/favicon.png`,
+  sameAs: Object.values(site.social),
+};
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    organisation,
+    {
+      '@type': 'WebSite',
+      name: site.name,
+      url: `${site.url}/`,
+      publisher: { '@id': organisation['@id'] },
+    },
+  ],
+};
+
 /** Split so the yellow rule sits under the right words without the hard-coded
  *  pixel offsets the original pinned it to. */
 const underlineAt = hero.h1.lastIndexOf(hero.h1Underline);
@@ -44,6 +68,7 @@ const h1Marked = hero.h1.slice(underlineAt);
 >
   <Header slot="header" />
   <Footer slot="footer" />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
 
   <section class="hero">
     <div class="wrap wrap--wide hero__inner">
