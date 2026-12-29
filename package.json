@@ -15,7 +15,7 @@
     "new:landing": "node tools/new-landing.mjs",
     "ship": "node tools/ship.mjs",
     "demo": "node tools/demo.mjs",
-    "test": "node tools/audit/test/checks.test.mjs",
+    "test": "node tools/audit/test/checks.test.mjs && node tools/test/contact.test.mjs",
     "audit:artifact": "node tools/audit/cli.mjs artifact dist",
     "demo:login": "node tools/demo-login.mjs",
     "demo:account": "node tools/demo-account.mjs",

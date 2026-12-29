@@ -24,6 +24,8 @@ serves a 404 to everyone for as long as it takes someone to notice.
       it answered 503 and accepted messages that went nowhere. `/contact` now
       gives the two addresses. `functions/api/contact.ts` is still here for
       whenever the form is worth the three variables.
+      **Later:** the form is back, and a publish now stops while they are
+      missing. Setup is the last section of `docs/SETUP.md`.
 - [ ] Analytics confirmed firing on staging: GTM container `GTM-PCZCB6JV` loads
       and reports. Note that Amplitude is **already broken in production** on
       the Framer site, blocked by an SRI hash mismatch that then throws inside
