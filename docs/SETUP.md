@@ -91,10 +91,13 @@ grants nothing of its own.
 ## 7. Analytics
 
 - **GTM** is already live on the Framer site as `GTM-PCZCB6JV` and is carried
-  over in `site.config.ts`. Check inside the container which tags it fires
-  before trusting that GA4 exists.
-- **GA4**: if there is no property yet, create one and either add it inside GTM
-  or set `analytics.ga4` in `site.config.ts`.
+  over in `site.config.ts`. The product app
+  loads the same container, so a change to a tag there reaches both.
+- **GA4** (`G-FSRX6HQ6LE`), **Amplitude** and the Meta Pixel are tags inside
+  that container (read 2026-12-29, version 9); Google Ads loads through the
+  GA4 tag. Do not also set `analytics.ga4`: it is ignored while `gtm` is set,
+  and a second GA4 tag would count every visit twice.
+- To check them, accept cookies and look for the `_ga` and `AMP_*` cookies.
 - **Cloudflare Web Analytics**: free, sets no cookie, needs no consent. Enable
   it for the Pages project and put the token in `analytics.cloudflareToken`.
 - Whatever is added must be named in the cookie policy, or the consent banner

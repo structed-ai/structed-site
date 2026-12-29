@@ -76,6 +76,15 @@ assert.equal(run('content.h1', page('/pricing', '<h1>Plans</h1>')), undefined);
 
 console.log('audit checks: ok');
 
+// GTM loaded without its start event: GA4 recorded nothing on the live site.
+const loader = "j.src = 'https://www.googletagmanager.com/gtm.js?id=' + gtm;";
+const start = "dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });";
+const gtmPage = (js) => page('/a', `<body><script>${js}</script></body>`);
+assert.equal(run('analytics.gtm-start', gtmPage(loader)).level, 'fail');
+assert.equal(run('analytics.gtm-start', gtmPage(start + loader)), undefined);
+assert.equal(run('analytics.gtm-start', page('/a', '<body></body>')), undefined);
+console.log('gtm start event: ok');
+
 // Inline JS counts. Counting only script[src] let a bundler that inlines small
 // scripts move a page off the zero budget without the number changing.
 const jsCfg = {
