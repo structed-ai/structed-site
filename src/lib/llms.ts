@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import site from '../../site.config.ts';
 import { hero, steps, tools, pricing, faq, type ToolStatus } from '../data/home';
+import { mcp } from '../data/mcp';
 import { pages } from '../data/pages';
 import { situations } from '../data/situations';
 
@@ -86,6 +87,21 @@ function plans(): string[] {
   ];
 }
 
+function mcpSection(): string[] {
+  return [
+    '## Connect over MCP',
+    '',
+    mcp.lede,
+    '',
+    ...mcp.facts.map((fact) => `- ${fact}`),
+    '',
+    '### MCP tools',
+    '',
+    ...mcp.tools.map((tool) => `- \`${tool.name}\` (${STATUS[tool.status]}): ${tool.body}`),
+    '',
+  ];
+}
+
 async function pageLinks(): Promise<string[]> {
   const landings = await publicLandings();
   const legal = await getCollection('legal');
@@ -147,7 +163,7 @@ async function landingText(): Promise<string[]> {
 }
 
 export async function llmsTxt(): Promise<string> {
-  return [...intro(), ...howItWorks(), ...toolList(), ...plans(), ...(await pageLinks())].join('\n');
+  return [...intro(), ...howItWorks(), ...toolList(), ...plans(), ...mcpSection(), ...(await pageLinks())].join('\n');
 }
 
 export async function llmsFullTxt(): Promise<string> {
@@ -156,6 +172,7 @@ export async function llmsFullTxt(): Promise<string> {
     ...howItWorks(),
     ...toolList(),
     ...plans(),
+    ...mcpSection(),
     ...faqText(),
     ...(await landingText()),
   ].join('\n');
