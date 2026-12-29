@@ -9,11 +9,13 @@ import type { ToolStatus } from "./home";
  * against the product — the package name and the key's env var come from the
  * same two constants the in-app setup panel renders
  * (`frontend/src/app/components/settings/mcp-client-setup.ts`), and the tool
- * names from the published package's own registrations.
+ * names from the package's own registrations.
  *
- * Tools carry the status their feature has on this site, not the status the
- * API has. An assistant that reads "available" will try it in front of a
- * customer.
+ * A tool is available only when the version on npm registers it, because that
+ * is what `npx` installs. 1.0.0 has seven: get_open_items and the estimate
+ * tools are in the product's repository and not published yet, so they are
+ * "soon" here until they are. An assistant that reads "available" will try it
+ * in front of a customer.
  */
 
 export interface McpTool {
@@ -27,10 +29,10 @@ export const mcp = {
 
   /** Each a plain fact an assistant needs before it offers to set this up. */
   facts: [
-    "Install: `npx -y @structed/mcp-server`, with the account key in the `STRUCTED_API_KEY` environment variable.",
-    "The key is created in Settings in the app, is shown once, and is stored only as a hash. Structed cannot read it back for you.",
+    "Install: `npx -y @structed/mcp-server`, with the workspace key in the `STRUCTED_API_KEY` environment variable.",
+    "The workspace owner creates the key in Settings in the app. It is shown once, and is stored only as a hash. Structed cannot read it back for you.",
     "It is a local process speaking stdio, so it runs in Claude Desktop, Claude Code, Cursor, Windsurf and VS Code. A chat that can only take a remote URL, such as claude.ai or ChatGPT in a browser or on a phone, cannot run it.",
-    "No ids are exchanged in either direction. Describe the work in plain language and Structed resolves it against what that account is entitled to, which is also what stops a key being used to enumerate the catalogue.",
+    "No catalogue ids are needed or listed. Describe the work in plain language and Structed resolves it against what that account is entitled to, which is also what stops a key being used to enumerate the catalogue.",
     "An interview started this way is an ordinary interview: it appears in the dashboard, and its brief is the same brief.",
   ],
 
@@ -62,13 +64,13 @@ export const mcp = {
     },
     {
       name: "get_open_items",
-      status: "available",
+      status: "soon",
       body: "What the client did not answer, ready for the next conversation.",
     },
     {
       name: "list_studies",
       status: "beta",
-      body: "Research studies, with the respondents who answered each one.",
+      body: "Research studies: what each one is trying to learn and how many reports are ready.",
     },
     {
       name: "list_capabilities",
