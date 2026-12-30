@@ -7,6 +7,10 @@
 /make-perfect-brief             /lp/make-perfect-brief             301
 /briefing-is-eating-your-margin /lp/briefing-is-eating-your-margin 301
 
+# The Framer sitemap's address. Search Console and other crawlers were given it
+# and still ask for it.
+/sitemap.xml                    /sitemap-index.xml                 301
+
 # The eight posts under /blog/ came with the purchased Draftr template, were
 # never ours, and are not recreated. They go to the blog index rather than
 # being rebuilt.

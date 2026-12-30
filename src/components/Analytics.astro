@@ -19,6 +19,12 @@ const { gtm, ga4, cloudflareToken } = site.analytics;
 // each tag respect consent is a change inside the GTM container, which is in
 // someone's Google account, not here — and a site should not depend on that
 // being done correctly to keep its own promise.
+//
+// **The `gtm.js` event is the container's starting gun, not boilerplate.** This
+// loader left it out from the cutover until 2026-12-29. The container still
+// downloaded and Amplitude still ran, so it looked connected, but the GA4 tag
+// never sent a hit or set `_ga`. Google's own snippet pushes it for this
+// reason, and `analytics.gtm-start` in the gate now fails a build without it.
 ---
 
 {
@@ -43,6 +49,7 @@ const { gtm, ga4, cloudflareToken } = site.analytics;
       window.__loadGtm = function () {
         if (window.__gtmLoaded) return;
         window.__gtmLoaded = true;
+        window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
         var f = document.getElementsByTagName('script')[0];
         var j = document.createElement('script');
         j.async = true;

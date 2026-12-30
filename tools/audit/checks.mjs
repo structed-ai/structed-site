@@ -42,11 +42,25 @@ export const pageChecks = [
     },
   },
   {
+    // Existing and absolute was all this asked, and for twelve days every page
+    // passed it while pointing at `/pricing.html`, which Cloudflare redirects.
+    // The canonical has to be the address the page is served at.
     id: 'meta.canonical',
-    run: ({ doc }) => {
+    run: ({ doc, route, cfg }) => {
       const c = attr(doc, 'link[rel="canonical"]', 'href');
       if (!c) return fail('no canonical link');
       if (!c.startsWith('http')) return fail(`canonical is not absolute: ${c}`);
+      const want = new URL(route, cfg.url).href;
+      if (c !== want) return fail(`canonical is ${c}, the page is served at ${want}`);
+    },
+  },
+  {
+    // /pricing shipped with none: its heading came from a section component
+    // that always renders an <h2>.
+    id: 'content.h1',
+    run: ({ doc }) => {
+      const n = doc.querySelectorAll('h1').length;
+      return n === 1 ? undefined : fail(`${n} <h1> on the page, expected 1`);
     },
   },
   {
@@ -105,6 +119,21 @@ export const pageChecks = [
             : `${total} bytes of JS, budget is ${budget}. An island needs an entry in audit.jsExceptions saying why.`,
         );
       }
+    },
+  },
+  {
+    // The live site loaded the GTM container without pushing `gtm.js` first.
+    // Everything looked connected and GA4 recorded nothing from the cutover on.
+    id: 'analytics.gtm-start',
+    run: ({ doc }) => {
+      const loader = [...doc.querySelectorAll('script')].find((s) =>
+        (s.textContent ?? '').includes('googletagmanager.com/gtm.js'),
+      );
+      if (!loader) return;
+      return /['"]gtm\.start['"]/.test(loader.textContent) &&
+        /event:\s*['"]gtm\.js['"]/.test(loader.textContent)
+        ? undefined
+        : fail('the GTM loader never pushes the gtm.js event, so GA4 will not record');
     },
   },
   {

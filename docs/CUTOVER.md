@@ -26,7 +26,7 @@ serves a 404 to everyone for as long as it takes someone to notice.
       whenever the form is worth the three variables.
       **Later:** the form is back, and a publish now stops while they are
       missing. Setup is the last section of `docs/SETUP.md`.
-- [ ] Analytics confirmed firing on staging: GTM container `GTM-PCZCB6JV` loads
+- [x] Analytics confirmed firing on staging: GTM container `GTM-PCZCB6JV` loads
       and reports. Note that Amplitude is **already broken in production** on
       the Framer site, blocked by an SRI hash mismatch that then throws inside
       GTM, so "it works the same as before" is not the bar here.
@@ -38,6 +38,11 @@ serves a 404 to everyone for as long as it takes someone to notice.
       somebody's Google account and needs GTM Preview to go further. Holding
       the cutover for it would have traded a working site for a broken
       measurement of a site that was already measuring nothing.
+      **Resolved 2026-12-29, and it was ours, not the container's.** The loader
+      in `Analytics.astro` never pushed the `gtm.js` event. With it, GA4 sends
+      `page_view` and sets `_ga`. Amplitude was already sending from the live
+      site: the SRI error belongs to an older, second Amplitude tag in the same
+      container, which never loads and should be paused there.
 - [x] Someone has decided which hero headline ships. The staging one ships. Framer renders different
       copy at desktop and phone width and the rebuild has one.
 

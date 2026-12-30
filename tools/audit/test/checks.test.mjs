@@ -5,6 +5,7 @@ import { parseHTML } from 'linkedom';
 import { pageChecks, siteChecks } from '../checks.mjs';
 
 const cfg = {
+  url: 'https://www.structed.ai',
   audit: {
     budgets: { jsBytes: 0, pageBytes: 600_000 },
     forbiddenWords: ['Draftr'],
@@ -62,7 +63,27 @@ const broken = runSite('links.internal-resolve', [page('/a', '<a href="/gone">x<
 assert.equal(broken.level, 'fail');
 assert.match(broken.message, /\/a -> \/gone/);
 
+// Every canonical named the built file, which the host redirects.
+const canonical = (route, href) => run('meta.canonical', page(route, `<link rel="canonical" href="${href}">`));
+assert.equal(canonical('/pricing', 'https://www.structed.ai/pricing.html').level, 'fail');
+assert.equal(canonical('/', 'https://www.structed.ai/index.html').level, 'fail');
+assert.equal(canonical('/pricing', 'https://www.structed.ai/pricing'), undefined);
+assert.equal(canonical('/', 'https://www.structed.ai/'), undefined);
+
+// /pricing had no main heading.
+assert.equal(run('content.h1', page('/pricing', '<h2>Plans</h2>')).level, 'fail');
+assert.equal(run('content.h1', page('/pricing', '<h1>Plans</h1>')), undefined);
+
 console.log('audit checks: ok');
+
+// GTM loaded without its start event: GA4 recorded nothing on the live site.
+const loader = "j.src = 'https://www.googletagmanager.com/gtm.js?id=' + gtm;";
+const start = "dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });";
+const gtmPage = (js) => page('/a', `<body><script>${js}</script></body>`);
+assert.equal(run('analytics.gtm-start', gtmPage(loader)).level, 'fail');
+assert.equal(run('analytics.gtm-start', gtmPage(start + loader)), undefined);
+assert.equal(run('analytics.gtm-start', page('/a', '<body></body>')), undefined);
+console.log('gtm start event: ok');
 
 // Inline JS counts. Counting only script[src] let a bundler that inlines small
 // scripts move a page off the zero budget without the number changing.
