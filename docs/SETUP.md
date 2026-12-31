@@ -152,3 +152,31 @@ pricing copy and the hover label inside the yellow buttons. Replacing it means
 choosing a substitute for those, not dropping it.
 
 Inter and Inter Display are SIL Open Font License, which permits this outright.
+
+## 11. The contact form and Brevo
+
+`/contact` posts to `functions/api/contact.ts`, which mails the message
+through Brevo and saves the sender as a contact. In Brevo, on the account that
+has `structed.ai` authenticated as a sending domain:
+
+1. Settings, SMTP & API, API keys: create one for the site. It starts with
+   `xkeysib-`. An SMTP key (`xsmtpsib-`) does not work here.
+2. Security, Authorised IPs: "Block unknown IP addresses" has to be off for API
+   keys. The request comes from Cloudflare, which has no fixed address to allow.
+3. Contacts, Lists: create a list for site enquiries and note its ID.
+
+In Cloudflare, Workers & Pages, **both** `structed-site` and
+`structed-site-staging`, Settings, Variables and Secrets. On `structed-site`
+set them for Production and for Preview, or the form on a PR's preview answers
+"not configured":
+
+| Name | Value |
+|---|---|
+| `BREVO_API_KEY` (secret) | the key from step 1 |
+| `CONTACT_TO` | who gets the messages, comma separated |
+| `CONTACT_FROM` | a sender on `structed.ai` that Brevo has verified |
+| `BREVO_LIST_ID` | the list ID from step 3; without it contacts are saved with no list |
+
+They reach the form on the next deploy, not on save. `ship.mjs --production`
+stops when one of the first three is missing, so a publish cannot put up a form
+that loses messages.

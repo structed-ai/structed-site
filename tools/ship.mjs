@@ -61,6 +61,38 @@ if (!token || !account) {
 
 const project = staging ? cfg.deploy.stagingProject : cfg.deploy.project;
 
+const cf = async (path, init) => {
+  const res = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
+    ...init,
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...init?.headers },
+  });
+  return { res, body: await res.json().catch(() => ({})) };
+};
+
+/**
+ * The contact form shipped once without the variables its Function reads, and
+ * accepted messages that went nowhere. Pages binds variables when a deployment
+ * is created, so this has to be asked before the upload, not after.
+ *
+ * Only publishing stops. A preview or staging without them is a form that
+ * answers "not configured" to a colleague, which is worth a line in the log and
+ * not worth blocking everybody else's change.
+ */
+const contactVars = ['BREVO_API_KEY', 'CONTACT_TO', 'CONTACT_FROM'];
+{
+  const { res, body } = await cf(`/accounts/${account}/pages/projects/${project}`);
+  const configs = body.result?.deployment_configs;
+  const set = configs?.[production || staging ? 'production' : 'preview']?.env_vars ?? {};
+  const missing = contactVars.filter((v) => !set[v]);
+  if (!res.ok) {
+    console.error(`\n! could not read the variables of "${project}" (${res.status})`);
+    if (production) process.exit(1);
+  } else if (missing.length) {
+    console.error(`\n! contact form: ${missing.join(', ')} not set on Pages project "${project}". See docs/SETUP.md, section 11.`);
+    if (production) process.exit(1);
+  }
+}
+
 // A public copy of the marketing site is a duplicate of the real one as far as
 // a crawler is concerned, and it will happily rank it. Staging says no to
 // every robot, in the two places a robot reads, and only on this upload: the
@@ -77,14 +109,6 @@ if (staging) {
 console.log(`\n· deploying to Pages project "${project}", branch "${branch}"`);
 run('npx', ['--yes', 'wrangler@4', 'pages', 'deploy', 'dist',
   '--project-name', project, '--branch', branch, '--commit-dirty', 'true']);
-
-const cf = async (path, init) => {
-  const res = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
-    ...init,
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...init?.headers },
-  });
-  return { res, body: await res.json().catch(() => ({})) };
-};
 
 /**
  * Attaching the domain to the project is only half of it. Cloudflare's own
